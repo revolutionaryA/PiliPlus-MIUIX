@@ -45,43 +45,37 @@ class _SettingPageState extends State<SettingPage> {
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
   late bool _isPortrait;
 
-  static const List<_SettingsModel> _experienceItems = [
+  static const List<_SettingsModel> _coreItems = [
     _SettingsModel(
       type: .appearance,
-      subtitle: '主题、排版与导航',
+      subtitle: '主题、字号、首页与导航栏',
       icon: Icon(Icons.palette_outlined),
       accent: Color(0xFF007AFF),
     ),
     _SettingsModel(
-      type: .videoQuality,
-      subtitle: '画质、音质与硬解',
-      icon: Icon(Icons.high_quality_outlined),
+      type: .playback,
+      subtitle: '画质、音质、手势、后台与解码',
+      icon: Icon(Icons.play_circle_outline_rounded),
       accent: Color(0xFF5856D6),
     ),
     _SettingsModel(
-      type: .playback,
-      subtitle: '全屏、后台与手势',
-      icon: Icon(Icons.play_circle_outline_rounded),
-      accent: Color(0xFF30B0C7),
-    ),
-    _SettingsModel(
       type: .interaction,
-      subtitle: '弹幕、评论与动态',
+      subtitle: '弹幕、评论排序与动态展示',
       icon: Icon(CustomIcons.dm_settings),
-      accent: Color(0xFF5E5CE6),
+      accent: Color(0xFF30B0C7),
     ),
   ];
 
   static const List<_SettingsModel> _contentSystemItems = [
     _SettingsModel(
       type: .contentFilter,
-      subtitle: '推荐流、空降助手与屏蔽',
+      subtitle: '推荐流、空降跳过与关键词屏蔽',
       icon: Icon(Icons.tune_rounded),
       accent: Color(0xFF34C759),
     ),
     _SettingsModel(
       type: .general,
-      subtitle: '搜索、缓存、隐私与网络',
+      subtitle: '交互习惯、搜索、存储与网络',
       icon: Icon(Icons.settings_outlined),
       accent: Color(0xFF8E8E93),
     ),
@@ -212,12 +206,12 @@ class _SettingPageState extends State<SettingPage> {
     final miuix = MiuixTheme.of(context).colors;
     return [
       const MiuixSectionHeader(
-        '体验与外观',
+        '核心体验',
         padding: EdgeInsets.fromLTRB(28, 12, 20, 7),
       ),
       MiuixGroupedCard(
         dividerIndent: 58,
-        children: _experienceItems.map(_buildPreferenceItem).toList(),
+        children: _coreItems.map(_buildPreferenceItem).toList(),
       ),
       const MiuixSectionHeader('内容与系统'),
       MiuixGroupedCard(
@@ -379,9 +373,9 @@ class _SettingPageState extends State<SettingPage> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '搜索设置',
+                  '搜索设置（画质、弹幕、导航栏、屏蔽…）',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 14.5,
                     color: miuix.onSurfaceVariantSummary,
                   ),
                 ),

@@ -118,7 +118,7 @@ List<SettingsModel> get replySettings => [
     defaultVal: false,
   ),
   PopupModel(
-    title: '评论展示',
+    title: '评论默认排序',
     leading: const Icon(Icons.whatshot_outlined),
     value: () => Pref.replySortType,
     items: ReplySortType.values.take(2),
@@ -127,7 +127,7 @@ List<SettingsModel> get replySettings => [
         .whenComplete(setState),
   ),
   PopupModel(
-    title: '楼中楼评论展示',
+    title: '楼中楼默认排序',
     leading: const Icon(Icons.subdirectory_arrow_right_outlined),
     value: () => Pref.reply2SortType,
     items: ReplySortType.values.take(2),

@@ -58,8 +58,50 @@ class _CommonSettingState extends State<CommonSetting> {
     ];
   }
 
-  List<Widget> _buildSlivers(bool showAppBar) {
-    final advancedCount = _bundle.advancedCount;
+  Widget _buildSubPagesCard(
+    BuildContext context,
+    List<SettingSubPageGroup> subPages,
+  ) {
+    final miuix = MiuixTheme.of(context).colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const MiuixSectionHeader(
+          '更多自定义',
+          padding: EdgeInsets.fromLTRB(28, 22, 20, 7),
+        ),
+        MiuixGroupedCard(
+          dividerIndent: 16,
+          children: [
+            for (final group in subPages)
+              MiuixArrowPreference(
+                title: group.title,
+                summary: group.subtitle,
+                endActions: [
+                  Text(
+                    '${group.itemCount} 项',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: miuix.onSurfaceVariantSummary,
+                    ),
+                  ),
+                ],
+                insideMargin: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                onClick: () => Get.to(
+                  () => SettingSubPage(group: group),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildSlivers(BuildContext context, bool showAppBar) {
     return [
       ViewSliverSafeArea.bottom(
         left: showAppBar,
@@ -67,19 +109,8 @@ class _CommonSettingState extends State<CommonSetting> {
         sliver: SliverList.list(
           children: [
             ..._buildSections(_bundle.primarySections),
-            if (advancedCount > 0) ...[
-              const SizedBox(height: 22),
-              MiuixCollapsibleSection(
-                title: '高级自定义',
-                subtitle: _bundle.advancedSubtitle,
-                badgeText: '$advancedCount 项',
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _buildSections(_bundle.advancedSections),
-                ),
-              ),
-            ],
+            if (_bundle.subPages.isNotEmpty)
+              _buildSubPagesCard(context, _bundle.subPages),
             const SizedBox(height: 28),
           ],
         ),
@@ -100,7 +131,7 @@ class _CommonSettingState extends State<CommonSetting> {
             physics: const BouncingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
-            slivers: _buildSlivers(false),
+            slivers: _buildSlivers(context, false),
           ),
         ),
       );
@@ -111,7 +142,51 @@ class _CommonSettingState extends State<CommonSetting> {
       child: MiuixSliverPage(
         title: widget.settingType.title,
         onBack: Get.back,
-        slivers: _buildSlivers(true),
+        slivers: _buildSlivers(context, true),
+      ),
+    );
+  }
+}
+
+/// Dedicated secondary settings page used for deeper customization groups,
+/// keeping top-level module pages clean and scannable while preserving full
+/// configurability.
+class SettingSubPage extends StatelessWidget {
+  const SettingSubPage({
+    super.key,
+    required this.group,
+  });
+
+  final SettingSubPageGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    return MinimalistSettingScope(
+      hideLeadingIcons: true,
+      child: MiuixSliverPage(
+        title: group.title,
+        onBack: Get.back,
+        slivers: [
+          ViewSliverSafeArea.bottom(
+            sliver: SliverList.list(
+              children: [
+                for (int i = 0; i < group.sections.length; i++) ...[
+                  MiuixSectionHeader(
+                    group.sections[i].title,
+                    padding: EdgeInsets.fromLTRB(28, i == 0 ? 10 : 20, 20, 7),
+                  ),
+                  MiuixGroupedCard(
+                    dividerIndent: 16,
+                    children: [
+                      for (final item in group.sections[i].items) item.widget,
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 28),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

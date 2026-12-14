@@ -15,8 +15,8 @@ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
 List<SettingsModel> get dmSettings => [
   const SwitchModel(
-    title: '弹幕开关',
-    subtitle: '是否展示弹幕',
+    title: '默认开启弹幕',
+    subtitle: '播放视频时默认显示弹幕',
     leading: Icon(CustomIcons.dm_settings),
     setKey: SettingBoxKey.enableShowDanmaku,
     defaultVal: true,
