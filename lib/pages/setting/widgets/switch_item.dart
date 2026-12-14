@@ -1,7 +1,8 @@
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
-import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
@@ -79,58 +80,70 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final titleStyle =
-        widget.titleStyle ??
-        theme.textTheme.titleMedium!.copyWith(
-          color: widget.onTap != null && !val
-              ? theme.colorScheme.outline
-              : null,
-        );
-    final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
-    );
+    final miuix = MiuixTheme.of(context).colors;
+    final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
+    final enabled = widget.onTap == null ? true : val;
+    final startAction = (hideIcon || widget.leading == null)
+        ? null
+        : IconTheme.merge(
+            data: IconThemeData(
+              size: 20,
+              color: enabled
+                  ? miuix.onSurfaceVariantActions
+                  : miuix.disabledOnSurface,
+            ),
+            child: widget.leading!,
+          );
+    final insideMargin =
+        widget.contentPadding ??
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 13);
 
-    final switchBtn = Transform.scale(
-      scale: 0.8,
-      alignment: .centerRight,
-      child: Switch(
-        value: val,
-        onChanged: switchChange,
-      ),
-    );
-
-    Widget child(Widget? trailing) => ListTile(
-      contentPadding: widget.contentPadding,
-      enabled: widget.onTap == null ? true : val,
-      onTap: widget.onTap == null ? switchChange : () => widget.onTap!(context),
-      title: Text(widget.title, style: titleStyle),
-      subtitle: widget.subtitle != null
-          ? Text(widget.subtitle!, style: subTitleStyle)
-          : null,
-      leading: widget.leading,
-      trailing: trailing,
+    final switchBtn = MiuixSwitch(
+      value: val,
+      onChanged: switchChange,
     );
 
     if (widget.isSplit) {
       return Row(
         children: [
-          Expanded(child: child(null)),
+          Expanded(
+            child: MiuixBasicComponent(
+              title: widget.title,
+              summary: widget.subtitle,
+              startAction: startAction,
+              enabled: enabled,
+              insideMargin: insideMargin,
+              onClick: widget.onTap == null
+                  ? switchChange
+                  : () => widget.onTap!(context),
+            ),
+          ),
           SizedBox(
-            height: 25,
-            child: VerticalDivider(
-              width: 1,
-              color: theme.colorScheme.outline.withValues(alpha: .3),
+            height: 24,
+            child: MiuixVerticalDivider(
+              thickness: 0.75,
+              color: miuix.dividerLine,
             ),
           ),
           Padding(
-            padding: const .only(left: 4, right: 24),
+            padding: const EdgeInsets.only(left: 12, right: 16),
             child: switchBtn,
           ),
         ],
       );
     }
 
-    return child(switchBtn);
+    return MiuixBasicComponent(
+      title: widget.title,
+      summary: widget.subtitle,
+      startAction: startAction,
+      enabled: enabled,
+      insideMargin: insideMargin,
+      role: MiuixBasicComponentRole.switchControl,
+      onClick: widget.onTap == null
+          ? switchChange
+          : () => widget.onTap!(context),
+      endActions: [switchBtn],
+    );
   }
 }

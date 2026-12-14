@@ -32,6 +32,7 @@ import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:catcher_2/catcher_2.dart';
@@ -41,6 +42,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -294,6 +296,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (light, dark) = getAllTheme();
+    final smartDialogBuilder = FlutterSmartDialog.init(
+      toastBuilder: CustomToast.new,
+      loadingBuilder: LoadingWidget.new,
+      notifyStyle: const FlutterSmartNotifyStyle(
+        warningBuilder: NotifyWarning.new,
+      ),
+      builder: _builder,
+    );
     return GetMaterialApp(
       title: Constants.appName,
       theme: light,
@@ -306,14 +316,13 @@ class MyApp extends StatelessWidget {
       initialRoute: '/',
       getPages: Routes.getPages,
       defaultTransition: Pref.pageTransition,
-      builder: FlutterSmartDialog.init(
-        toastBuilder: CustomToast.new,
-        loadingBuilder: LoadingWidget.new,
-        notifyStyle: const FlutterSmartNotifyStyle(
-          warningBuilder: NotifyWarning.new,
-        ),
-        builder: _builder,
-      ),
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        return MiuixTheme(
+          data: MiuixThemeBridge.themeDataFor(brightness),
+          child: smartDialogBuilder(context, child),
+        );
+      },
       navigatorObservers: [
         routeObserver,
         FlutterSmartDialog.observer,

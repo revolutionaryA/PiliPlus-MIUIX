@@ -1,7 +1,9 @@
-import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
-import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/setting_registry.dart';
+import 'package:flutter_miuix/miuix.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CommonSetting extends StatefulWidget {
@@ -19,43 +21,97 @@ class CommonSetting extends StatefulWidget {
 }
 
 class _CommonSettingState extends State<CommonSetting> {
-  late List<SettingsModel> settings;
+  late SettingCategoryBundle _bundle;
 
-  void _initSettings() {
-    settings = widget.settingType.settings;
+  void _initBundle() {
+    _bundle = widget.settingType.bundle;
   }
 
   @override
   void initState() {
     super.initState();
-    _initSettings();
+    _initBundle();
   }
 
   @override
   void didUpdateWidget(CommonSetting oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.settingType != oldWidget.settingType) {
-      _initSettings();
+      _initBundle();
     }
+  }
+
+  List<Widget> _buildSections(List<SettingSection> sections) {
+    return [
+      for (int i = 0; i < sections.length; i++) ...[
+        MiuixSectionHeader(
+          sections[i].title,
+          padding: EdgeInsets.fromLTRB(28, i == 0 ? 10 : 20, 20, 7),
+        ),
+        MiuixGroupedCard(
+          dividerIndent: 16,
+          children: [
+            for (final item in sections[i].items) item.widget,
+          ],
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _buildSlivers(bool showAppBar) {
+    final advancedCount = _bundle.advancedCount;
+    return [
+      ViewSliverSafeArea.bottom(
+        left: showAppBar,
+        right: showAppBar,
+        sliver: SliverList.list(
+          children: [
+            ..._buildSections(_bundle.primarySections),
+            if (advancedCount > 0) ...[
+              const SizedBox(height: 22),
+              MiuixCollapsibleSection(
+                title: '高级自定义',
+                subtitle: _bundle.advancedSubtitle,
+                badgeText: '$advancedCount 项',
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _buildSections(_bundle.advancedSections),
+                ),
+              ),
+            ],
+            const SizedBox(height: 28),
+          ],
+        ),
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
-    return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: Text(widget.settingType.title)) : null,
-      body: CustomScrollView(
-        key: ValueKey(widget.settingType),
-        slivers: [
-          ViewSliverSafeArea.bottom(
-            left: showAppBar,
-            right: showAppBar,
-            sliver: SliverList.builder(
-              itemCount: settings.length,
-              itemBuilder: (context, index) => settings[index].widget,
+    if (!showAppBar) {
+      return MinimalistSettingScope(
+        hideLeadingIcons: true,
+        child: ColoredBox(
+          color: MiuixTheme.of(context).colors.surface,
+          child: CustomScrollView(
+            key: ValueKey(widget.settingType),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
             ),
+            slivers: _buildSlivers(false),
           ),
-        ],
+        ),
+      );
+    }
+
+    return MinimalistSettingScope(
+      hideLeadingIcons: true,
+      child: MiuixSliverPage(
+        title: widget.settingType.title,
+        onBack: Get.back,
+        slivers: _buildSlivers(true),
       ),
     );
   }

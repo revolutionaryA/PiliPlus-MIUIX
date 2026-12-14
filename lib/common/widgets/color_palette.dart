@@ -1,4 +1,4 @@
-import 'package:PiliPlus/common/style.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ColorPalette extends StatelessWidget {
@@ -15,6 +15,7 @@ class ColorPalette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
     final primary = colorScheme.primary;
     final tertiary = colorScheme.tertiary;
     final primaryContainer = colorScheme.primaryContainer;
@@ -40,31 +41,40 @@ class ColorPalette extends StatelessWidget {
         children: [
           child,
           Container(
-            width: 23,
-            height: 23,
+            width: 22,
+            height: 22,
             decoration: BoxDecoration(
-              color: colorScheme.surfaceContainer,
+              color: miuix.surfaceContainer,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.check_rounded,
               color: primary,
-              size: 12,
+              size: 13,
             ),
           ),
         ],
       );
     }
     if (showBgColor) {
-      return Container(
-        width: 50,
-        height: 50,
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: colorScheme.onInverseSurface,
-          borderRadius: Style.mdRadius,
+      return SizedBox(
+        width: 52,
+        height: 52,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: miuix.secondaryContainer,
+            shape: MiuixSquircleBorder(
+              cornerRadius: 14,
+              side: selected
+                  ? BorderSide(color: primary, width: 2)
+                  : BorderSide.none,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: child,
+          ),
         ),
-        child: child,
       );
     }
     return child;

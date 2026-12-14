@@ -1,10 +1,9 @@
 import 'dart:async' show Timer;
 
 import 'package:PiliPlus/common/assets.dart';
-import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -26,6 +25,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -87,7 +87,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     return Column(
       children: [
         Padding(
-          padding: const .symmetric(vertical: 10),
+          padding: const .symmetric(vertical: 8),
           child: _buildHeaderActions,
         ),
         Expanded(
@@ -98,9 +98,12 @@ class _MediaPageState extends CommonPageState<MinePage>
               child: onBuild(
                 ListView(
                   padding: .zero,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
                   children: [
                     _buildUserInfo(),
+                    const SizedBox(height: 14),
                     _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
@@ -121,22 +124,47 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   Widget _buildActions() {
-    return MineItemLayout(
-      children: controller.list.map(_buildAction).toList(),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: MiuixCard(
+        cornerRadius: 16,
+        insideMargin: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: MineItemLayout(
+          children: controller.list.map(_buildAction).toList(),
+        ),
+      ),
     );
   }
 
   Widget _buildAction(MineAction action) {
-    return InkWell(
-      onTap: action.onTap,
-      borderRadius: Style.mdRadius,
+    final miuix = MiuixTheme.of(context).colors;
+    return MiuixPressable(
+      onPressed: action.onTap,
+      feedbackType: MiuixPressFeedbackType.sink,
+      sinkAmount: 0.96,
+      shape: const RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
       child: Column(
         spacing: 6,
         mainAxisSize: .min,
         mainAxisAlignment: .center,
         children: [
-          Icon(action.icon, color: secondary),
-          Text(action.title, style: const TextStyle(fontSize: 13)),
+          MiuixIconBadge(
+            icon: Icon(action.icon),
+            size: 36,
+            iconSize: 19,
+            cornerRadius: 10,
+            color: miuix.primary,
+          ),
+          Text(
+            action.title,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: miuix.onSurfaceContainer,
+            ),
+          ),
         ],
       ),
     );
@@ -144,102 +172,93 @@ class _MediaPageState extends CommonPageState<MinePage>
 
   Widget get _buildHeaderActions {
     const iconSize = 22.0;
-    const padding = EdgeInsets.all(8);
-    const style = ButtonStyle(tapTargetSize: .shrinkWrap);
+    final miuix = MiuixTheme.of(context);
     return PlayerBar(
       left: widget.showBackBtn
           ? const Padding(
               padding: EdgeInsets.only(left: 8),
               child: BackButton(),
             )
-          : const SizedBox.shrink(),
+          : Padding(
+              padding: const EdgeInsets.only(left: 20),
+              child: Text(
+                '我的',
+                style: miuix.textStyles.title2.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: miuix.colors.onSurface,
+                ),
+              ),
+            ),
       right: Row(
-        spacing: 5,
+        spacing: 2,
         mainAxisSize: .min,
         children: [
           if (!_mainController.hasHome) ...[
-            IconButton(
-              iconSize: iconSize,
-              padding: padding,
-              style: style,
-              tooltip: '搜索',
+            MiuixIconButton(
               onPressed: () => Get.toNamed('/search'),
-              icon: const Icon(Icons.search),
+              child: const Icon(Icons.search, size: iconSize),
             ),
             msgBadge(_mainController),
           ],
           if (GStorage.reply != null)
-            IconButton(
-              iconSize: iconSize,
-              padding: padding,
-              style: style,
-              tooltip: '评论记录',
+            MiuixIconButton(
               onPressed: () => Get.toNamed('/myReply'),
-              icon: const Icon(Icons.message_outlined),
+              child: const Icon(Icons.message_outlined, size: iconSize),
             ),
-          Obx(
-            () {
-              final anonymity = MineController.anonymity.value;
-              return IconButton(
-                iconSize: iconSize,
-                padding: padding,
-                style: style,
-                tooltip: "${anonymity ? '退出' : '进入'}无痕模式",
-                onPressed: MineController.onChangeAnonymity,
-                icon: anonymity
-                    ? const Icon(MdiIcons.incognito)
-                    : const Icon(MdiIcons.incognitoOff),
-              );
-            },
-          ),
-          IconButton(
-            iconSize: iconSize,
-            padding: padding,
-            style: style,
-            tooltip: '切换账号',
+          Obx(() {
+            final anonymity = MineController.anonymity.value;
+            return MiuixIconButton(
+              onPressed: MineController.onChangeAnonymity,
+              child: anonymity
+                  ? Icon(
+                      MdiIcons.incognito,
+                      size: iconSize,
+                      color: miuix.colors.primary,
+                    )
+                  : const Icon(MdiIcons.incognitoOff, size: iconSize),
+            );
+          }),
+          MiuixIconButton(
             onPressed: () => LoginPageController.switchAccountDialog(context),
-            icon: const Icon(Icons.switch_account_outlined),
+            child: const Icon(Icons.switch_account_outlined, size: iconSize),
           ),
           Obx(
-            () => IconButton(
-              iconSize: iconSize,
-              padding: padding,
-              style: style,
-              tooltip: '切换至${controller.nextThemeType.label}主题',
+            () => MiuixIconButton(
               onPressed: controller.onChangeTheme,
-              icon: controller.themeType.value.icon,
+              child: IconTheme.merge(
+                data: const IconThemeData(size: iconSize),
+                child: controller.themeType.value.icon,
+              ),
             ),
           ),
-          IconButton(
-            iconSize: iconSize,
-            padding: padding,
-            style: style,
-            tooltip: '设置',
+          MiuixIconButton(
             onPressed: () => Get.toNamed('/setting', preventDuplicates: false),
-            icon: const Icon(Icons.settings_outlined),
+            child: const Icon(Icons.settings_outlined, size: iconSize),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
         ],
       ),
     );
   }
 
   Widget _buildUserInfo() {
+    final miuix = MiuixTheme.of(context).colors;
     final style = TextStyle(
       fontSize: theme.textTheme.titleMedium!.fontSize,
-      fontWeight: FontWeight.bold,
+      fontWeight: FontWeight.w700,
+      color: miuix.onSurfaceContainer,
     );
     final labelStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
+      color: miuix.onSurfaceVariantSummary,
     );
     final coinLabelStyle = TextStyle(
       fontSize: theme.textTheme.labelMedium!.fontSize,
-      color: theme.colorScheme.outline,
+      color: miuix.onSurfaceVariantSummary,
     );
     final coinValStyle = TextStyle(
       fontSize: theme.textTheme.labelMedium!.fontSize,
-      fontWeight: FontWeight.bold,
-      color: secondary,
+      fontWeight: FontWeight.w600,
+      color: miuix.primary,
     );
     return Obx(() {
       final userInfo = controller.userInfo.value;
@@ -247,161 +266,193 @@ class _MediaPageState extends CommonPageState<MinePage>
       final hasLevel = levelInfo != null;
       final isVip = userInfo.vipStatus != null && userInfo.vipStatus! > 0;
       final userStat = controller.userStat.value;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            behavior: .opaque,
-            onTap: controller.onLogin,
-            onLongPress: () {
-              Feedback.forLongPress(context);
-              controller.onLogin(true);
-            },
-            onSecondaryTap: PlatformUtils.isMobile
-                ? null
-                : () => controller.onLogin(true),
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                const SizedBox(width: 20),
-                userInfo.face != null
-                    ? Stack(
-                        clipBehavior: .none,
-                        children: [
-                          NetworkImgLayer(
-                            src: userInfo.face,
-                            type: .avatar,
-                            width: 55,
-                            height: 55,
-                          ),
-                          if (isVip)
-                            Positioned(
-                              right: -1,
-                              bottom: -2,
-                              child: SvgPicture.asset(
-                                Assets.vipIcon,
-                                height: 19,
-                                semanticsLabel: "大会员",
-                              ),
-                            ),
-                        ],
-                      )
-                    : ClipOval(
-                        child: Image.asset(
-                          width: 55,
-                          height: 55,
-                          cacheHeight: 55.cacheSize(context),
-                          Assets.avatarPlaceHolder,
-                          semanticLabel: "默认头像",
-                        ),
-                      ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: .min,
-                    mainAxisAlignment: .center,
-                    crossAxisAlignment: .start,
-                    children: [
-                      Row(
-                        spacing: 6,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              userInfo.uname ?? '点击登录',
-                              style: theme.textTheme.titleMedium!.copyWith(
-                                height: 1,
-                                color: isVip && userInfo.vipType == 2
-                                    ? theme.colorScheme.vipColor
-                                    : null,
-                              ),
-                              maxLines: 1,
-                              overflow: .ellipsis,
-                            ),
-                          ),
-                          BiliUtils.levelPicture(
-                            levelInfo?.currentLevel ?? 0,
-                            isSeniorMember: userInfo.isSeniorMember == 1,
-                            height: 10,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '硬币 ',
-                              style: coinLabelStyle,
-                            ),
-                            TextSpan(
-                              text: userInfo.money?.toString() ?? '-',
-                              style: coinValStyle,
-                            ),
-                            TextSpan(
-                              text: "      经验 ",
-                              style: coinLabelStyle,
-                            ),
-                            TextSpan(
-                              text: levelInfo?.currentExp?.toString() ?? '-',
-                              style: coinValStyle,
-                            ),
-                            TextSpan(
-                              text: "/${levelInfo?.nextExp ?? '-'}",
-                              style: coinLabelStyle,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 225),
-                        child: LinearProgressIndicator(
-                          minHeight: 2.25,
-                          value: hasLevel
-                              ? levelInfo.currentExp! / levelInfo.nextExp!
-                              : 0,
-                          backgroundColor: theme.colorScheme.outline.withValues(
-                            alpha: 0.4,
-                          ),
-                          valueColor: AlwaysStoppedAnimation<Color>(secondary),
-                          stopIndicatorColor: Colors.transparent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 20),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: .spaceEvenly,
+      final expProgress = hasLevel && (levelInfo.nextExp ?? 0) > 0
+          ? (levelInfo.currentExp! / levelInfo.nextExp!).clamp(0.0, 1.0)
+          : 0.0;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: MiuixCard(
+          cornerRadius: 18,
+          insideMargin: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _btn(
-                count: userStat.dynamicCount,
-                countStyle: style,
-                name: '动态',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('memberDynamics'),
+              GestureDetector(
+                behavior: .opaque,
+                onTap: controller.onLogin,
+                onLongPress: () {
+                  Feedback.forLongPress(context);
+                  controller.onLogin(true);
+                },
+                onSecondaryTap: PlatformUtils.isMobile
+                    ? null
+                    : () => controller.onLogin(true),
+                child: Row(
+                  children: [
+                    userInfo.face != null
+                        ? Stack(
+                            clipBehavior: .none,
+                            children: [
+                              NetworkImgLayer(
+                                src: userInfo.face,
+                                type: .avatar,
+                                width: 58,
+                                height: 58,
+                              ),
+                              if (isVip)
+                                Positioned(
+                                  right: -1,
+                                  bottom: -2,
+                                  child: SvgPicture.asset(
+                                    Assets.vipIcon,
+                                    height: 19,
+                                    semanticsLabel: "大会员",
+                                  ),
+                                ),
+                            ],
+                          )
+                        : ClipOval(
+                            child: Image.asset(
+                              width: 58,
+                              height: 58,
+                              cacheHeight: 58.cacheSize(context),
+                              Assets.avatarPlaceHolder,
+                              semanticLabel: "默认头像",
+                            ),
+                          ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: .min,
+                        mainAxisAlignment: .center,
+                        crossAxisAlignment: .start,
+                        children: [
+                          Row(
+                            spacing: 6,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  userInfo.uname ?? '点击登录',
+                                  style: theme.textTheme.titleMedium!.copyWith(
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w600,
+                                    color: isVip && userInfo.vipType == 2
+                                        ? theme.colorScheme.vipColor
+                                        : miuix.onSurfaceContainer,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: .ellipsis,
+                                ),
+                              ),
+                              BiliUtils.levelPicture(
+                                levelInfo?.currentLevel ?? 0,
+                                isSeniorMember: userInfo.isSeniorMember == 1,
+                                height: 10,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '硬币 ',
+                                  style: coinLabelStyle,
+                                ),
+                                TextSpan(
+                                  text: userInfo.money?.toString() ?? '-',
+                                  style: coinValStyle,
+                                ),
+                                TextSpan(
+                                  text: "    经验 ",
+                                  style: coinLabelStyle,
+                                ),
+                                TextSpan(
+                                  text:
+                                      levelInfo?.currentExp?.toString() ?? '-',
+                                  style: coinValStyle,
+                                ),
+                                TextSpan(
+                                  text: "/${levelInfo?.nextExp ?? '-'}",
+                                  style: coinLabelStyle,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 225),
+                            child: MiuixLinearProgressIndicator(
+                              progress: expProgress,
+                              height: 4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    MiuixIcon(
+                      vector: MiuixIcons.basic.arrowRight,
+                      size: 16,
+                      tint: miuix.onSurfaceVariantActions,
+                    ),
+                  ],
+                ),
               ),
-              _btn(
-                count: userStat.following,
-                countStyle: style,
-                name: '关注',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('follow'),
+              const SizedBox(height: 14),
+              MiuixHorizontalDivider(
+                thickness: 0.6,
+                color: miuix.dividerLine.withValues(alpha: 0.65),
               ),
-              _btn(
-                count: userStat.follower,
-                countStyle: style,
-                name: '粉丝',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('fan'),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: .spaceEvenly,
+                children: [
+                  Expanded(
+                    child: _btn(
+                      count: userStat.dynamicCount,
+                      countStyle: style,
+                      name: '动态',
+                      labelStyle: labelStyle,
+                      onTap: () => controller.push('memberDynamics'),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 24,
+                    child: MiuixVerticalDivider(
+                      thickness: 0.6,
+                      color: miuix.dividerLine.withValues(alpha: 0.65),
+                    ),
+                  ),
+                  Expanded(
+                    child: _btn(
+                      count: userStat.following,
+                      countStyle: style,
+                      name: '关注',
+                      labelStyle: labelStyle,
+                      onTap: () => controller.push('follow'),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 24,
+                    child: MiuixVerticalDivider(
+                      thickness: 0.6,
+                      color: miuix.dividerLine.withValues(alpha: 0.65),
+                    ),
+                  ),
+                  Expanded(
+                    child: _btn(
+                      count: userStat.follower,
+                      countStyle: style,
+                      name: '粉丝',
+                      labelStyle: labelStyle,
+                      onTap: () => controller.push('fan'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       );
     });
   }
@@ -413,17 +464,20 @@ class _MediaPageState extends CommonPageState<MinePage>
     required TextStyle? labelStyle,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: Style.mdRadius,
-      child: Column(
-        spacing: 4,
-        mainAxisSize: .min,
-        mainAxisAlignment: .center,
-        children: [
-          Text(count?.toString() ?? '-', style: countStyle),
-          Text(name, style: labelStyle),
-        ],
+    return MiuixPressable(
+      onPressed: onTap,
+      shape: const MiuixSquircleBorder(cornerRadius: 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          spacing: 3,
+          mainAxisSize: .min,
+          mainAxisAlignment: .center,
+          children: [
+            Text(count?.toString() ?? '-', style: countStyle),
+            Text(name, style: labelStyle),
+          ],
+        ),
       ),
     );
   }
@@ -495,6 +549,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     required Widget Function(T element) itemBuilder,
     required VoidCallback onPushDetail,
   }) {
+    final miuix = MiuixTheme.of(context).colors;
     final Widget child;
     switch (tabCtr.loadingState.value) {
       case Loading _:
@@ -504,12 +559,12 @@ class _MediaPageState extends CommonPageState<MinePage>
           return const SizedBox.shrink();
         }
         child = SizedBox(
-          height: 180,
+          height: 176,
           child: ListView.separated(
             itemCount: response.length,
             controller: tabCtr.scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const .only(left: 20, top: 10, right: 20),
+            padding: const .fromLTRB(14, 6, 14, 10),
             itemBuilder: (context, index) {
               if (index == response.length - 1) {
                 tabCtr.onLoadMore();
@@ -517,55 +572,83 @@ class _MediaPageState extends CommonPageState<MinePage>
               return SizedBox(width: 180, child: itemBuilder(response[index]));
             },
             scrollDirection: .horizontal,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
           ),
         );
       case Error(:final errMsg):
         if (errMsg == null) return const SizedBox.shrink();
         child = SizedBox(
-          height: 160,
+          height: 150,
           child: Center(child: Text(errMsg, textAlign: .center)),
         );
     }
-    return Column(
-      children: [
-        Divider(height: 20, color: colorScheme.outline.withValues(alpha: 0.1)),
-        ListTile(
-          dense: true,
-          onTap: onPushDetail,
-          title: Padding(
-            padding: const .only(left: 10),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${tab.label}  ',
-                    style: const TextStyle(fontSize: 16, fontWeight: .bold),
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: MiuixCard(
+          cornerRadius: 16,
+          child: Column(
+            children: [
+              MiuixPressable(
+                onPressed: onPushDetail,
+                shape: const MiuixSquircleBorder(cornerRadius: 16),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 8, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${tab.label}  ',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: miuix.onSurfaceContainer,
+                                ),
+                              ),
+                              if (tabCtr.count != null)
+                                TextSpan(
+                                  text: '${tabCtr.count}  ',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: miuix.primary,
+                                  ),
+                                ),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: MiuixIcon(
+                                  vector: MiuixIcons.basic.arrowRight,
+                                  size: 14,
+                                  tint: miuix.onSurfaceVariantActions,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      MiuixIconButton(
+                        minWidth: 34,
+                        minHeight: 34,
+                        onPressed: tabCtr.onRefresh,
+                        child: Icon(
+                          Icons.refresh_rounded,
+                          size: 19,
+                          color: miuix.onSurfaceVariantSummary,
+                        ),
+                      ),
+                    ],
                   ),
-                  if (tabCtr.count != null)
-                    TextSpan(
-                      text: '${tabCtr.count}  ',
-                      style: TextStyle(color: secondary),
-                    ),
-                  WidgetSpan(
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18,
-                      color: secondary,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-          trailing: IconButton(
-            tooltip: '刷新',
-            onPressed: tabCtr.onRefresh,
-            icon: const Icon(Icons.refresh, size: 20),
+              child,
+            ],
           ),
         ),
-        child,
-      ],
+      ),
     );
   }
 }

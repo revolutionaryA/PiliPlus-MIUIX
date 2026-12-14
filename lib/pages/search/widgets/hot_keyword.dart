@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart'
         MultiChildLayoutParentData,
         RenderBoxContainerDefaultsMixin,
         BoxHitTestResult;
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:piliplus_share/resize_image/image.dart';
 
@@ -23,38 +24,42 @@ class SliverHotKeyword extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
     late final style = TextStyle(
-      fontSize: 14,
-      color: ColorScheme.of(context).outline,
+      fontSize: 13,
+      color: miuix.onSurfaceVariantSummary,
     );
 
     return SliverToBoxAdapter(
-      child: _HotKeywordGrid(
-        mainAxisSpacing: 5,
-        crossAxisSpacing: 0.4,
-        crossAxisCount: 2,
-        children: hotSearchList
-            .map(
-              (i) => Material(
-                type: .transparency,
-                borderRadius: const .all(.circular(3)),
-                child: InkWell(
-                  borderRadius: const .all(.circular(3)),
-                  onTap: () => onClick?.call(i.keyword),
+      child: MiuixCard(
+        cornerRadius: 16,
+        insideMargin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: _HotKeywordGrid(
+          mainAxisSpacing: 6,
+          crossAxisSpacing: 2,
+          crossAxisCount: 2,
+          children: hotSearchList
+              .map(
+                (i) => MiuixPressable(
+                  shape: const MiuixSquircleBorder(cornerRadius: 10),
+                  onPressed: () => onClick?.call(i.keyword),
                   child: Padding(
-                    padding: const .only(left: 2, right: 10),
+                    padding: const .only(left: 4, right: 8),
                     child: Tooltip(
                       message: i.showName,
                       child: Row(
                         children: [
                           Flexible(
                             child: Padding(
-                              padding: const .fromLTRB(6, 5, 0, 5),
+                              padding: const .fromLTRB(6, 7, 0, 7),
                               child: Text(
                                 i.showName,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
-                                style: const TextStyle(fontSize: 14),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: miuix.onSurfaceContainer,
+                                ),
                               ),
                             ),
                           ),
@@ -83,9 +88,9 @@ class SliverHotKeyword extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            )
-            .toList(),
+              )
+              .toList(),
+        ),
       ),
     );
   }

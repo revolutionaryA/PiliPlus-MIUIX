@@ -735,6 +735,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_miuix:
+    dependency: "direct main"
+    description:
+      path: "packages/flutter_miuix"
+      relative: true
+    source: path
+    version: "1.4.0"
   flutter_native_splash:
     dependency: "direct dev"
     description:

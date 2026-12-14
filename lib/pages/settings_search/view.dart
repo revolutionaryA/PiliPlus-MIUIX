@@ -1,21 +1,10 @@
-import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
-import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/pages/search/controller.dart' show DebounceStreamState;
-import 'package:PiliPlus/pages/setting/models/dm_settings.dart';
-import 'package:PiliPlus/pages/setting/models/dyn_settings.dart';
-import 'package:PiliPlus/pages/setting/models/extra_settings.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
-import 'package:PiliPlus/pages/setting/models/play_settings.dart';
-import 'package:PiliPlus/pages/setting/models/privacy_settings.dart';
-import 'package:PiliPlus/pages/setting/models/recommend_settings.dart';
-import 'package:PiliPlus/pages/setting/models/reply_settings.dart';
-import 'package:PiliPlus/pages/setting/models/style_settings.dart';
-import 'package:PiliPlus/pages/setting/models/video_settings.dart';
-import 'package:PiliPlus/utils/grid.dart';
-import 'package:PiliPlus/utils/waterfall.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:PiliPlus/pages/setting/setting_registry.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,29 +19,22 @@ class _SettingsSearchPageState
     extends DebounceStreamState<SettingsSearchPage, String> {
   final _textEditingController = TextEditingController();
   final RxList<SettingsModel> _list = <SettingsModel>[].obs;
-  late final _settings = [
-    ...extraSettings,
-    ...dmSettings,
-    ...replySettings,
-    ...dynSettings,
-    ...privacySettings,
-    ...recommendSettings,
-    ...videoSettings,
-    ...playSettings,
-    ...styleSettings,
-  ];
+  final RxString _query = ''.obs;
+  late final List<SettingsModel> _settings =
+      SettingRegistry.allSearchableSettings;
 
   @override
   void onValueChanged(String value) {
-    if (value.isEmpty) {
+    final trimmed = value.trim().toLowerCase();
+    _query.value = trimmed;
+    if (trimmed.isEmpty) {
       _list.clear();
     } else {
-      value = value.toLowerCase();
       _list.value = _settings
           .where(
             (item) =>
-                item.effectiveTitle.toLowerCase().contains(value) ||
-                item.effectiveSubtitle?.toLowerCase().contains(value) == true,
+                item.effectiveTitle.toLowerCase().contains(trimmed) ||
+                item.effectiveSubtitle?.toLowerCase().contains(trimmed) == true,
           )
           .toList();
     }
@@ -61,63 +43,148 @@ class _SettingsSearchPageState
   @override
   void dispose() {
     _textEditingController.dispose();
+    _query.close();
+    _list.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SimpleScaffold(
+    final miuix = MiuixTheme.of(context).colors;
+    return Scaffold(
+      backgroundColor: miuix.surface,
       appBar: AppBar(
-        actions: [
-          IconButton(
-            onPressed: () {
-              if (_textEditingController.text.isNotEmpty) {
-                _textEditingController.clear();
-                _list.clear();
-              } else {
-                Get.back();
-              }
-            },
-            icon: const Icon(Icons.clear),
+        backgroundColor: miuix.surface,
+        surfaceTintColor: Colors.transparent,
+        leading: MiuixIconButton(
+          onPressed: Get.back,
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 19,
+            color: miuix.onSurface,
           ),
-          const SizedBox(width: 10),
-        ],
-        title: TextField(
-          autofocus: true,
-          controller: _textEditingController,
-          textAlignVertical: TextAlignVertical.center,
-          onChanged: ctr!.add,
-          decoration: const InputDecoration(
-            isDense: true,
-            hintText: '搜索',
-            visualDensity: .standard,
-            border: InputBorder.none,
+        ),
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: SizedBox(
+            height: 38,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: miuix.secondaryContainer,
+                shape: const RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(13)),
+                ),
+              ),
+              child: TextField(
+                autofocus: true,
+                controller: _textEditingController,
+                textAlignVertical: TextAlignVertical.center,
+                style: TextStyle(fontSize: 15, color: miuix.onSurface),
+                onChanged: ctr!.add,
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  hintText: '搜索全部设置项（含高级自定义）',
+                  hintStyle: TextStyle(
+                    fontSize: 14.5,
+                    color: miuix.onSurfaceVariantSummary,
+                  ),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.only(left: 12, right: 6),
+                    child: MiuixIcon(
+                      vector: MiuixIcons.basic.search,
+                      size: 16,
+                      tint: miuix.onSurfaceVariantSummary,
+                    ),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 34,
+                    minHeight: 34,
+                  ),
+                  suffixIcon: Obx(
+                    () => _query.value.isEmpty
+                        ? const SizedBox.shrink()
+                        : MiuixIconButton(
+                            onPressed: () {
+                              _textEditingController.clear();
+                              _query.value = '';
+                              _list.clear();
+                            },
+                            minWidth: 32,
+                            minHeight: 32,
+                            child: Icon(
+                              Icons.cancel_rounded,
+                              size: 17,
+                              color: miuix.onSurfaceVariantActions,
+                            ),
+                          ),
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 9),
+                ),
+              ),
+            ),
           ),
         ),
       ),
-      body: ViewInsetsSafeArea(
-        child: CustomScrollView(
-          slivers: [
-            ViewSliverSafeArea.all(
-              sliver: Obx(
-                () => _list.isEmpty
-                    ? const HttpError()
-                    : SliverMasonryGrid(
-                        gridDelegate: gridDelegate,
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => _list[index].widget,
-                          childCount: _list.length,
+      body: MinimalistSettingScope(
+        hideLeadingIcons: true,
+        child: ViewInsetsSafeArea(
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+              ViewSliverSafeArea.bottom(
+                sliver: Obx(() {
+                  if (_query.value.isEmpty) {
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          '输入关键词，快速直达常用或高级设置',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: miuix.onSurfaceVariantSummary,
+                          ),
                         ),
                       ),
+                    );
+                  }
+                  if (_list.isEmpty) {
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          '未找到与「${_query.value}」相关的设置',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: miuix.onSurfaceVariantSummary,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return SliverPadding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 24),
+                    sliver: SliverToBoxAdapter(
+                      child: MiuixGroupedCard(
+                        dividerIndent: 16,
+                        children: [
+                          for (final item in _list) item.widget,
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-
-  late final gridDelegate = SliverSimpleGridDelegateWithMaxCrossAxisExtent_(
-    maxCrossAxisExtent: Grid.smallCardWidth * 2,
-  );
 }

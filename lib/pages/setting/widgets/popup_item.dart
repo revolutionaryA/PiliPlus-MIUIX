@@ -1,6 +1,7 @@
-import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
 typedef PopupMenuItemSelected<T> = void Function(
@@ -48,22 +49,28 @@ class PopupListTile<T> extends StatefulWidget {
 }
 
 class _PopupListTileState<T> extends State<PopupListTile<T>> {
-  final _key = PlatformUtils.isDesktop ? null : GlobalKey();
-
   void _showButtonMenu(TapUpDetails details, T value) {
-    final thisOffset = details.globalPosition - details.localPosition;
-    final double dx;
-    if (PlatformUtils.isDesktop) {
-      dx = details.globalPosition.dx + 1;
-    } else {
-      final thisBox = context.findRenderObject();
-      final titleBox = _key!.currentContext!.findRenderObject() as RenderBox;
-      final titleOffset = titleBox.localToGlobal(.zero, ancestor: thisBox);
-      dx = thisOffset.dx + titleOffset.dx;
-    }
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final RenderBox box = context.findRenderObject()! as RenderBox;
+    final Offset topRight = box.localToGlobal(
+      Offset(box.size.width - 16, box.size.height),
+      ancestor: overlay,
+    );
+    final RelativeRect position = PlatformUtils.isDesktop
+        ? RelativeRect.fromLTRB(
+            details.globalPosition.dx + 1,
+            details.globalPosition.dy + 5,
+            details.globalPosition.dx + 1,
+            0,
+          )
+        : RelativeRect.fromRect(
+            Rect.fromLTWH(topRight.dx - 160, topRight.dy - 8, 160, 0),
+            Offset.zero & overlay.size,
+          );
     showMenu<T>(
       context: context,
-      position: RelativeRect.fromLTRB(dx, thisOffset.dy + 5, dx, 0),
+      position: position,
       items: widget.itemBuilder(context),
       initialValue: value,
       requestFocus: false,
@@ -82,41 +89,72 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final miuix = MiuixTheme.of(context).colors;
+    final textStyles = MiuixTheme.of(context).textStyles;
+    final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
     final (value, descStr) = widget.value();
-    Widget title = KeyedSubtree(key: _key, child: widget.title);
-    Widget? subtitle;
-    Widget? trailing;
-    final desc = Text(
-      descStr,
-      style: (widget.descStyle ?? theme.textTheme.labelMedium!).copyWith(
-        color: widget.enabled
-            ? theme.colorScheme.secondary
-            : theme.disabledColor,
+    final startAction = (hideIcon || widget.leading == null)
+        ? null
+        : IconTheme.merge(
+            data: IconThemeData(
+              size: 20,
+              color: widget.enabled
+                  ? miuix.onSurfaceVariantActions
+                  : miuix.disabledOnSurface,
+            ),
+            child: widget.leading!,
+          );
+
+    final actionColor = widget.enabled
+        ? miuix.onSurfaceVariantActions
+        : miuix.disabledOnSecondaryVariant;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapUp: widget.enabled
+          ? (details) => _showButtonMenu(details, value)
+          : null,
+      child: MiuixBasicComponent(
+        enabled: widget.enabled,
+        startAction: startAction,
+        insideMargin: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: widget.dense == true ? 10 : 13,
+        ),
+        content: [
+          DefaultTextStyle.merge(
+            style:
+                widget.titleStyle ??
+                TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
+                  color: widget.enabled
+                      ? miuix.onBackground
+                      : miuix.disabledOnSecondaryVariant,
+                ),
+            child: widget.title,
+          ),
+        ],
+        endActions: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 130),
+            child: Text(
+              descStr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style:
+                  (widget.descStyle ?? textStyles.body2).copyWith(
+                    color: widget.enabled
+                        ? miuix.onSurfaceVariantSummary
+                        : miuix.disabledOnSecondaryVariant,
+                  ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          MiuixDropdownArrowEndAction(actionColor: actionColor),
+        ],
       ),
-    );
-    switch (widget.descPosType) {
-      case DescPosType.subtitle:
-        subtitle = desc;
-      case DescPosType.title:
-        title = Row(
-          spacing: 12,
-          mainAxisSize: .min,
-          children: [title, desc],
-        );
-      case DescPosType.trailing:
-        trailing = desc;
-    }
-    return ListTile(
-      dense: widget.dense,
-      safeArea: widget.safeArea,
-      enabled: widget.enabled,
-      onTapUp: (details) => _showButtonMenu(details, value),
-      leading: widget.leading,
-      title: title,
-      titleTextStyle: widget.titleStyle ?? theme.textTheme.titleMedium,
-      subtitle: subtitle,
-      trailing: trailing,
     );
   }
 }

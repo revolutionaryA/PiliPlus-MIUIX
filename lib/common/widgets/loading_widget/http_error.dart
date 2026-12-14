@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,35 +23,49 @@ class HttpError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final miuix = MiuixTheme.of(context).colors;
     final child = Column(
       mainAxisSize: .min,
       mainAxisAlignment: .center,
       crossAxisAlignment: .center,
       children: [
         const SizedBox(height: 40),
-        SvgPicture.asset(Assets.error, height: 200),
-        const SizedBox(height: 30),
+        SvgPicture.asset(Assets.error, height: 190),
+        const SizedBox(height: 24),
         Padding(
-          padding: const .symmetric(horizontal: 16, vertical: 5),
+          padding: const .symmetric(horizontal: 20, vertical: 6),
           child: SelectionText(
             errMsg ?? '没有数据',
             textAlign: .center,
-            style: theme.textTheme.titleSmall,
+            style: TextStyle(
+              fontSize: 15,
+              color: miuix.onSurfaceVariantSummary,
+            ),
           ),
         ),
-        if (onReload != null)
-          FilledButton.tonal(
+        if (onReload != null) ...[
+          const SizedBox(height: 10),
+          MiuixTextButton(
+            btnText ?? '点击重试',
             onPressed: onReload,
-            style: FilledButton.styleFrom(
-              tapTargetSize: .padded,
-              backgroundColor: theme.colorScheme.primary.withAlpha(20),
+            colors: MiuixButtonColors(
+              color: miuix.tertiaryContainer,
+              disabledColor: miuix.disabledSecondary,
+              contentColor: miuix.onTertiaryContainer,
+              disabledContentColor: miuix.disabledOnSecondary,
             ),
-            child: Text(
-              btnText ?? '点击重试',
-              style: TextStyle(color: theme.colorScheme.primary),
+            cornerRadius: 16,
+            minHeight: 42,
+            insideMargin: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 10,
+            ),
+            textStyle: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
+        ],
         if (safeArea) const ViewSafeArea.bottom(minBottom: 40),
       ],
     );

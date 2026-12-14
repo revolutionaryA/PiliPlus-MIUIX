@@ -1,7 +1,7 @@
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
@@ -18,6 +18,7 @@ import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi;
@@ -148,60 +149,79 @@ class _MainAppState extends PopScopeState<MainApp>
     }
   }
 
+  Widget? _buildNavBadge(NavigationBarType type) {
+    if (type != .dynamics) return null;
+    final dynCount = _mainController.dynCount.value;
+    if (dynCount <= 0) return null;
+    return MiuixBadge(
+      child: _mainController.dynamicBadgeMode == .number
+          ? Text(
+              dynCount > 99 ? '99+' : dynCount.toString(),
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+            )
+          : null,
+    );
+  }
+
   Widget? get _bottomNav {
     Widget? bottomNav;
-    if (_mainController.navigationBars.length > 1) {
+    final navBars = _mainController.navigationBars;
+    if (navBars.length >= 2 && navBars.length <= 5) {
+      final miuixTheme = MiuixTheme.of(context);
+      final miuixColors = miuixTheme.colors;
+      final isDark = miuixTheme.brightness == Brightness.dark;
+      final navColors = MiuixNavigationBarColors(
+        background: miuixColors.surface.withValues(alpha: isDark ? 0.78 : 0.84),
+        floatingBackground: miuixColors.surfaceContainer,
+        content: miuixColors.onSurfaceContainer,
+        divider: miuixColors.dividerLine.withValues(alpha: 0.55),
+      );
       if (_mainController.floatingNavBar) {
-        bottomNav = Obx(
-          () => FloatingNavigationBar(
-            onDestinationSelected: _mainController.setIndex,
-            selectedIndex: _mainController.selectedIndex.value,
-            destinations: _mainController.navigationBars
-                .map(
-                  (e) => FloatingNavigationDestination(
-                    label: e.label,
-                    icon: _buildIcon(type: e),
-                    selectedIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
-          ),
-        );
-      } else if (_mainController.enableMYBar) {
-        bottomNav = Obx(
-          () => NavigationBar(
-            maintainBottomViewPadding: true,
-            onDestinationSelected: _mainController.setIndex,
-            selectedIndex: _mainController.selectedIndex.value,
-            destinations: _mainController.navigationBars
-                .map(
-                  (e) => NavigationDestination(
-                    label: e.label,
-                    icon: _buildIcon(type: e),
-                    selectedIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
-          ),
-        );
+        bottomNav = Obx(() {
+          final currentIdx = _mainController.selectedIndex.value;
+          return MiuixFloatingNavigationBar(
+            colors: navColors,
+            showDivider: true,
+            children: [
+              for (int i = 0; i < navBars.length; i++)
+                MiuixFloatingNavigationBarItem(
+                  selected: currentIdx == i,
+                  onPressed: () => _mainController.setIndex(i),
+                  icon: currentIdx == i
+                      ? navBars[i].selectIcon
+                      : navBars[i].icon,
+                  label: navBars[i].label,
+                  badge: _buildNavBadge(navBars[i]),
+                ),
+            ],
+          );
+        });
       } else {
-        bottomNav = Obx(
-          () => BottomNavigationBar(
-            currentIndex: _mainController.selectedIndex.value,
-            onTap: _mainController.setIndex,
-            iconSize: 16,
-            selectedFontSize: 12,
-            unselectedFontSize: 12,
-            type: .fixed,
-            items: _mainController.navigationBars
-                .map(
-                  (e) => BottomNavigationBarItem(
-                    label: e.label,
-                    icon: _buildIcon(type: e),
-                    activeIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
+        bottomNav = ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+            child: Obx(() {
+              final currentIdx = _mainController.selectedIndex.value;
+              return MiuixNavigationBar(
+                colors: navColors,
+                showDivider: true,
+                mode: _mainController.enableMYBar
+                    ? MiuixNavigationBarDisplayMode.iconAndText
+                    : MiuixNavigationBarDisplayMode.iconWithSelectedLabel,
+                children: [
+                  for (int i = 0; i < navBars.length; i++)
+                    MiuixNavigationBarItem(
+                      selected: currentIdx == i,
+                      onPressed: () => _mainController.setIndex(i),
+                      icon: currentIdx == i
+                          ? navBars[i].selectIcon
+                          : navBars[i].icon,
+                      label: navBars[i].label,
+                      badge: _buildNavBadge(navBars[i]),
+                    ),
+                ],
+              );
+            }),
           ),
         );
       }
@@ -221,8 +241,8 @@ class _MainAppState extends PopScopeState<MainApp>
         if (_mainController.showBottomBar case final showBottomBar?) {
           return Obx(
             () => AnimatedSlide(
-              curve: Curves.easeInOutCubicEmphasized,
-              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              duration: const Duration(milliseconds: 260),
               offset: Offset(0, showBottomBar.value ? 0 : 1),
               child: bottomNav,
             ),
@@ -235,77 +255,30 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   Widget _sideBar() {
-    if (_mainController.navigationBars.length > 1) {
-      if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
-        return Padding(
-          padding: const .only(top: 25),
-          child: MediaQuery.removePadding(
-            context: context,
-            removeRight: true,
-            child: Obx(
-              () => DrawerTheme(
-                data: DrawerThemeData(
-                  width:
-                      (_mainController.hideSideBarLabel ? 80 : 130) +
-                      _padding.left,
-                ),
-                child: NavigationDrawer(
-                  /// apply `lib/scripts/navigation_drawer.patch`
-                  flex: 5,
-                  backgroundColor: Colors.transparent,
-                  onDestinationSelected: _mainController.setIndex,
-                  selectedIndex: _mainController.selectedIndex.value,
-                  header: Expanded(flex: 4, child: userAndSearchVertical()),
-                  tilePadding: const .symmetric(vertical: 5, horizontal: 12),
-                  indicatorShape: _mainController.hideSideBarLabel
-                      ? const RoundedRectangleBorder(
-                          borderRadius: .all(.circular(12)),
-                        )
-                      : const RoundedRectangleBorder(
-                          borderRadius: .all(.circular(16)),
-                        ),
-                  children: _mainController.navigationBars
-                      .map(
-                        (e) => NavigationDrawerDestination(
-                          label: _mainController.hideSideBarLabel
-                              ? Semantics(
-                                  label: e.label,
-                                  child: const SizedBox.shrink(),
-                                )
-                              : Text(e.label),
-                          icon: _buildIcon(type: e),
-                          selectedIcon: _buildIcon(
-                            type: e,
-                            selected: true,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
+    final navBars = _mainController.navigationBars;
+    if (navBars.length > 1) {
+      return Obx(() {
+        final currentIdx = _mainController.selectedIndex.value;
+        return MiuixNavigationRail(
+          header: userAndSearchVertical(),
+          showDivider: true,
+          minWidth: _mainController.hideSideBarLabel ? 72 : 84,
+          iconSize: 24,
+          labelFontSize: _mainController.hideSideBarLabel ? 0.1 : 12,
+          children: [
+            for (int i = 0; i < navBars.length; i++)
+              MiuixNavigationRailItem(
+                selected: currentIdx == i,
+                onPressed: () => _mainController.setIndex(i),
+                icon: currentIdx == i
+                    ? navBars[i].selectIcon
+                    : navBars[i].icon,
+                label: navBars[i].label,
+                badge: _buildNavBadge(navBars[i]),
               ),
-            ),
-          ),
+          ],
         );
-      }
-      return Obx(
-        () => NavigationRail(
-          groupAlignment: 0.5,
-          labelType: _mainController.hideSideBarLabel ? .none : .selected,
-          leading: userAndSearchVertical(),
-          backgroundColor: Colors.transparent,
-          onDestinationSelected: _mainController.setIndex,
-          selectedIndex: _mainController.selectedIndex.value,
-          destinations: _mainController.navigationBars
-              .map(
-                (e) => NavigationRailDestination(
-                  label: Text(e.label),
-                  icon: _buildIcon(type: e),
-                  selectedIcon: _buildIcon(type: e, selected: true),
-                ),
-              )
-              .toList(),
-        ),
-      );
+      });
     }
     return Container(
       width: 80,
@@ -346,20 +319,12 @@ class _MainAppState extends PopScopeState<MainApp>
       }
       padding = _padding.copyWith(bottom: 0);
     } else {
-      sideBar = DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            right: BorderSide(
-              color: _colorScheme.outline.withValues(alpha: 0.06),
-            ),
-          ),
-        ),
-        child: _sideBar(),
-      );
+      sideBar = _sideBar();
       padding = .only(top: _padding.top, right: _padding.right);
     }
 
     child = Material(
+      color: MiuixTheme.of(context).colors.surface,
       child: MainLayout(
         sideBar: sideBar,
         bottomNav: bottomNav,
@@ -382,25 +347,6 @@ class _MainAppState extends PopScopeState<MainApp>
     }
 
     return child;
-  }
-
-  Widget _buildIcon({required NavigationBarType type, bool selected = false}) {
-    final icon = selected ? type.selectIcon : type.icon;
-    return type == .dynamics
-        ? Obx(
-            () {
-              final dynCount = _mainController.dynCount.value;
-              return Badge(
-                isLabelVisible: dynCount > 0,
-                label: _mainController.dynamicBadgeMode == .number
-                    ? Text(dynCount.toString())
-                    : null,
-                padding: const .symmetric(horizontal: 6),
-                child: icon,
-              );
-            },
-          )
-        : icon;
   }
 
   Widget userAndSearchVertical() {

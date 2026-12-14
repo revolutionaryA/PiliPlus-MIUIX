@@ -1,4 +1,5 @@
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchText extends StatelessWidget {
@@ -25,26 +26,27 @@ class SearchText extends StatelessWidget {
     this.textColor,
     this.textAlign,
     this.height,
-    this.padding = const .symmetric(horizontal: 11, vertical: 5),
-    this.borderRadius = const .all(.circular(6)),
+    this.padding = const .symmetric(horizontal: 12, vertical: 6),
+    this.borderRadius = const .all(.circular(10)),
     this.maxLines,
     this.overflow,
   });
 
   @override
   Widget build(BuildContext context) {
-    late final colorScheme = ColorScheme.of(context);
+    final miuix = MiuixTheme.of(context).colors;
     final hasLongPress = onLongPress != null;
-    return Material(
-      color: bgColor ?? colorScheme.onInverseSurface,
-      borderRadius: borderRadius,
-      child: InkWell(
-        onTap: () => onTap?.call(text),
-        onLongPress: hasLongPress ? () => onLongPress!(text) : null,
-        onSecondaryTap: hasLongPress && !PlatformUtils.isMobile
-            ? () => onLongPress!(text)
-            : null,
-        borderRadius: borderRadius,
+    final radius = borderRadius.topLeft.x;
+    final shape = MiuixSquircleBorder(cornerRadius: radius);
+    Widget chip = MiuixPressable(
+      onPressed: onTap == null ? null : () => onTap!(text),
+      onLongPress: hasLongPress ? () => onLongPress!(text) : null,
+      shape: shape,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: bgColor ?? miuix.secondaryContainer,
+          shape: shape,
+        ),
         child: Padding(
           padding: padding,
           child: Text(
@@ -55,11 +57,18 @@ class SearchText extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize,
               height: height,
-              color: textColor ?? colorScheme.onSurfaceVariant,
+              color: textColor ?? miuix.onSurfaceContainer,
             ),
           ),
         ),
       ),
     );
+    if (hasLongPress && !PlatformUtils.isMobile) {
+      chip = GestureDetector(
+        onSecondaryTap: () => onLongPress!(text),
+        child: chip,
+      );
+    }
+    return chip;
   }
 }

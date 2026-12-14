@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomToast extends StatelessWidget {
@@ -11,20 +12,33 @@ class CustomToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
+    final theme = MiuixTheme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bgColor = (isDark ? const Color(0xFF2E2E2E) : const Color(0xFF222222))
+        .withValues(alpha: toastOpacity.clamp(0.72, 1.0));
     return ViewSafeArea.bottom(
-      minBottom: 30,
-      child: Container(
-        padding: const .symmetric(horizontal: 17, vertical: 10),
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer.withValues(alpha: toastOpacity),
-          borderRadius: const .all(.circular(20)),
+      minBottom: 34,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: bgColor,
+          shape: const MiuixSquircleBorder(cornerRadius: 22),
+          shadows: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.16),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        child: Text(
-          msg,
-          style: TextStyle(
-            fontSize: 13,
-            color: colorScheme.onPrimaryContainer,
+        child: Padding(
+          padding: const .symmetric(horizontal: 18, vertical: 10),
+          child: Text(
+            msg,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
           ),
         ),
       ),
@@ -40,26 +54,41 @@ class LoadingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      padding: const .symmetric(horizontal: 30, vertical: 20),
-      decoration: BoxDecoration(
-        color: theme.dialogTheme.backgroundColor,
-        borderRadius: const .all(.circular(15)),
-      ),
-      child: Column(
-        spacing: 20,
-        mainAxisSize: .min,
-        children: [
-          //loading animation
-          CircularProgressIndicator(
-            strokeWidth: 3,
-            valueColor: AlwaysStoppedAnimation(onSurfaceVariant),
+    final miuix = MiuixTheme.of(context).colors;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: miuix.background,
+        shape: const MiuixSquircleBorder(cornerRadius: 22),
+        shadows: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
-          //msg
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
         ],
+      ),
+      child: Padding(
+        padding: const .symmetric(horizontal: 28, vertical: 22),
+        child: Column(
+          spacing: 16,
+          mainAxisSize: .min,
+          children: [
+            MiuixInfiniteProgressIndicator(
+              color: miuix.primary,
+              size: 26,
+              strokeWidth: 2.5,
+              orbitingDotSize: 3,
+            ),
+            Text(
+              msg,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: miuix.onBackground,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -72,25 +101,39 @@ class NotifyWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: const .all(.circular(8)),
-        color: theme.dialogTheme.backgroundColor,
-      ),
-      padding: const .symmetric(horizontal: 20, vertical: 10),
-      child: Column(
-        spacing: 5,
-        mainAxisSize: .min,
-        children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            size: 22,
-            color: onSurfaceVariant,
+    final miuix = MiuixTheme.of(context).colors;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const MiuixSquircleBorder(cornerRadius: 16),
+        color: miuix.background,
+        shadows: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.14),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
         ],
+      ),
+      child: Padding(
+        padding: const .symmetric(horizontal: 20, vertical: 12),
+        child: Column(
+          spacing: 6,
+          mainAxisSize: .min,
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 22,
+              color: miuix.error,
+            ),
+            Text(
+              msg,
+              style: TextStyle(
+                fontSize: 14,
+                color: miuix.onBackground,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

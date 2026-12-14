@@ -133,8 +133,8 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   const SwitchModel(
-    title: 'MD3样式底栏',
-    subtitle: 'Material You设计规范底栏，关闭可变窄',
+    title: '底栏始终显示文字',
+    subtitle: 'MIUIX 风格底栏始终显示标签，关闭后仅选中项显示',
     leading: Icon(Icons.design_services_outlined),
     setKey: SettingBoxKey.enableMYBar,
     defaultVal: true,
