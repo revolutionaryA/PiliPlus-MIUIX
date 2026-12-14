@@ -14,14 +14,14 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> get recommendSettings => [
   NormalModel(
-    title: '首页推荐来源',
+    title: '推荐内容来源',
     getSubtitle: () => Pref.rcmdSource.label,
     leading: const Icon(Icons.swap_horiz_outlined),
     onTap: _showRcmdSourceDialog,
   ),
   SwitchModel(
-    title: '保留首页推荐刷新',
-    subtitle: '下拉刷新时保留上次内容',
+    title: '刷新后保留上次推荐',
+    subtitle: '下拉刷新时不清空之前浏览的内容',
     leading: const Icon(Icons.refresh),
     setKey: SettingBoxKey.enableSaveLastData,
     defaultVal: true,
@@ -36,8 +36,8 @@ List<SettingsModel> get recommendSettings => [
     },
   ),
   SwitchModel(
-    title: '显示上次看到位置提示',
-    subtitle: '保留上次推荐时，在上次刷新位置显示提示',
+    title: '显示上次看到位置',
+    subtitle: '在旧推荐位置显示分隔提示',
     leading: const Icon(Icons.tips_and_updates_outlined),
     setKey: SettingBoxKey.savedRcmdTip,
     defaultVal: true,

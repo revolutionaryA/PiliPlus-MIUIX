@@ -33,8 +33,8 @@ List<SettingsModel> get playSettings => [
   NormalModel(
     onTap: (context, setState) => Get.toNamed('/playSpeedSet'),
     leading: const Icon(Icons.speed_outlined),
-    title: '倍速设置',
-    subtitle: '设置视频播放速度',
+    title: '默认播放倍速',
+    subtitle: '设置默认及长按播放倍速',
   ),
   if (kDebugMode || Platform.isAndroid)
     NormalModel(
@@ -63,15 +63,15 @@ List<SettingsModel> get playSettings => [
       onTap: audioNormalization,
     ),
   NormalModel(
-    title: '超分辨率',
+    title: '画质增强（超分辨率）',
     leading: const Icon(Icons.stay_current_landscape_outlined),
     getSubtitle: () =>
-        '当前:「${Pref.superResolutionType.label}」\n默认设置对番剧生效, 其他视频默认关闭\n超分辨率需要启用硬件解码, 若启用硬件解码后仍然不生效, 尝试切换硬件解码器为 auto-copy',
+        '当前:「${Pref.superResolutionType.label}」· 需开启硬件加速解码',
     onTap: _showSuperResolutionDialog,
   ),
   const SwitchModel(
     title: '自动播放',
-    subtitle: '进入详情页自动播放',
+    subtitle: '打开视频页立即开始播放',
     leading: Icon(Icons.motion_photos_auto_outlined),
     setKey: SettingBoxKey.autoPlayEnable,
     defaultVal: false,
@@ -306,30 +306,30 @@ List<SettingsModel> get playSettings => [
     defaultVal: false,
   ),
   const SwitchModel(
-    title: '自动全屏',
-    subtitle: '视频开始播放时进入全屏',
+    title: '开播自动全屏',
+    subtitle: '视频开始播放时自动进入全屏',
     leading: Icon(Icons.fullscreen_outlined),
     setKey: SettingBoxKey.enableAutoEnter,
     defaultVal: false,
   ),
   const SwitchModel(
-    title: '自动退出全屏',
-    subtitle: '视频结束播放时退出全屏',
+    title: '播完自动退出全屏',
+    subtitle: '视频播放结束后自动退出全屏',
     leading: Icon(Icons.fullscreen_exit_outlined),
     setKey: SettingBoxKey.enableAutoExit,
     defaultVal: true,
   ),
   const SwitchModel(
     title: '延长播放控件显示时间',
-    subtitle: '开启后延长至30秒，便于屏幕阅读器滑动切换控件焦点',
+    subtitle: '延长至 30 秒，方便无障碍操作',
     leading: Icon(Icons.timer_outlined),
     setKey: SettingBoxKey.enableLongShowControl,
     defaultVal: false,
   ),
   if (PlatformUtils.isMobile)
     const SwitchModel(
-      title: '后台播放',
-      subtitle: '进入后台时继续播放',
+      title: '后台继续播放',
+      subtitle: '切出应用时继续播放声音',
       leading: Icon(Icons.motion_photos_pause_outlined),
       setKey: SettingBoxKey.continuePlayInBackground,
       defaultVal: false,
@@ -337,8 +337,8 @@ List<SettingsModel> get playSettings => [
   if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
       (Platform.isIOS && IOSPipHelper.isAvailable))
     SwitchModel(
-      title: '后台画中画',
-      subtitle: '进入后台时以小窗形式（PiP）播放',
+      title: '退回桌面开启画中画',
+      subtitle: '切出应用时自动以小窗（PiP）播放',
       leading: const Icon(Icons.picture_in_picture_outlined),
       setKey: SettingBoxKey.autoPiP,
       defaultVal: false,
@@ -353,28 +353,27 @@ List<SettingsModel> get playSettings => [
   // PiP on iOS only shows the video frames, without danmaku.
   if (Platform.isAndroid)
     const SwitchModel(
-      title: '画中画不加载弹幕',
-      subtitle: '当弹幕开关开启时，小窗屏蔽弹幕以获得较好的体验',
+      title: '画中画隐藏弹幕',
+      subtitle: '小窗播放时自动隐藏弹幕，画面更清晰',
       leading: Icon(CustomIcons.dm_off),
       setKey: SettingBoxKey.pipNoDanmaku,
       defaultVal: false,
     ),
   const SwitchModel(
     title: '全屏手势反向',
-    subtitle: '默认播放器中部向上滑动进入全屏，向下退出\n开启后向下全屏，向上退出',
+    subtitle: '默认上滑全屏、下滑退出；开启后方向相反',
     leading: Icon(Icons.swap_vert),
     setKey: SettingBoxKey.fullScreenGestureReverse,
     defaultVal: false,
   ),
   const SwitchModel(
-    title: '全屏展示点赞/投币/收藏等操作按钮',
+    title: '全屏显示三连与分享按钮',
     leading: Icon(MdiIcons.dotsHorizontalCircleOutline),
     setKey: SettingBoxKey.showFSActionItem,
     defaultVal: true,
   ),
   const SwitchModel(
-    title: '观看人数',
-    subtitle: '展示同时在看人数',
+    title: '显示同时在看人数',
     leading: Icon(Icons.people_outlined),
     setKey: SettingBoxKey.enableOnlineTotal,
     defaultVal: false,
@@ -382,11 +381,11 @@ List<SettingsModel> get playSettings => [
   NormalModel(
     title: '默认全屏方向',
     leading: const Icon(Icons.open_with_outlined),
-    getSubtitle: () => '当前全屏方向：${Pref.fullScreenMode.desc}',
+    getSubtitle: () => Pref.fullScreenMode.desc,
     onTap: _showFullScreenModeDialog,
   ),
   PopupModel(
-    title: '底部进度条展示',
+    title: '底部迷你进度条',
     leading: const Icon(Icons.border_bottom_outlined),
     value: () => Pref.btmProgressBehavior,
     items: BtmProgressBehavior.values,
@@ -396,8 +395,8 @@ List<SettingsModel> get playSettings => [
   ),
   if (PlatformUtils.isMobile)
     SwitchModel(
-      title: '后台音频服务',
-      subtitle: '避免画中画没有播放暂停功能',
+      title: '后台音频通知控制',
+      subtitle: '在通知栏与画中画中提供播放控制',
       leading: const Icon(Icons.volume_up_outlined),
       setKey: SettingBoxKey.enableBackgroundPlay,
       defaultVal: true,
@@ -405,7 +404,7 @@ List<SettingsModel> get playSettings => [
           videoPlayerServiceHandler!.enableBackgroundPlay = value,
     ),
   PopupModel(
-    title: '播放顺序',
+    title: '播完后动作',
     leading: const Icon(Icons.repeat),
     value: () => Pref.playRepeat,
     items: PlayRepeat.values,
@@ -414,8 +413,8 @@ List<SettingsModel> get playSettings => [
         .whenComplete(setState),
   ),
   const SwitchModel(
-    title: '播放器设置仅对当前生效',
-    subtitle: '弹幕、字幕及部分设置中没有的设置除外',
+    title: '播放页改动仅对当前视频生效',
+    subtitle: '不覆盖全局默认播放设置',
     leading: Icon(Icons.video_settings_outlined),
     setKey: SettingBoxKey.tempPlayerConf,
     defaultVal: false,

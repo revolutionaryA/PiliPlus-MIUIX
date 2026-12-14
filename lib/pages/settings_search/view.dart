@@ -85,7 +85,7 @@ class _SettingsSearchPageState
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
-                  hintText: '搜索全部设置项（含高级自定义）',
+                  hintText: '搜索全部设置（画质、弹幕、导航栏、屏蔽…）',
                   hintStyle: TextStyle(
                     fontSize: 14.5,
                     color: miuix.onSurfaceVariantSummary,

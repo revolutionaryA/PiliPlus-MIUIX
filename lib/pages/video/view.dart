@@ -1070,7 +1070,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
     icon: Icon(
       size: 22,
-      Icons.more_vert,
+      Icons.more_horiz_rounded,
       color: color,
       shadows: shadows,
     ),
@@ -1079,6 +1079,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         onTap: introController.viewLater,
         child: const Text('稍后再看'),
       ),
+      if (introController case final UgcIntroController ugcCtr)
+        PopupMenuItem(
+          onTap: () => ugcCtr.handleAction(ugcCtr.actionDislikeVideo),
+          child: Text(ugcCtr.hasDislike.value ? '取消不喜欢' : '不喜欢'),
+        ),
       if (videoDetailController.epId == null)
         PopupMenuItem(
           onTap: () => videoDetailController.showNoteList(context),

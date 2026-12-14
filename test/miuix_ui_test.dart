@@ -1,13 +1,22 @@
+import 'dart:io' show Directory;
+
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/models/common/setting_type.dart';
+import 'package:PiliPlus/pages/setting/common_setting.dart';
+import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/setting_registry.dart';
 import 'package:PiliPlus/pages/setting/widgets/dual_slider_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
+import 'package:PiliPlus/utils/path_utils.dart';
+import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrapMiuix(Widget child, {Brightness brightness = Brightness.light}) {
@@ -250,5 +259,81 @@ void main() {
     await tester.tap(find.text('高级自定义'));
     await tester.pumpAndSettle();
     expect(find.text('MPV 缓冲参数'), findsOneWidget);
+  });
+
+  test('SettingRegistry organizes all 5 modules cleanly with zero duplicates', () async {
+    final tempDir = await Directory.systemTemp.createTemp('piliplus_test_');
+    appSupportDirPath = tempDir.path;
+    Hive.init(tempDir.path);
+    GStorage.setting = await Hive.openBox('setting');
+    GStorage.video = await Hive.openBox('video');
+    GStorage.localCache = await Hive.openBox('localCache');
+    GStorage.historyWord = await Hive.openBox('historyWord');
+    addTearDown(() async {
+      await Hive.close();
+      if (tempDir.existsSync()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    const coreTypes = [
+      SettingType.appearance,
+      SettingType.playback,
+      SettingType.interaction,
+      SettingType.contentFilter,
+      SettingType.general,
+    ];
+    final seenTitles = <String>{};
+    for (final type in coreTypes) {
+      final bundle = SettingRegistry.bundleFor(type);
+      expect(bundle.primarySections, isNotEmpty);
+      expect(bundle.subPages, isNotEmpty);
+      for (final item in bundle.allItems) {
+        final title = item.effectiveTitle;
+        expect(
+          seenTitles.add(title),
+          isTrue,
+          reason: 'Duplicate setting title detected: $title',
+        );
+      }
+    }
+    expect(seenTitles.contains('B站定向流量支持'), isFalse);
+    expect(seenTitles.contains('Wi-Fi 默认画质'), isTrue);
+    expect(seenTitles.contains('默认播放倍速'), isTrue);
+    expect(seenTitles.contains('深浅外观'), isTrue);
+    expect(seenTitles.contains('自动跳过广告片段（空降助手）'), isTrue);
+    expect(SettingRegistry.allSearchableSettings.length, seenTitles.length);
+  });
+
+  testWidgets('SettingSubPage renders secondary customization groups below header on frame 1', (
+    tester,
+  ) async {
+    const group = SettingSubPageGroup(
+      title: '解码、CDN 与缓冲',
+      subtitle: '硬件加速与底层参数',
+      sections: [
+        SettingSection(
+          title: '解码器',
+          items: [
+            NormalModel(
+              title: '硬件加速解码',
+              subtitle: '以较低功耗播放视频',
+            ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrapMiuix(
+        const SettingSubPage(group: group),
+      ),
+    );
+
+    expect(find.text('解码、CDN 与缓冲'), findsWidgets);
+    expect(find.text('解码器'), findsOneWidget);
+    expect(find.text('硬件加速解码'), findsOneWidget);
+    final sectionTop = tester.getTopLeft(find.text('解码器')).dy;
+    expect(sectionTop, greaterThanOrEqualTo(96));
   });
 }

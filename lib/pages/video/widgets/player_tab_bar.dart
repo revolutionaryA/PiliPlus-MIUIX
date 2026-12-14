@@ -102,7 +102,7 @@ class _RenderPlayerTabBarLayout extends RenderBox
     required this._dividerColor,
   }) : _paint = Paint()
          ..color = _dividerColor
-         ..strokeWidth = 1;
+         ..strokeWidth = 0.5;
 
   int _tabsLength;
   set tabsLength(int value) {

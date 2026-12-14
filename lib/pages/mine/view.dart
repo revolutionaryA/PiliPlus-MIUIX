@@ -103,7 +103,9 @@ class _MediaPageState extends CommonPageState<MinePage>
                   ),
                   children: [
                     _buildUserInfo(),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
+                    _buildQuickPills(),
+                    const SizedBox(height: 12),
                     _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
@@ -170,6 +172,88 @@ class _MediaPageState extends CommonPageState<MinePage>
     );
   }
 
+  Widget _buildQuickPill({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    bool active = false,
+  }) {
+    final miuix = MiuixTheme.of(context).colors;
+    final bgColor = active ? miuix.tertiaryContainer : miuix.surfaceContainer;
+    final fgColor = active ? miuix.primary : miuix.onSurfaceContainer;
+    return Expanded(
+      child: MiuixPressable(
+        onPressed: onTap,
+        feedbackType: MiuixPressFeedbackType.sink,
+        sinkAmount: 0.96,
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(13)),
+        ),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: bgColor,
+            shape: const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(13)),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 17, color: fgColor),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: fgColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickPills() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          Obx(() {
+            final anonymity = MineController.anonymity.value;
+            return _buildQuickPill(
+              icon: anonymity ? MdiIcons.incognito : MdiIcons.incognitoOff,
+              label: anonymity ? '无痕已开' : '无痕浏览',
+              active: anonymity,
+              onTap: MineController.onChangeAnonymity,
+            );
+          }),
+          _buildQuickPill(
+            icon: Icons.switch_account_outlined,
+            label: '切换账号',
+            onTap: () => LoginPageController.switchAccountDialog(context),
+          ),
+          if (GStorage.reply != null)
+            _buildQuickPill(
+              icon: Icons.chat_bubble_outline_rounded,
+              label: '我的评论',
+              onTap: () => Get.toNamed('/myReply'),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget get _buildHeaderActions {
     const iconSize = 22.0;
     final miuix = MiuixTheme.of(context);
@@ -200,28 +284,6 @@ class _MediaPageState extends CommonPageState<MinePage>
             ),
             msgBadge(_mainController),
           ],
-          if (GStorage.reply != null)
-            MiuixIconButton(
-              onPressed: () => Get.toNamed('/myReply'),
-              child: const Icon(Icons.message_outlined, size: iconSize),
-            ),
-          Obx(() {
-            final anonymity = MineController.anonymity.value;
-            return MiuixIconButton(
-              onPressed: MineController.onChangeAnonymity,
-              child: anonymity
-                  ? Icon(
-                      MdiIcons.incognito,
-                      size: iconSize,
-                      color: miuix.colors.primary,
-                    )
-                  : const Icon(MdiIcons.incognitoOff, size: iconSize),
-            );
-          }),
-          MiuixIconButton(
-            onPressed: () => LoginPageController.switchAccountDialog(context),
-            child: const Icon(Icons.switch_account_outlined, size: iconSize),
-          ),
           Obx(
             () => MiuixIconButton(
               onPressed: controller.onChangeTheme,

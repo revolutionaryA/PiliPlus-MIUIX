@@ -1,7 +1,7 @@
 <div align="center">
   <img width="144" height="144" src="assets/images/logo/logo.png" alt="PiliPlus MIUIX Logo" />
   <h1>PiliPlus MIUIX</h1>
-  <p><strong>A minimalist iOS × MIUIX styled third-party Bilibili client built with Flutter</strong></p>
+  <p><strong>A minimalist iOS × MIUIX third-party Bilibili Flutter client with side-by-side package coexistence</strong></p>
 
   <p>
     <a href="README.md">简体中文</a> · English
@@ -11,7 +11,7 @@
     <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/releases">
       <img src="https://img.shields.io/github/v/release/revolutionaryA/PiliPlus-MIUIX?label=Release&color=007AFF" alt="Release" />
     </a>
-    <img src="https://img.shields.io/github/repo-size/revolutionaryA/PiliPlus-MIUIX?color=34C759" alt="Repo Size" />
+    <img src="https://img.shields.io/badge/Package-io.piliplus.miuix-34C759" alt="Package ID" />
     <img src="https://img.shields.io/github/stars/revolutionaryA/PiliPlus-MIUIX?color=5856D6" alt="Stars" />
     <img src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter" alt="Flutter 3.50.3" />
   </p>
@@ -21,43 +21,46 @@
 
 ## Overview
 
-**PiliPlus MIUIX** reimagines the visual design, motion language, and settings architecture of [bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). While preserving the full feature set (MPV playback, danmaku, comments, dynamics, offline downloads, and power-user customization), it combines **MIUIX continuous superellipse controls** with **ultra-minimalist iOS grouped aesthetics**.
+**PiliPlus MIUIX** reimagines the visual language, navigation flow, and interaction ergonomics of [bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). While preserving the full feature set (MPV playback, danmaku, comments, dynamics, offline caching, and deep customization), it unites **MIUIX continuous superellipse controls** with **ultra-minimalist iOS grouped aesthetics** so everyday users immediately understand every screen without losing power-user configurability.
 
 ### Highlights
 
+- **Side-by-Side Coexistence (`io.piliplus.miuix`)**
+  - Ships as **PiliPlus MIUIX** with an independent Android `applicationId` (`io.piliplus.miuix`) and scoped `DocumentsProvider` authority so it installs cleanly alongside upstream PiliPlus or other forks without conflicts.
 - **Minimalist iOS × MIUIX Aesthetic**
-  - Clean grouped surface hierarchy: `#F2F2F7` / `#FFFFFF` in Light mode and true OLED `#000000` / `#1C1C1E` (`#121214` in Pure Black mode) in Dark mode, paired with `0.5dp` hairline dividers and GPU-accelerated continuous superellipses (`RoundedSuperellipseBorder`).
-  - Vendors and adapts `packages/flutter_miuix` for Flutter 3.50's decoupled `package:material_ui/material_ui.dart`, defaulting to crisp Minimalist Blue (`#007AFF` / `#0A84FF`) while retaining HyperOS Blue, custom accent colors, and Android Monet dynamic color.
+  - Grouped surface hierarchy: `#F2F2F7` / `#FFFFFF` in Light mode and true OLED `#000000` / `#1C1C1E` (`#121214` in Pure Black mode) in Dark mode, paired with `0.5dp` hairline dividers and GPU-accelerated `RoundedSuperellipseBorder` corners.
+  - Vendors and adapts `packages/flutter_miuix` for Flutter 3.50's decoupled `package:material_ui/material_ui.dart`, defaulting to Minimalist Blue (`#007AFF` / `#0A84FF`) while keeping HyperOS Blue, custom accent colors, and Android Monet dynamic color.
 - **Zero-Lag Single-Pass Collapsing Headers & Fluid Motion**
-  - Introduces a synchronous single-pass `MiuixSliverNavigationBar` / `MiuixSliverPage`, eliminating post-frame padding jumps and header overlap while delivering pixel-accurate translucent frosted glass headers, bouncing scroll physics, refined press springs, and smooth `350ms` Cupertino page transitions.
-- **High Customizability Without Daily Clutter**
-  - Reorganizes ~180+ scattered settings into **6 intuitive top-level modules**, each separated into calm everyday cards plus a collapsed **Advanced Customization** disclosure drawer at the bottom—keeping daily settings effortless while retaining every power-user control and full instant search.
+  - Synchronous single-pass `MiuixSliverNavigationBar` / `MiuixSliverPage` eliminates post-frame header overlap and jumping while providing frosted translucent headers, bouncing scroll physics, tuned press springs, and smooth `350ms` Cupertino page transitions.
+- **Intuitive App-Wide UX Refactor**
+  - **5 Core Settings Modules + Dedicated Secondary Sub-Pages**: Renamed cryptic labels, pruned dead/redundant toggles, kept every module page calm with everyday controls up front, and organized deeper customizations into clean secondary sub-pages (`SettingSubPage`)—all instantly searchable.
+  - **Two-Tier Minimalist Video Player Sheet**: Decluttered the portrait top-right player overlay to 3 clean buttons; tapping More opens a modern iOS × MIUIX control sheet with quick-action pills (Watch Later, Offline Cache, Audio-Only, Background Play), quality/audio/repeat/timer/danmaku/subtitle/cast controls, and an in-place **More Playback Tools** secondary view for flips, super-resolution, CDN, decoding, subtitle files, SponsorBlock, and MPV diagnostics.
+  - **Cleaner Video Detail & Mine Page**: Streamlined the video detail action strip to 5 balanced buttons (Like, Coin, Favorite, Cache, Share) with a clean pill Follow button (moving Dislike cleanly to the overflow menu), and decluttered the Mine header by turning Incognito, Switch Account, and My Comments into clearly labeled quick-action pills.
 
 ---
 
-## Reorganized Settings Architecture
+## Settings Architecture (5 Modules + Sub-Pages)
 
-| Module | Everyday Controls (Always Visible) | Advanced Customization (Collapsed by Default) |
+| Module | Primary Page (Everyday Controls) | Secondary Sub-Pages ("More Customization") |
 | :--- | :--- | :--- |
-| **Appearance & Display** | Theme mode, palette, pure black, fonts, UI scale, refresh rate, image quality, startup tab & navigation | Transitions, spring physics, tablet/sidebar layout, grid widths, waterfall dynamics, badges, decorations & desktop window |
-| **Video & Decoding** | Default/cellular video & audio quality, live quality, hardware decoding, guest 1080P | CDN & live CDN tuning, speed tests, audio output device, preferred codecs, MPV buffer sizes/durations & sync flags |
-| **Playback & Gestures** | Auto-play, fullscreen orientation, speed, intro/outro skip, background/PiP playback, gestures, subtitles, loudnorm, super-resolution | Seek step durations, fullscreen button toggles, high-energy progress bar, part resume/reverse order, SuperChat, desktop keys |
-| **Danmaku & Interaction** | Danmaku toggle/tap/line-height/VIP color/merge, comment display/sorting/collapse, dynamics tab & unread checks | Anti-fraud checks for comments & dynamics, thread collapse depth, keyword highlight, dispute notices |
-| **Recommendations & Filters** | Feed source, keep last refresh, SponsorBlock, AI summaries, title/zone/comment/dynamic keyword filters | Like-ratio/duration/play-count thresholds, followed-UP exemptions, ad-comment/dynamic & `@` spam filters |
-| **General & Network** | Haptics, swipe-back, quick favorite, external browser, search toggles, blacklist, cache limits, image download, update checks | Proxy, HTTP/2, retry count/interval, SSL toggle, `buvid`, account mode API reference, storage provider & touch thresholds |
+| **Appearance & Navigation** | Light/dark mode, palette, pure black, dark video page, font & size, UI scale, startup tab, home channels, bottom nav bar, floating nav, hide bars on scroll | **Images & Motion** (image quality, refresh rate, transitions & springs)<br>**Tablet & Large Screen** (landscape mode, sidebar, list width)<br>**Interface Details** (badges, decorations, Mine modules & desktop window) |
+| **Playback & Quality** | Wi-Fi / cellular video & audio quality, guest 1080P, auto-play, default speed, after-play action, fullscreen policy, background play, PiP & media notification | **Gestures & Playback Controls** (seek steps, subtitles, loudnorm, super-resolution, fullscreen buttons & parts)<br>**Live & Landscape Playback** (live quality, fan medal, SuperChat, sidebars)<br>**Decoding, CDN & Buffers** (hardware decode, codecs, CDN & speed test, MPV buffers) |
+| **Danmaku, Comments & Dynamics** | Default danmaku, tap danmaku, VIP color/merge, line height; comment visibility, sorting & collapse lines; default dynamics tab, unread check, interactions & waterfall layout | **Anti-Fraud & Display Details** (comment/dynamic anti-fraud, history, thread collapse, dynamic UP bar layout & detail bottom bar) |
+| **Content Filtering & Cleanup** | Feed source, keep last refresh, last-seen marker, SponsorBlock ad skip, anime intro/outro skip, AI summary, block ad comments/dynamics, blacklist | **Keyword Block Rules** (title, zone, comment & dynamic keyword filters)<br>**Fine-Grained Thresholds** (like ratio, duration, play count, followed exemptions & `@` reply filters) |
+| **General & Privacy** | Haptics, swipe-back, quick favorite, external browser, anime schedule, popular entry, search suggestions/history, cache size/path, silent image save, Live Photo, update check | **Search Trends Display** (trending, discover & default query)<br>**Network, Privacy & Low-Level** (proxy, HTTP/2, retries, SSL, `buvid`, account modes, storage provider & touch slop) |
 
-Plus dedicated **WebDAV Backup**, **Account Switch / Sign Out**, and **About (Cache & Import/Export)** pages.
+Plus dedicated **WebDAV Backup**, **Switch Account / Sign Out**, and **About (Cache & Import/Export)** entries.
 
 ---
 
 ## Download
 
-Grab the latest build from [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) or download the prebuilt `arm64-v8a` APK directly:
+Grab the latest release from [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) or download the prebuilt `arm64-v8a` APK directly:
 
-- **Android (`arm64-v8a`)**: [PiliPlus_miuix_2.2.1_arm64-v8a.apk](https://github.com/revolutionaryA/PiliPlus-MIUIX/raw/apk-release/PiliPlus_miuix_2.2.1_arm64-v8a.apk)
+- **Android (`arm64-v8a`, package `io.piliplus.miuix`)**: [PiliPlus_miuix_2.2.1_arm64-v8a.apk](https://github.com/revolutionaryA/PiliPlus-MIUIX/raw/apk-release/PiliPlus_miuix_2.2.1_arm64-v8a.apk)
 - **SHA-256 Checksum**: [SHA256SUMS.txt](https://github.com/revolutionaryA/PiliPlus-MIUIX/blob/apk-release/SHA256SUMS.txt)
 
-> **Install note**: Prebuilt APKs are signed with the default fallback debug keystore (APK Signature Scheme v2). Uninstall any differently signed PiliPlus build before installing.
+> **Coexistence note**: Uses the independent package ID `io.piliplus.miuix`, allowing side-by-side installation alongside upstream `com.example.piliplus` builds.
 
 ---
 

@@ -56,13 +56,13 @@ List<SettingsModel> get dynSettings => [
     onChanged: (value) => DynamicsDataModel.antiGoodsDyn = value,
   ),
   const SwitchModel(
-    title: '动态/专栏详情页展示底部操作栏',
+    title: '详情页显示底部操作栏',
     leading: Icon(Icons.more_horiz),
     setKey: SettingBoxKey.showDynActionBar,
     defaultVal: true,
   ),
   PopupModel(
-    title: '动态展示',
+    title: '默认动态分类',
     leading: const Icon(Icons.dynamic_feed_rounded),
     value: () => Pref.defaultDynamicType,
     items: DynamicsTabType.values.take(4),
@@ -72,7 +72,7 @@ List<SettingsModel> get dynSettings => [
   ),
   SwitchModel(
     title: '显示动态互动内容',
-    subtitle: '开启后则在动态卡片底部显示互动内容（如关注的人点赞、热评等）',
+    subtitle: '在动态卡片底部展示点赞与热评等互动信息',
     leading: const Icon(Icons.quickreply_outlined),
     setKey: SettingBoxKey.showDynInteraction,
     defaultVal: true,

@@ -428,17 +428,20 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     return Obx(
       () {
         int attr = introController.followStatus.value.attribute ?? 0;
+        final isFollowed = attr != 0;
         return TextButton(
           onPressed: () => introController.actionRelationMod(context),
           style: TextButton.styleFrom(
             tapTargetSize: .shrinkWrap,
-            visualDensity: const VisualDensity(vertical: -2.8),
-            foregroundColor: attr != 0
+            shape: const StadiumBorder(),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            minimumSize: const Size(0, 30),
+            foregroundColor: isFollowed
                 ? colorScheme.outline
-                : colorScheme.onSecondaryContainer,
-            backgroundColor: attr != 0
+                : colorScheme.onPrimary,
+            backgroundColor: isFollowed
                 ? colorScheme.onInverseSurface
-                : colorScheme.secondaryContainer,
+                : colorScheme.primary,
           ),
           child: Text(
             switch (attr) {
@@ -447,9 +450,12 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
               4 || 6 => '已互关',
               128 => '已拉黑',
               -10 => '特别关注',
-              _ => ' 关注 ',
+              _ => '+ 关注',
             },
-            style: const TextStyle(fontSize: 13),
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: isFollowed ? FontWeight.w500 : FontWeight.w600,
+            ),
           ),
         );
       },
@@ -458,85 +464,65 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
 
   Widget actionGrid(bool isLoading, VideoStat? stat) {
     return SizedBox(
-      height: 48,
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          Obx(
-            () => ActionItem(
-              animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.thumbsUp),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
-              selectStatus: introController.hasLike.value,
-              semanticsLabel: '点赞',
-              text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
-              onStartTriple: introController.onStartTriple,
-              onCancelTriple: introController.onCancelTriple,
-            ),
-          ),
-          Obx(
-            () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.thumbsDown),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
-              onTap: () => introController.handleAction(
-                introController.actionDislikeVideo,
+      height: 52,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          crossAxisAlignment: .center,
+          children: [
+            Obx(
+              () => ActionItem(
+                animation: introController.tripleAnimation,
+                icon: const Icon(FontAwesomeIcons.thumbsUp),
+                selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+                selectStatus: introController.hasLike.value,
+                semanticsLabel: '点赞',
+                text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
+                onStartTriple: introController.onStartTriple,
+                onCancelTriple: introController.onCancelTriple,
               ),
-              selectStatus: introController.hasDislike.value,
-              semanticsLabel: '点踩',
-              text: "点踩",
             ),
-          ),
-          Obx(
-            () => ActionItem(
-              animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.b),
-              selectIcon: const Icon(FontAwesomeIcons.b),
-              onTap: introController.actionCoinVideo,
-              selectStatus: introController.hasCoin,
-              semanticsLabel: '投币',
-              text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
-            ),
-          ),
-          Obx(
-            () => ActionItem(
-              animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.star),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
-              onTap: () => introController.showFavBottomSheet(context),
-              onLongPress: () => introController.showFavBottomSheet(
-                context,
-                isLongPress: true,
+            Obx(
+              () => ActionItem(
+                animation: introController.tripleAnimation,
+                icon: const Icon(FontAwesomeIcons.b),
+                selectIcon: const Icon(FontAwesomeIcons.b),
+                onTap: introController.actionCoinVideo,
+                selectStatus: introController.hasCoin,
+                semanticsLabel: '投币',
+                text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
               ),
-              selectStatus: introController.hasFav.value,
-              semanticsLabel: '收藏',
-              text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
             ),
-          ),
-          ActionItem(
-            icon: const Icon(CustomIcons.download),
-            onTap: () => videoDetailCtr.onDownload(context),
-            text: '缓存',
-            semanticsLabel: '缓存',
-          ),
-          Obx(
-            () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.clock),
-              selectIcon: const Icon(FontAwesomeIcons.solidClock),
-              onTap: () =>
-                  introController.handleAction(introController.viewLater),
-              selectStatus: introController.hasLater.value,
-              semanticsLabel: '再看',
-              text: '再看',
+            Obx(
+              () => ActionItem(
+                animation: introController.tripleAnimation,
+                icon: const Icon(FontAwesomeIcons.star),
+                selectIcon: const Icon(FontAwesomeIcons.solidStar),
+                onTap: () => introController.showFavBottomSheet(context),
+                onLongPress: () => introController.showFavBottomSheet(
+                  context,
+                  isLongPress: true,
+                ),
+                selectStatus: introController.hasFav.value,
+                semanticsLabel: '收藏',
+                text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
+              ),
             ),
-          ),
-          ActionItem(
-            icon: const Icon(FontAwesomeIcons.shareFromSquare),
-            onTap: () => introController.actionShareVideo(context),
-            selectStatus: false,
-            semanticsLabel: '分享',
-            text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
-          ),
-        ],
+            ActionItem(
+              icon: const Icon(CustomIcons.download),
+              onTap: () => videoDetailCtr.onDownload(context),
+              text: '缓存',
+              semanticsLabel: '缓存',
+            ),
+            ActionItem(
+              icon: const Icon(FontAwesomeIcons.shareFromSquare),
+              onTap: () => introController.actionShareVideo(context),
+              selectStatus: false,
+              semanticsLabel: '分享',
+              text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
+            ),
+          ],
+        ),
       ),
     );
   }

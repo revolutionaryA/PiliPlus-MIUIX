@@ -93,8 +93,8 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   NormalModel(
-    title: 'App字体设置',
-    subtitle: '点击设置',
+    title: '字体与字号',
+    subtitle: '自定义字体、字重与文字大小',
     leading: const Icon(Icons.text_fields),
     onTap: (context, setState) => Get.toNamed('/fontSetting'),
   ),
@@ -255,7 +255,7 @@ List<SettingsModel> get styleSettings => [
     },
   ),
   NormalModel(
-    title: '用户页默认展示TAB',
+    title: '个人主页默认标签',
     leading: const Icon(Icons.tab),
     getSubtitle: () => '当前优先展示「${Pref.memberTab.title}」',
     onTap: _showMemberTabDialog,
@@ -268,16 +268,16 @@ List<SettingsModel> get styleSettings => [
     onChanged: (value) => MemberTabType.showMemberShop = value,
   ),
   SwitchModel(
-    title: '首页顶栏收起',
-    subtitle: '首页列表滑动时，收起顶栏',
+    title: '滚动隐藏顶部栏',
+    subtitle: '首页滑动列表时自动收起顶部栏',
     leading: const Icon(Icons.vertical_align_top_outlined),
     setKey: SettingBoxKey.hideTopBar,
     defaultVal: PlatformUtils.isMobile,
     needReboot: true,
   ),
   SwitchModel(
-    title: '首页底栏收起',
-    subtitle: '首页列表滑动时，收起底栏',
+    title: '滚动隐藏底部栏',
+    subtitle: '首页滑动列表时自动收起底部导航栏',
     leading: const Icon(Icons.vertical_align_bottom_outlined),
     setKey: SettingBoxKey.hideBottomBar,
     defaultVal: PlatformUtils.isMobile,
@@ -286,7 +286,7 @@ List<SettingsModel> get styleSettings => [
   NormalModel(
     onTap: (context, setState) => _showQualityDialog(
       context: context,
-      title: const Text('图片质量'),
+      title: const Text('图片清晰度'),
       initValue: Pref.picQuality,
       onChanged: (picQuality) async {
         GlobalData().imgQuality = picQuality;
@@ -294,8 +294,8 @@ List<SettingsModel> get styleSettings => [
         setState();
       },
     ),
-    title: '图片质量',
-    subtitle: '选择合适的图片清晰度，上限100%',
+    title: '图片清晰度',
+    subtitle: '列表封面加载质量',
     leading: const Icon(Icons.image_outlined),
     getTrailing: (theme) => Text(
       '${Pref.picQuality}%',
@@ -305,15 +305,15 @@ List<SettingsModel> get styleSettings => [
   NormalModel(
     onTap: (context, setState) => _showQualityDialog(
       context: context,
-      title: const Text('查看大图质量'),
+      title: const Text('查看大图画质'),
       initValue: Pref.previewQ,
       onChanged: (picQuality) async {
         await GStorage.setting.put(SettingBoxKey.previewQuality, picQuality);
         setState();
       },
     ),
-    title: '查看大图质量',
-    subtitle: '选择合适的图片清晰度，上限100%',
+    title: '查看大图画质',
+    subtitle: '点击全屏预览图片时的加载质量',
     leading: const Icon(Icons.image_outlined),
     getTrailing: (theme) => Text(
       '${Pref.previewQ}%',
@@ -322,8 +322,8 @@ List<SettingsModel> get styleSettings => [
   ),
   NormalModel(
     onTap: _showReduceColorDialog,
-    title: '深色下图片颜色叠加',
-    subtitle: '显示颜色=图片原色x所选颜色，大图查看不受影响',
+    title: '深色下图片降亮叠加',
+    subtitle: '夜间降低封面刺眼度，不影响查看大图',
     leading: const Icon(Icons.format_color_fill_outlined),
     getTrailing: (theme) => Container(
       width: 20,
@@ -336,8 +336,8 @@ List<SettingsModel> get styleSettings => [
   ),
   NormalModel(
     leading: const Icon(Icons.opacity_outlined),
-    title: '气泡提示不透明度',
-    subtitle: '自定义气泡提示(Toast)不透明度',
+    title: '提示气泡不透明度',
+    subtitle: '调整底部提示条不透明度',
     getTrailing: (theme) => Text(
       CustomToast.toastOpacity.toStringAsFixed(1),
       style: theme.textTheme.titleSmall,
@@ -346,14 +346,15 @@ List<SettingsModel> get styleSettings => [
   ),
   PopupModel(
     leading: const Icon(Icons.flashlight_on_outlined),
-    title: '主题模式',
+    title: '深浅外观',
     value: () => Pref.themeType,
     items: ThemeType.values,
     onSelected: _setThemeType,
   ),
   SwitchModel(
     leading: const Icon(Icons.invert_colors),
-    title: '纯黑主题',
+    title: '纯黑深色模式',
+    subtitle: '深色模式下使用更低亮度的 OLED 卡片',
     setKey: SettingBoxKey.isPureBlackTheme,
     defaultVal: false,
     onChanged: (value) {
@@ -365,20 +366,20 @@ List<SettingsModel> get styleSettings => [
   NormalModel(
     onTap: (context, setState) => Get.toNamed('/colorSetting'),
     leading: const Icon(Icons.color_lens_outlined),
-    title: '应用主题',
-    getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
+    title: '主题配色',
+    getSubtitle: () => Pref.dynamicColor ? '跟随壁纸动态取色' : '自定义主题色',
     getTrailing: _themeTrailing,
   ),
   NormalModel(
     onTap: _showMineTabsDialog,
-    title: '我的页卡片',
+    title: '我的页显示模块',
     leading: const Icon(Icons.person_outline),
     getSubtitle: () =>
-        '当前显示：${Pref.mineTabs.map((item) => item.label).join('、')}',
+        Pref.mineTabs.map((item) => item.label).join('、'),
   ),
   PopupModel(
     leading: const Icon(Icons.home_outlined),
-    title: '默认启动页',
+    title: '启动后默认页面',
     value: () => Pref.defaultHomePage,
     items: NavigationBarType.values,
     onSelected: (value, setState) {
@@ -399,11 +400,11 @@ List<SettingsModel> get styleSettings => [
       arguments: {
         'key': SettingBoxKey.tabBarSort,
         'defaultBars': HomeTabType.values,
-        'title': '首页标签页',
+        'title': '首页频道管理',
       },
     ),
-    title: '首页标签页',
-    subtitle: '删除或调换首页标签页',
+    title: '首页频道管理',
+    subtitle: '增删或调整首页顶部频道顺序',
     leading: const Icon(Icons.toc_outlined),
   ),
   NormalModel(
@@ -412,16 +413,16 @@ List<SettingsModel> get styleSettings => [
       arguments: {
         'key': SettingBoxKey.navBarSort,
         'defaultBars': NavigationBarType.values,
-        'title': 'Navbar',
+        'title': '底部导航栏',
       },
     ),
-    title: 'Navbar编辑',
-    subtitle: '删除或调换Navbar',
+    title: '底部导航栏',
+    subtitle: '增删或调整底部导航标签顺序',
     leading: const Icon(Icons.toc_outlined),
   ),
   SwitchModel(
-    title: '返回时直接退出',
-    subtitle: '开启后在主页任意tab按返回键都直接退出，关闭则先回到Navbar的第一个tab',
+    title: '返回键直接退出应用',
+    subtitle: '关闭时在非首页按返回会先回到首屏',
     leading: const Icon(Icons.exit_to_app_outlined),
     setKey: SettingBoxKey.directExitOnBack,
     defaultVal: false,
@@ -430,7 +431,7 @@ List<SettingsModel> get styleSettings => [
   if (Platform.isAndroid)
     NormalModel(
       onTap: (context, setState) => Get.toNamed('/displayModeSetting'),
-      title: '屏幕帧率',
+      title: '屏幕刷新率',
       leading: const Icon(Icons.autofps_select_outlined),
     ),
 ];
