@@ -35,18 +35,18 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
     final miuix = MiuixTheme.of(context).colors;
     return Padding(
       padding: isRight
-          ? const EdgeInsets.only(right: 12)
-          : const EdgeInsets.only(left: 12),
+          ? const EdgeInsets.only(right: 14)
+          : const EdgeInsets.only(left: 14),
       child: MiuixIconButton(
-        minWidth: 36,
-        minHeight: 36,
-        cornerRadius: 18,
-        backgroundColor: miuix.tertiaryContainer,
+        minWidth: 34,
+        minHeight: 34,
+        cornerRadius: 17,
+        backgroundColor: miuix.secondaryContainer,
         onPressed: () => CreateDynPanel.onCreateDyn(context),
         child: Icon(
           Icons.add_rounded,
-          size: 20,
-          color: miuix.onTertiaryContainer,
+          size: 19,
+          color: miuix.onSurface,
         ),
       ),
     );

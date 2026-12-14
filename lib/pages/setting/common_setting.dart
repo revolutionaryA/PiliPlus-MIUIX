@@ -1,6 +1,7 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
-import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/setting_registry.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,121 +21,97 @@ class CommonSetting extends StatefulWidget {
 }
 
 class _CommonSettingState extends State<CommonSetting> {
-  late List<SettingsModel> settings;
-  late final MiuixExitUntilCollapsedScrollBehavior _scrollBehavior =
-      miuixScrollBehavior();
+  late SettingCategoryBundle _bundle;
 
-  void _initSettings() {
-    settings = widget.settingType.settings;
+  void _initBundle() {
+    _bundle = widget.settingType.bundle;
   }
 
   @override
   void initState() {
     super.initState();
-    _initSettings();
+    _initBundle();
   }
 
   @override
   void didUpdateWidget(CommonSetting oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.settingType != oldWidget.settingType) {
-      _initSettings();
+      _initBundle();
     }
   }
 
-  @override
-  void dispose() {
-    _scrollBehavior.state.dispose();
-    super.dispose();
+  List<Widget> _buildSections(List<SettingSection> sections) {
+    return [
+      for (int i = 0; i < sections.length; i++) ...[
+        MiuixSectionHeader(
+          sections[i].title,
+          padding: EdgeInsets.fromLTRB(28, i == 0 ? 10 : 20, 20, 7),
+        ),
+        MiuixGroupedCard(
+          dividerIndent: 16,
+          children: [
+            for (final item in sections[i].items) item.widget,
+          ],
+        ),
+      ],
+    ];
   }
 
-  Widget _buildBody(bool showAppBar) {
-    final miuix = MiuixTheme.of(context).colors;
-    return Material(
-      type: MaterialType.transparency,
-      child: CustomScrollView(
-        key: ValueKey(widget.settingType),
-        slivers: [
-          ViewSliverSafeArea.bottom(
-            left: showAppBar,
-            right: showAppBar,
-            sliver: SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-              sliver: SliverList.builder(
-                itemCount: settings.length,
-                itemBuilder: (context, index) {
-                  final isFirst = index == 0;
-                  final isLast = index == settings.length - 1;
-                  final radius = BorderRadius.vertical(
-                    top: isFirst ? const Radius.circular(16) : Radius.zero,
-                    bottom: isLast ? const Radius.circular(16) : Radius.zero,
-                  );
-                  return DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: miuix.surfaceContainer,
-                      borderRadius: radius,
-                    ),
-                    child: ClipRRect(
-                      borderRadius: radius,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          settings[index].widget,
-                          if (!isLast)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: MiuixHorizontalDivider(
-                                thickness: 0.6,
-                                color: miuix.dividerLine.withValues(
-                                  alpha: 0.65,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+  List<Widget> _buildSlivers(bool showAppBar) {
+    final advancedCount = _bundle.advancedCount;
+    return [
+      ViewSliverSafeArea.bottom(
+        left: showAppBar,
+        right: showAppBar,
+        sliver: SliverList.list(
+          children: [
+            ..._buildSections(_bundle.primarySections),
+            if (advancedCount > 0) ...[
+              const SizedBox(height: 22),
+              MiuixCollapsibleSection(
+                title: '高级自定义',
+                subtitle: _bundle.advancedSubtitle,
+                badgeText: '$advancedCount 项',
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _buildSections(_bundle.advancedSections),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+            const SizedBox(height: 28),
+          ],
+        ),
       ),
-    );
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
     if (!showAppBar) {
-      return ColoredBox(
-        color: MiuixTheme.of(context).colors.surface,
-        child: _buildBody(false),
+      return MinimalistSettingScope(
+        hideLeadingIcons: true,
+        child: ColoredBox(
+          color: MiuixTheme.of(context).colors.surface,
+          child: CustomScrollView(
+            key: ValueKey(widget.settingType),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: _buildSlivers(false),
+          ),
+        ),
       );
     }
 
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixScaffold(
-      topBar: MiuixTopAppBar(
+    return MinimalistSettingScope(
+      hideLeadingIcons: true,
+      child: MiuixSliverPage(
         title: widget.settingType.title,
-        scrollBehavior: _scrollBehavior,
-        navigationIcon: MiuixIconButton(
-          onPressed: Get.back,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: miuix.onSurface,
-          ),
-        ),
-      ),
-      content: (padding) => MiuixScrollBehaviorListener(
-        behavior: _scrollBehavior,
-        child: Padding(
-          padding: EdgeInsets.only(top: padding.top),
-          child: _buildBody(true),
-        ),
+        onBack: Get.back,
+        slivers: _buildSlivers(true),
       ),
     );
   }

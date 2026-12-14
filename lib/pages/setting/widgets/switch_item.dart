@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -80,19 +81,22 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   @override
   Widget build(BuildContext context) {
     final miuix = MiuixTheme.of(context).colors;
+    final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
     final enabled = widget.onTap == null ? true : val;
-    final startAction = widget.leading == null
+    final startAction = (hideIcon || widget.leading == null)
         ? null
         : IconTheme.merge(
             data: IconThemeData(
-              size: 22,
-              color: enabled ? miuix.primary : miuix.disabledOnSurface,
+              size: 20,
+              color: enabled
+                  ? miuix.onSurfaceVariantActions
+                  : miuix.disabledOnSurface,
             ),
             child: widget.leading!,
           );
     final insideMargin =
         widget.contentPadding ??
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 13);
 
     final switchBtn = MiuixSwitch(
       value: val,

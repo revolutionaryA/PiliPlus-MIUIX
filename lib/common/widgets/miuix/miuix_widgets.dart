@@ -1,13 +1,373 @@
+import 'dart:ui' show ImageFilter, lerpDouble;
+
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// HyperOS-style grouped container card with crisp 16dp squircle corners and
-/// automatic 0.75dp hairline dividers between rows.
+/// Controls minimalist row styling inside nested settings pages so leaf rows
+/// present clean iOS-like typography without redundant per-row Material icons.
+class MinimalistSettingScope extends InheritedWidget {
+  const MinimalistSettingScope({
+    super.key,
+    required this.hideLeadingIcons,
+    required super.child,
+  });
+
+  final bool hideLeadingIcons;
+
+  static bool shouldHideLeadingIcons(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
+            ?.hideLeadingIcons ??
+        false;
+  }
+
+  @override
+  bool updateShouldNotify(MinimalistSettingScope oldWidget) =>
+      hideLeadingIcons != oldWidget.hideLeadingIcons;
+}
+
+/// Single-pass iOS × MIUIX large-title sliver navigation bar.
+///
+/// Unlike post-frame `MiuixScaffold` + `MiuixTopAppBar` measurement, this sliver
+/// computes its exact extent synchronously on frame 0 — eliminating layout
+/// jumps, header overlap, and tap-to-open flicker while collapsing smoothly into
+/// a frosted translucent bar as the user scrolls.
+class MiuixSliverNavigationBar extends StatelessWidget {
+  const MiuixSliverNavigationBar({
+    super.key,
+    required this.title,
+    this.largeTitle = true,
+    this.showBackButton = true,
+    this.onBack,
+    this.leading,
+    this.actions,
+  });
+
+  final String title;
+  final bool largeTitle;
+  final bool showBackButton;
+  final VoidCallback? onBack;
+  final Widget? leading;
+  final List<Widget>? actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final miuix = MiuixTheme.of(context).colors;
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+
+    Widget? resolvedLeading = leading;
+    if (resolvedLeading == null && showBackButton) {
+      resolvedLeading = MiuixIconButton(
+        onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+        minWidth: 38,
+        minHeight: 38,
+        child: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          size: 19,
+          color: miuix.onSurface,
+        ),
+      );
+    }
+
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: _MiuixSliverNavBarDelegate(
+        title: title,
+        largeTitle: largeTitle,
+        topPadding: topPadding,
+        surfaceColor: miuix.surface,
+        titleColor: miuix.onSurface,
+        dividerColor: miuix.dividerLine,
+        isDark: isDark,
+        leading: resolvedLeading,
+        actions: actions,
+      ),
+    );
+  }
+}
+
+class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
+  const _MiuixSliverNavBarDelegate({
+    required this.title,
+    required this.largeTitle,
+    required this.topPadding,
+    required this.surfaceColor,
+    required this.titleColor,
+    required this.dividerColor,
+    required this.isDark,
+    this.leading,
+    this.actions,
+  });
+
+  static const double _kToolbarHeight = 48.0;
+  static const double _kLargeTitleExtra = 48.0;
+
+  final String title;
+  final bool largeTitle;
+  final double topPadding;
+  final Color surfaceColor;
+  final Color titleColor;
+  final Color dividerColor;
+  final bool isDark;
+  final Widget? leading;
+  final List<Widget>? actions;
+
+  @override
+  double get minExtent => topPadding + _kToolbarHeight;
+
+  @override
+  double get maxExtent =>
+      topPadding + _kToolbarHeight + (largeTitle ? _kLargeTitleExtra : 0.0);
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final span = maxExtent - minExtent;
+    final rawT = span > 0 ? (shrinkOffset / span).clamp(0.0, 1.0) : 1.0;
+    final t = Curves.easeOutCubic.transform(rawT);
+
+    final compactOpacity = largeTitle
+        ? ((rawT - 0.5) / 0.42).clamp(0.0, 1.0)
+        : 1.0;
+    final largeOpacity = largeTitle
+        ? (1.0 - rawT * 2.15).clamp(0.0, 1.0)
+        : 0.0;
+    final glassProgress = largeTitle
+        ? ((rawT - 0.65) / 0.35).clamp(0.0, 1.0)
+        : (overlapsContent ? 1.0 : 0.0);
+
+    final bgColor = glassProgress > 0.01
+        ? surfaceColor.withValues(
+            alpha: lerpDouble(1.0, isDark ? 0.78 : 0.84, glassProgress)!,
+          )
+        : surfaceColor;
+
+    final barContent = DecoratedBox(
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(
+          bottom: BorderSide(
+            color: dividerColor.withValues(
+              alpha: (isDark ? 0.55 : 0.65) * glassProgress,
+            ),
+            width: 0.5,
+          ),
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Top compact toolbar row (back button, centered compact title, actions)
+          Positioned(
+            top: topPadding,
+            left: 0,
+            right: 0,
+            height: _kToolbarHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (leading != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: leading!,
+                    ),
+                  if (compactOpacity > 0.005)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 52),
+                      child: Opacity(
+                        opacity: compactOpacity,
+                        child: Transform.translate(
+                          offset: Offset(0, (1.0 - compactOpacity) * 5.0),
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.25,
+                              color: titleColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (actions != null && actions!.isNotEmpty)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions!,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // Expanded iOS × HyperOS large title
+          if (largeTitle && largeOpacity > 0.005)
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 6,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: largeOpacity,
+                  child: Transform.translate(
+                    offset: Offset(0, -t * 6.0),
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.6,
+                        height: 1.15,
+                        color: titleColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    if (glassProgress > 0.02) {
+      return ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: 22 * glassProgress,
+            sigmaY: 22 * glassProgress,
+          ),
+          child: barContent,
+        ),
+      );
+    }
+    return barContent;
+  }
+
+  @override
+  bool shouldRebuild(covariant _MiuixSliverNavBarDelegate oldDelegate) {
+    return title != oldDelegate.title ||
+        largeTitle != oldDelegate.largeTitle ||
+        topPadding != oldDelegate.topPadding ||
+        surfaceColor != oldDelegate.surfaceColor ||
+        titleColor != oldDelegate.titleColor ||
+        dividerColor != oldDelegate.dividerColor ||
+        isDark != oldDelegate.isDark ||
+        leading != oldDelegate.leading ||
+        actions != oldDelegate.actions;
+  }
+}
+
+/// Complete single-pass page shell with an iOS-minimalist collapsing header and
+/// silky bouncing physics — zero post-frame padding jumps or obscured content.
+class MiuixSliverPage extends StatelessWidget {
+  const MiuixSliverPage({
+    super.key,
+    required this.title,
+    required this.slivers,
+    this.largeTitle = true,
+    this.showBackButton = true,
+    this.onBack,
+    this.leading,
+    this.actions,
+    this.controller,
+    this.floatingActionButton,
+  });
+
+  final String title;
+  final List<Widget> slivers;
+  final bool largeTitle;
+  final bool showBackButton;
+  final VoidCallback? onBack;
+  final Widget? leading;
+  final List<Widget>? actions;
+  final ScrollController? controller;
+  final Widget? floatingActionButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
+    return Scaffold(
+      backgroundColor: miuix.surface,
+      floatingActionButton: floatingActionButton,
+      body: CustomScrollView(
+        controller: controller,
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          MiuixSliverNavigationBar(
+            title: title,
+            largeTitle: largeTitle,
+            showBackButton: showBackButton,
+            onBack: onBack,
+            leading: leading,
+            actions: actions,
+          ),
+          ...slivers,
+        ],
+      ),
+    );
+  }
+}
+
+/// Minimalist iOS-style quiet section header positioned above a grouped card.
+class MiuixSectionHeader extends StatelessWidget {
+  const MiuixSectionHeader(
+    this.title, {
+    super.key,
+    this.padding = const EdgeInsets.fromLTRB(28, 18, 20, 7),
+    this.trailing,
+  });
+
+  final String title;
+  final EdgeInsetsGeometry padding;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
+    return Padding(
+      padding: padding,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.25,
+                color: miuix.onSurfaceVariantSummary,
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Minimalist inset grouped card with GPU-accelerated continuous superellipse
+/// corners and crisp 0.5dp iOS-style hairline dividers between rows.
 class MiuixGroupedCard extends StatelessWidget {
   const MiuixGroupedCard({
     super.key,
     required this.children,
-    this.margin = const EdgeInsets.symmetric(horizontal: 12),
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
     this.padding = EdgeInsets.zero,
     this.cornerRadius = 16,
     this.showDividers = true,
@@ -24,46 +384,195 @@ class MiuixGroupedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
-    final dividerColor = MiuixTheme.of(context).colors.dividerLine.withValues(
-      alpha: 0.65,
+    final miuix = MiuixTheme.of(context).colors;
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+    final dividerColor = miuix.dividerLine.withValues(
+      alpha: isDark ? 0.55 : 0.72,
     );
     return Padding(
       padding: margin,
-      child: MiuixCard(
-        cornerRadius: cornerRadius,
-        insideMargin: padding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (int i = 0; i < children.length; i++) ...[
-              children[i],
-              if (showDividers && i != children.length - 1)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: dividerIndent),
-                  child: MiuixHorizontalDivider(
-                    thickness: 0.6,
-                    color: dividerColor,
+      child: Material(
+        color: miuix.surfaceContainer,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
+          side: isDark
+              ? BorderSide(
+                  color: Colors.white.withValues(alpha: 0.045),
+                  width: 0.5,
+                )
+              : BorderSide.none,
+        ),
+        child: Padding(
+          padding: padding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int i = 0; i < children.length; i++) ...[
+                children[i],
+                if (showDividers && i != children.length - 1)
+                  Padding(
+                    padding: EdgeInsets.only(left: dividerIndent, right: 16),
+                    child: MiuixHorizontalDivider(
+                      thickness: 0.5,
+                      color: dividerColor,
+                    ),
                   ),
-                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Squircle tinted icon container matching HyperOS Settings and Mine rows.
+/// Smoothly collapsible disclosure section for hiding power-user / advanced
+/// customization behind a single calm row until needed.
+class MiuixCollapsibleSection extends StatefulWidget {
+  const MiuixCollapsibleSection({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.badgeText,
+    required this.child,
+    this.initiallyExpanded = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? badgeText;
+  final Widget child;
+  final bool initiallyExpanded;
+
+  @override
+  State<MiuixCollapsibleSection> createState() =>
+      _MiuixCollapsibleSectionState();
+}
+
+class _MiuixCollapsibleSectionState extends State<MiuixCollapsibleSection>
+    with SingleTickerProviderStateMixin {
+  late bool _expanded = widget.initiallyExpanded;
+
+  void _toggle() {
+    setState(() => _expanded = !_expanded);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MiuixGroupedCard(
+          showDividers: false,
+          children: [
+            MiuixPressable(
+              onPressed: _toggle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.title,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: miuix.onSurfaceContainer,
+                            ),
+                          ),
+                          if (widget.subtitle != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.subtitle!,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: miuix.onSurfaceVariantSummary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (widget.badgeText != null) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: ShapeDecoration(
+                          color: miuix.secondaryContainer,
+                          shape: const StadiumBorder(),
+                        ),
+                        child: Text(
+                          widget.badgeText!,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: miuix.onSurfaceVariantSummary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 20,
+                        color: miuix.onSurfaceVariantActions,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _expanded
+              ? AnimatedOpacity(
+                  opacity: _expanded ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: widget.child,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Compact minimalist squircle icon container matching iOS × MIUIX rows.
 class MiuixIconBadge extends StatelessWidget {
   const MiuixIconBadge({
     super.key,
     required this.icon,
     this.color,
     this.backgroundColor,
-    this.size = 34,
-    this.iconSize = 19,
-    this.cornerRadius = 10,
+    this.size = 29,
+    this.iconSize = 16,
+    this.cornerRadius = 8,
+    this.filled = false,
   });
 
   final Widget icon;
@@ -73,22 +582,29 @@ class MiuixIconBadge extends StatelessWidget {
   final double iconSize;
   final double cornerRadius;
 
+  /// When true, renders a crisp iOS-style solid tinted squircle with white icon.
+  final bool filled;
+
   @override
   Widget build(BuildContext context) {
     final miuix = MiuixTheme.of(context).colors;
-    final fg = color ?? miuix.primary;
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+    final accent = color ?? miuix.primary;
+    final fg = filled ? Colors.white : accent;
     final bg =
         backgroundColor ??
-        (MiuixTheme.of(context).brightness == Brightness.dark
-            ? fg.withValues(alpha: 0.16)
-            : fg.withValues(alpha: 0.10));
+        (filled
+            ? accent
+            : accent.withValues(alpha: isDark ? 0.16 : 0.10));
     return SizedBox(
       width: size,
       height: size,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: bg,
-          shape: MiuixSquircleBorder(cornerRadius: cornerRadius),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
+          ),
         ),
         child: Center(
           child: IconTheme.merge(
@@ -102,8 +618,8 @@ class MiuixIconBadge extends StatelessWidget {
 }
 
 /// Bidirectional bridge between Flutter's [TabController] and [MiuixTabRow].
-/// Keeps swipe transitions in [TabBarView] synced with HyperOS squircle tabs,
-/// and invokes [onReselect] when tapping the already active tab.
+/// Keeps swipe transitions in [TabBarView] synced with minimalist superellipse
+/// tabs, and invokes [onReselect] when tapping the already active tab.
 class MiuixTabBarBridge extends StatefulWidget {
   const MiuixTabBarBridge({
     super.key,
@@ -111,12 +627,12 @@ class MiuixTabBarBridge extends StatefulWidget {
     required this.tabs,
     this.onTap,
     this.onReselect,
-    this.height = 38,
-    this.minWidth = 64,
-    this.maxWidth = 96,
-    this.cornerRadius = 12,
-    this.itemSpacing = 8,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.height = 36,
+    this.minWidth = 60,
+    this.maxWidth = 92,
+    this.cornerRadius = 11,
+    this.itemSpacing = 6,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
     this.colors,
   });
 
@@ -178,7 +694,7 @@ class _MiuixTabBarBridgeState extends State<MiuixTabBarBridge> {
           backgroundColor: Colors.transparent,
           contentColor: miuix.onSurfaceVariantSummary,
           selectedBackgroundColor: miuix.surfaceContainer,
-          selectedContentColor: miuix.primary,
+          selectedContentColor: miuix.onSurface,
         );
 
     return Padding(
@@ -197,7 +713,11 @@ class _MiuixTabBarBridgeState extends State<MiuixTabBarBridge> {
               index == widget.controller.index &&
               !widget.controller.indexIsChanging;
           if (index != widget.controller.index) {
-            widget.controller.animateTo(index);
+            widget.controller.animateTo(
+              index,
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+            );
           }
           widget.onTap?.call(index);
           if (isSame) {
@@ -209,9 +729,9 @@ class _MiuixTabBarBridgeState extends State<MiuixTabBarBridge> {
   }
 }
 
-/// Reusable HyperOS-styled dialog container for imperative `showDialog` calls.
-/// Uses a 28dp squircle container, centered HyperOS title typography, and
-/// full-width side-by-side squircle action buttons.
+/// Reusable minimalist iOS × MIUIX dialog container for imperative `showDialog`
+/// calls with 26dp continuous superellipse corners and refined side-by-side
+/// actions.
 class MiuixDialogShell extends StatelessWidget {
   const MiuixDialogShell({
     super.key,
@@ -221,7 +741,7 @@ class MiuixDialogShell extends StatelessWidget {
     this.content,
     this.contentPadding = const EdgeInsets.only(top: 12),
     this.actions,
-    this.maxWidth = 400,
+    this.maxWidth = 380,
   });
 
   final String? title;
@@ -236,78 +756,85 @@ class MiuixDialogShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = MiuixTheme.of(context);
     final colors = theme.colors;
-    final textStyles = theme.textStyles;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colors.background,
-            shape: const MiuixSquircleBorder(cornerRadius: 28),
+        child: Material(
+          color: colors.background,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(26)),
+            side: isDark
+                ? BorderSide(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    width: 0.5,
+                  )
+                : BorderSide.none,
           ),
-          child: ClipPath(
-            clipper: const ShapeBorderClipper(
-              shape: MiuixSquircleBorder(cornerRadius: 28),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null)
-                    Text(
-                      title!,
-                      textAlign: TextAlign.center,
-                      style: textStyles.title4.copyWith(
-                        color: colors.onBackground,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    )
-                  else if (titleWidget != null)
-                    DefaultTextStyle.merge(
-                      textAlign: TextAlign.center,
-                      style: textStyles.title4.copyWith(
-                        color: colors.onBackground,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      child: titleWidget!,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title != null)
+                  Text(
+                    title!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                      color: colors.onBackground,
                     ),
-                  if (summary != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      summary!,
-                      textAlign: TextAlign.center,
-                      style: textStyles.body2.copyWith(
-                        color: colors.onSurfaceSecondary,
-                        height: 1.45,
-                      ),
+                  )
+                else if (titleWidget != null)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                      color: colors.onBackground,
                     ),
-                  ],
-                  if (content != null)
-                    Flexible(
-                      child: Padding(
-                        padding: contentPadding,
-                        child: content,
-                      ),
+                    child: titleWidget!,
+                  ),
+                if (summary != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    summary!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: colors.onSurfaceVariantSummary,
+                      height: 1.45,
                     ),
-                  if (actions != null && actions!.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        for (int i = 0; i < actions!.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 12),
-                          Expanded(child: actions![i]),
-                        ],
-                      ],
-                    ),
-                  ],
+                  ),
                 ],
-              ),
+                if (content != null)
+                  Flexible(
+                    child: Padding(
+                      padding: contentPadding,
+                      child: content,
+                    ),
+                  ),
+                if (actions != null && actions!.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      for (int i = 0; i < actions!.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(child: actions![i]),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
             ),
           ),
         ),
@@ -316,7 +843,7 @@ class MiuixDialogShell extends StatelessWidget {
   }
 }
 
-/// Primary (filled accent) HyperOS squircle button for dialogs and forms.
+/// Primary (filled accent) squircle button for dialogs and forms.
 class MiuixDialogPrimaryButton extends StatelessWidget {
   const MiuixDialogPrimaryButton({
     super.key,
@@ -344,17 +871,18 @@ class MiuixDialogPrimaryButton extends StatelessWidget {
       text,
       onPressed: onPressed,
       colors: colors,
-      cornerRadius: 16,
-      minHeight: 46,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      textStyle: MiuixTheme.of(context).textStyles.body1.copyWith(
+      cornerRadius: 14,
+      minHeight: 44,
+      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      textStyle: const TextStyle(
+        fontSize: 15,
         fontWeight: FontWeight.w600,
       ),
     );
   }
 }
 
-/// Secondary (neutral surface) HyperOS squircle button for dialogs and forms.
+/// Secondary (neutral fill) squircle button for dialogs and forms.
 class MiuixDialogSecondaryButton extends StatelessWidget {
   const MiuixDialogSecondaryButton({
     super.key,
@@ -382,10 +910,11 @@ class MiuixDialogSecondaryButton extends StatelessWidget {
       text,
       onPressed: onPressed,
       colors: colors,
-      cornerRadius: 16,
-      minHeight: 46,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      textStyle: MiuixTheme.of(context).textStyles.body1.copyWith(
+      cornerRadius: 14,
+      minHeight: 44,
+      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      textStyle: const TextStyle(
+        fontSize: 15,
         fontWeight: FontWeight.w500,
       ),
     );

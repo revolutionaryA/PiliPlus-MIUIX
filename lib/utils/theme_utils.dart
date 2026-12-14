@@ -74,8 +74,8 @@ abstract final class ThemeUtils {
     }
 
     final pressHighlight = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.04);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.035);
 
     return ThemeData(
       useMaterial3: true,
@@ -93,14 +93,15 @@ abstract final class ThemeUtils {
       appBarTheme: AppBarTheme(
         elevation: 0,
         titleSpacing: 0,
-        centerTitle: false,
+        centerTitle: true,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         backgroundColor: miuix.surface,
         foregroundColor: miuix.onSurface,
-        iconTheme: IconThemeData(color: miuix.onSurface, size: 22),
+        iconTheme: IconThemeData(color: miuix.onSurface, size: 20),
         titleTextStyle: TextStyle(
-          fontSize: 18,
+          fontSize: 17,
+          letterSpacing: -0.25,
           fontWeight: fontWeight == .normal ? FontWeight.w600 : fontWeight,
           fontFamily: fontFamily,
           color: miuix.onSurface,
@@ -132,10 +133,12 @@ abstract final class ThemeUtils {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: miuix.surface,
         indicatorColor: miuix.tertiaryContainer,
-        indicatorShape: const MiuixSquircleBorder(cornerRadius: 14),
+        indicatorShape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
         selectedIconTheme: IconThemeData(color: miuix.primary),
         unselectedIconTheme: IconThemeData(
-          color: miuix.onSurface.withValues(alpha: 0.55),
+          color: miuix.onSurface.withValues(alpha: 0.52),
         ),
         selectedLabelTextStyle: TextStyle(
           fontFamily: fontFamily,
@@ -144,18 +147,18 @@ abstract final class ThemeUtils {
         ),
         unselectedLabelTextStyle: TextStyle(
           fontFamily: fontFamily,
-          color: miuix.onSurface.withValues(alpha: 0.55),
+          color: miuix.onSurface.withValues(alpha: 0.52),
         ),
       ),
       tabBarTheme: TabBarThemeData(
         dividerColor: Colors.transparent,
         dividerHeight: 0,
-        labelColor: miuix.primary,
+        labelColor: miuix.onSurface,
         unselectedLabelColor: miuix.onSurfaceVariantSummary,
         indicatorSize: TabBarIndicatorSize.label,
         indicator: UnderlineTabIndicator(
           borderRadius: const BorderRadius.all(Radius.circular(2)),
-          borderSide: BorderSide(width: 2.5, color: miuix.primary),
+          borderSide: BorderSide(width: 2.2, color: miuix.primary),
         ),
         labelStyle: TextStyle(
           fontFamily: fontFamily,
@@ -171,12 +174,14 @@ abstract final class ThemeUtils {
       snackBarTheme: SnackBarThemeData(
         elevation: 0,
         behavior: SnackBarBehavior.floating,
-        shape: const MiuixSquircleBorder(cornerRadius: 16),
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
         actionTextColor: miuix.primary,
         closeIconColor: miuix.onSurfaceVariantSummary,
         backgroundColor: isDark
-            ? const Color(0xFF2E2E2E)
-            : const Color(0xFF242424),
+            ? const Color(0xFF2C2C2E)
+            : const Color(0xFF1C1C1E),
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: fontWeight,
@@ -186,12 +191,12 @@ abstract final class ThemeUtils {
       popupMenuTheme: PopupMenuThemeData(
         elevation: 8,
         color: miuix.background,
-        shadowColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
+        shadowColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
         surfaceTintColor: Colors.transparent,
-        shape: MiuixSquircleBorder(
-          cornerRadius: 16,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           side: BorderSide(
-            color: miuix.dividerLine.withValues(alpha: isDark ? 0.5 : 0.35),
+            color: miuix.dividerLine.withValues(alpha: isDark ? 0.55 : 0.4),
             width: 0.5,
           ),
         ),
@@ -208,10 +213,12 @@ abstract final class ThemeUtils {
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
-        shape: const MiuixSquircleBorder(cornerRadius: 16),
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
       ),
       dividerTheme: DividerThemeData(
-        thickness: 0.75,
+        thickness: 0.5,
         space: 1,
         color: miuix.dividerLine,
       ),
@@ -227,20 +234,23 @@ abstract final class ThemeUtils {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         backgroundColor: miuix.background,
-        shape: const MiuixSquircleBorder(cornerRadius: 28),
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(26)),
+        ),
         titleTextStyle: TextStyle(
-          fontSize: 18,
+          fontSize: 17,
+          letterSpacing: -0.2,
           fontWeight: fontWeight == .normal ? FontWeight.w600 : fontWeight,
           fontFamily: fontFamily,
           color: miuix.onBackground,
         ),
         contentTextStyle: TextStyle(
-          fontSize: 15,
+          fontSize: 14.5,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
           color: miuix.onSurfaceSecondary,
         ),
-        constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 400),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         elevation: 0,

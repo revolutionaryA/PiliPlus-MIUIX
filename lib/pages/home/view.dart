@@ -87,11 +87,11 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget customAppBar() {
-    const padding = EdgeInsets.fromLTRB(12, 6, 12, 0);
+    const padding = EdgeInsets.fromLTRB(14, 6, 14, 0);
     final child = Row(
       children: [
         searchBar(),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         msgBadge(_mainController),
         const SizedBox(width: 6),
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),
@@ -118,10 +118,11 @@ class _HomePageState extends CommonPageState<HomePage>
           final showSearchBar = showTopBar.value;
           return AnimatedOpacity(
             opacity: showSearchBar ? 1 : 0,
-            duration: const Duration(milliseconds: 300),
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
             child: AnimatedContainer(
-              curve: Curves.easeInOutCubicEmphasized,
-              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              duration: const Duration(milliseconds: 260),
               height: showSearchBar ? Style.topBarHeight : 0,
               padding: padding,
               child: child,
@@ -141,7 +142,7 @@ class _HomePageState extends CommonPageState<HomePage>
     final miuix = MiuixTheme.of(context).colors;
     return Expanded(
       child: SizedBox(
-        height: 42,
+        height: 38,
         child: MiuixPressable(
           onPressed: () => Get.toNamed(
             '/search',
@@ -150,36 +151,36 @@ class _HomePageState extends CommonPageState<HomePage>
                 : null,
           ),
           feedbackType: MiuixPressFeedbackType.sink,
-          sinkAmount: 0.98,
-          shape: const MiuixSquircleBorder(cornerRadius: 21),
+          sinkAmount: 0.985,
+          shape: const RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: miuix.surfaceContainer,
-              shape: MiuixSquircleBorder(
-                cornerRadius: 21,
-                side: BorderSide(
-                  color: miuix.dividerLine.withValues(alpha: 0.45),
-                  width: 0.75,
-                ),
+              color: miuix.secondaryContainer,
+              shape: const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)),
               ),
             ),
             child: Row(
               children: [
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 MiuixIcon(
                   vector: MiuixIcons.basic.search,
-                  size: 18,
-                  tint: miuix.onSurfaceVariantActions,
+                  size: 16,
+                  tint: miuix.onSurfaceVariantSummary,
                 ),
-                const SizedBox(width: 9),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Obx(
                     () => Text(
-                      _homeController.defaultSearch.value,
+                      _homeController.defaultSearch.value.isEmpty
+                          ? '搜索'
+                          : _homeController.defaultSearch.value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 14.5,
                         color: miuix.onSurfaceVariantSummary,
                       ),
                     ),

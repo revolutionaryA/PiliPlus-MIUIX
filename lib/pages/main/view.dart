@@ -167,12 +167,14 @@ class _MainAppState extends PopScopeState<MainApp>
     Widget? bottomNav;
     final navBars = _mainController.navigationBars;
     if (navBars.length >= 2 && navBars.length <= 5) {
-      final miuixColors = MiuixTheme.of(context).colors;
+      final miuixTheme = MiuixTheme.of(context);
+      final miuixColors = miuixTheme.colors;
+      final isDark = miuixTheme.brightness == Brightness.dark;
       final navColors = MiuixNavigationBarColors(
-        background: miuixColors.surface.withValues(alpha: 0.88),
+        background: miuixColors.surface.withValues(alpha: isDark ? 0.78 : 0.84),
         floatingBackground: miuixColors.surfaceContainer,
         content: miuixColors.onSurfaceContainer,
-        divider: miuixColors.dividerLine.withValues(alpha: 0.7),
+        divider: miuixColors.dividerLine.withValues(alpha: 0.55),
       );
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(() {
@@ -197,7 +199,7 @@ class _MainAppState extends PopScopeState<MainApp>
       } else {
         bottomNav = ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
             child: Obx(() {
               final currentIdx = _mainController.selectedIndex.value;
               return MiuixNavigationBar(
@@ -239,8 +241,8 @@ class _MainAppState extends PopScopeState<MainApp>
         if (_mainController.showBottomBar case final showBottomBar?) {
           return Obx(
             () => AnimatedSlide(
-              curve: Curves.easeInOutCubicEmphasized,
-              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              duration: const Duration(milliseconds: 260),
               offset: Offset(0, showBottomBar.value ? 0 : 1),
               child: bottomNav,
             ),

@@ -61,6 +61,9 @@ class _SearchPageState extends State<SearchPage> {
       body: ViewSafeArea.horizontal(
         child: ViewInsetsSafeArea(
           child: CustomScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             slivers: [
               if (_searchController.searchSuggestion) _buildSearchSuggest(),
               if (isPortrait) ...[
@@ -95,26 +98,27 @@ class _SearchPageState extends State<SearchPage> {
                   onPressed: () => Get.toNamed(
                     '/member?mid=${_searchController.controller.text}',
                   ),
-                  child: const Icon(Icons.person_outline, size: 21),
+                  child: const Icon(Icons.person_outline, size: 20),
                 )
               : const SizedBox.shrink(),
         ),
         Padding(
-          padding: const EdgeInsets.only(right: 12, left: 6),
-          child: MiuixTextButton(
-            '搜索',
+          padding: const EdgeInsets.only(right: 10, left: 2),
+          child: MiuixPressable(
             onPressed: _searchController.submit,
-            colors: MiuixButtonDefaults.buttonColorsPrimary(context),
-            cornerRadius: 18,
-            minHeight: 36,
-            minWidth: 56,
-            insideMargin: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
+            shape: const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(10)),
             ),
-            textStyle: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Text(
+                '搜索',
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
+                  color: miuix.primary,
+                ),
+              ),
             ),
           ),
         ),

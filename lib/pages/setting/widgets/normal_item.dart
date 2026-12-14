@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
@@ -34,18 +35,19 @@ class _NormalItemState extends State<NormalItem> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final miuix = MiuixTheme.of(context).colors;
+    final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
     final titleText = widget.title ?? widget.getTitle!();
     final summaryText = widget.subtitle ?? widget.getSubtitle?.call();
     final trailing = widget.getTrailing?.call(theme);
-    final startAction = widget.leading == null
+    final startAction = (hideIcon || widget.leading == null)
         ? null
         : IconTheme.merge(
-            data: IconThemeData(size: 22, color: miuix.primary),
+            data: IconThemeData(size: 20, color: miuix.onSurfaceVariantActions),
             child: widget.leading!,
           );
     final insideMargin =
         widget.contentPadding ??
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 13);
     final onClick = widget.onTap == null
         ? null
         : () => widget.onTap!(context, refresh);

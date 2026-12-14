@@ -118,16 +118,18 @@ class MiuixBasicComponent extends StatelessWidget {
           if (title != null)
             MiuixText(
               title!,
-              fontSize: theme.textStyles.headline1.fontSize,
+              fontSize: 15.5,
               fontWeight: FontWeight.w500,
               color: resolvedTitleColor.resolve(enabled),
             ),
-          if (summary != null)
+          if (summary != null) ...[
+            if (title != null) const SizedBox(height: 2.5),
             MiuixText(
               summary!,
-              fontSize: theme.textStyles.body2.fontSize,
+              fontSize: 12.5,
               color: resolvedSummaryColor.resolve(enabled),
             ),
+          ],
         ];
 
     final center = Column(
@@ -181,7 +183,7 @@ class MiuixBasicComponent extends StatelessWidget {
     );
     body = Padding(padding: insideMargin, child: body);
     body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: const BoxConstraints(minHeight: 50),
       child: body,
     );
 

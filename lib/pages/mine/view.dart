@@ -98,10 +98,12 @@ class _MediaPageState extends CommonPageState<MinePage>
               child: onBuild(
                 ListView(
                   padding: .zero,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
                   children: [
                     _buildUserInfo(),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
@@ -123,10 +125,10 @@ class _MediaPageState extends CommonPageState<MinePage>
 
   Widget _buildActions() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: MiuixCard(
         cornerRadius: 16,
-        insideMargin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        insideMargin: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: MineItemLayout(
           children: controller.list.map(_buildAction).toList(),
         ),
@@ -139,7 +141,10 @@ class _MediaPageState extends CommonPageState<MinePage>
     return MiuixPressable(
       onPressed: action.onTap,
       feedbackType: MiuixPressFeedbackType.sink,
-      shape: const MiuixSquircleBorder(cornerRadius: 12),
+      sinkAmount: 0.96,
+      shape: const RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
       child: Column(
         spacing: 6,
         mainAxisSize: .min,
@@ -147,9 +152,9 @@ class _MediaPageState extends CommonPageState<MinePage>
         children: [
           MiuixIconBadge(
             icon: Icon(action.icon),
-            size: 38,
-            iconSize: 20,
-            cornerRadius: 12,
+            size: 36,
+            iconSize: 19,
+            cornerRadius: 10,
             color: miuix.primary,
           ),
           Text(
@@ -265,7 +270,7 @@ class _MediaPageState extends CommonPageState<MinePage>
           ? (levelInfo.currentExp! / levelInfo.nextExp!).clamp(0.0, 1.0)
           : 0.0;
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: MiuixCard(
           cornerRadius: 18,
           insideMargin: const EdgeInsets.fromLTRB(16, 18, 16, 14),
@@ -580,7 +585,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: MiuixCard(
           cornerRadius: 16,
           child: Column(

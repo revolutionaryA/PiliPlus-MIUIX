@@ -41,154 +41,133 @@ class SettingPage extends StatefulWidget {
 }
 
 class _SettingPageState extends State<SettingPage> {
-  late SettingType _type = .privacySetting;
+  late SettingType _type = .appearance;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
-  late final MiuixExitUntilCollapsedScrollBehavior _scrollBehavior =
-      miuixScrollBehavior();
   late bool _isPortrait;
-  late ThemeData theme;
 
-  static const List<_SettingsModel> _coreItems = [
+  static const List<_SettingsModel> _experienceItems = [
     _SettingsModel(
-      type: .privacySetting,
-      subtitle: '账号、黑名单',
-      icon: Icon(Icons.privacy_tip_outlined),
-      accent: Color(0xFF3482FF),
+      type: .appearance,
+      subtitle: '主题、排版与导航',
+      icon: Icon(Icons.palette_outlined),
+      accent: Color(0xFF007AFF),
     ),
     _SettingsModel(
-      type: .recommendSetting,
-      subtitle: '推荐来源（web/app）、刷新保留内容、过滤器',
-      icon: Icon(Icons.explore_outlined),
-      accent: Color(0xFF28B463),
+      type: .videoQuality,
+      subtitle: '画质、音质与硬解',
+      icon: Icon(Icons.high_quality_outlined),
+      accent: Color(0xFF5856D6),
     ),
     _SettingsModel(
-      type: .videoSetting,
-      subtitle: '画质、音质、解码、缓冲、音频输出等',
-      icon: Icon(Icons.video_settings_outlined),
-      accent: Color(0xFFFF7A2F),
+      type: .playback,
+      subtitle: '全屏、后台与手势',
+      icon: Icon(Icons.play_circle_outline_rounded),
+      accent: Color(0xFF30B0C7),
     ),
     _SettingsModel(
-      type: .playSetting,
-      subtitle: '双击/长按、全屏、后台播放、弹幕、字幕、底部进度条等',
-      icon: Icon(Icons.touch_app_outlined),
-      accent: Color(0xFF7B61FF),
-    ),
-    _SettingsModel(
-      type: .dmSetting,
-      subtitle: '点击弹幕、弹幕行高、彩色弹幕、合并弹幕',
+      type: .interaction,
+      subtitle: '弹幕、评论与动态',
       icon: Icon(CustomIcons.dm_settings),
-      accent: Color(0xFF00ACC1),
-    ),
-    _SettingsModel(
-      type: .replySetting,
-      subtitle: '过滤、屏蔽、记录、默认展示等',
-      icon: Icon(Icons.comment_outlined),
-      accent: Color(0xFF5C6BC0),
-    ),
-    _SettingsModel(
-      type: .dynSetting,
-      subtitle: '过滤、屏蔽、默认展示等',
-      icon: Icon(CustomIcons.motion_photos_on_outlined),
-      accent: Color(0xFFEC407A),
+      accent: Color(0xFF5E5CE6),
     ),
   ];
 
-  static const List<_SettingsModel> _appearanceItems = [
+  static const List<_SettingsModel> _contentSystemItems = [
     _SettingsModel(
-      type: .styleSetting,
-      subtitle: '横屏适配（平板）、侧栏、列宽、首页、动态红点、主题、字号、图片、帧率等',
-      icon: Icon(Icons.style_outlined),
-      accent: Color(0xFF3482FF),
+      type: .contentFilter,
+      subtitle: '推荐流、空降助手与屏蔽',
+      icon: Icon(Icons.tune_rounded),
+      accent: Color(0xFF34C759),
     ),
     _SettingsModel(
-      type: .extraSetting,
-      subtitle: '震动、搜索、收藏、ai、评论、动态、代理、更新检查等',
-      icon: Icon(Icons.extension_outlined),
-      accent: Color(0xFFFF9800),
-    ),
-    _SettingsModel(
-      type: .webdavSetting,
-      subtitle: '备份与同步应用设置',
-      icon: Icon(MdiIcons.databaseCogOutline),
-      accent: Color(0xFF26A69A),
+      type: .general,
+      subtitle: '搜索、缓存、隐私与网络',
+      icon: Icon(Icons.settings_outlined),
+      accent: Color(0xFF8E8E93),
     ),
   ];
+
+  static const _SettingsModel _webdavItem = _SettingsModel(
+    type: .webdavSetting,
+    subtitle: '云端同步与恢复',
+    icon: Icon(MdiIcons.cloudSyncOutline),
+    accent: Color(0xFF5AC8FA),
+  );
 
   static const _SettingsModel _aboutItem = _SettingsModel(
     type: .about,
-    icon: Icon(Icons.info_outline),
-    accent: Color(0xFF3482FF),
+    icon: Icon(Icons.info_outline_rounded),
+    accent: Color(0xFF8E8E93),
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    theme = Theme.of(context);
     _isPortrait = MediaQuery.isPortraitOf(context);
+  }
+
+  @override
+  void dispose() {
+    _noAccount.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final miuix = MiuixTheme.of(context).colors;
-    final backBtn = MiuixIconButton(
-      onPressed: Get.back,
-      child: Icon(
-        Icons.arrow_back_ios_new_rounded,
-        size: 20,
-        color: miuix.onSurface,
-      ),
-    );
 
     if (_isPortrait) {
-      return MiuixScaffold(
-        topBar: MiuixTopAppBar(
-          title: '设置',
-          scrollBehavior: _scrollBehavior,
-          navigationIcon: backBtn,
-        ),
-        content: (padding) => Material(
-          type: MaterialType.transparency,
-          child: MiuixScrollBehaviorListener(
-            behavior: _scrollBehavior,
-            child: Padding(
-              padding: EdgeInsets.only(top: padding.top),
-              child: ViewSafeArea.horizontal(child: _buildList()),
+      return MiuixSliverPage(
+        title: '设置',
+        onBack: Get.back,
+        slivers: [
+          SliverToBoxAdapter(
+            child: ViewSafeArea.horizontal(child: _buildSearchItem()),
+          ),
+          ViewSliverSafeArea.bottom(
+            sliver: SliverList.list(
+              children: _buildGroupedSections(),
             ),
           ),
-        ),
+        ],
       );
     }
 
-    return MiuixScaffold(
-      topBar: MiuixSmallTopAppBar(
-        title: _type.title,
-        navigationIcon: backBtn,
-      ),
-      content: (padding) => Material(
-        type: MaterialType.transparency,
-        child: Padding(
-          padding: EdgeInsets.only(top: padding.top),
-          child: ViewSafeArea.horizontal(
-            child: SettingLayout(
-              left: _buildList(),
-              dividerColor: miuix.dividerLine.withValues(alpha: 0.6),
-              right: switch (_type) {
-                .webdavSetting => const WebDavSettingPage(showAppBar: false),
-                .about => const AboutPage(showAppBar: false),
-                _ => CommonSetting(settingType: _type, showAppBar: false),
-              },
-            ),
+    return Scaffold(
+      backgroundColor: miuix.surface,
+      appBar: AppBar(
+        backgroundColor: miuix.surface,
+        leading: MiuixIconButton(
+          onPressed: Get.back,
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 19,
+            color: miuix.onSurface,
           ),
+        ),
+        title: Text(_type.title),
+      ),
+      body: ViewSafeArea.horizontal(
+        child: SettingLayout(
+          left: CustomScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+              SliverToBoxAdapter(child: _buildSearchItem()),
+              SliverList.list(children: _buildGroupedSections()),
+              const ViewSliverSafeArea.bottom(),
+            ],
+          ),
+          dividerColor: miuix.dividerLine.withValues(alpha: 0.55),
+          right: switch (_type) {
+            .webdavSetting => const WebDavSettingPage(showAppBar: false),
+            .about => const AboutPage(showAppBar: false),
+            _ => CommonSetting(settingType: _type, showAppBar: false),
+          },
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _scrollBehavior.state.dispose();
-    _noAccount.close();
-    super.dispose();
   }
 
   void _toPage(SettingType type) {
@@ -212,84 +191,86 @@ class _SettingPageState extends State<SettingPage> {
     final pref = MiuixArrowPreference(
       title: item.type.title,
       summary: item.subtitle,
+      insideMargin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       startAction: MiuixIconBadge(
         icon: item.icon,
         color: item.accent,
-        size: 34,
-        iconSize: 19,
-        cornerRadius: 10,
+        size: 30,
+        iconSize: 17,
+        cornerRadius: 8.5,
       ),
       onClick: () => _toPage(item.type),
     );
     if (!selected) return pref;
     return ColoredBox(
-      color: miuix.tertiaryContainer.withValues(alpha: 0.55),
+      color: miuix.tertiaryContainer.withValues(alpha: 0.5),
       child: pref,
     );
   }
 
-  Widget _buildList() {
+  List<Widget> _buildGroupedSections() {
     final miuix = MiuixTheme.of(context).colors;
-    return CustomScrollView(
-      slivers: [
-        SliverList.list(
+    return [
+      const MiuixSectionHeader(
+        '体验与外观',
+        padding: EdgeInsets.fromLTRB(28, 12, 20, 7),
+      ),
+      MiuixGroupedCard(
+        dividerIndent: 58,
+        children: _experienceItems.map(_buildPreferenceItem).toList(),
+      ),
+      const MiuixSectionHeader('内容与系统'),
+      MiuixGroupedCard(
+        dividerIndent: 58,
+        children: _contentSystemItems.map(_buildPreferenceItem).toList(),
+      ),
+      const MiuixSectionHeader('同步与账号'),
+      Obx(
+        () => MiuixGroupedCard(
+          dividerIndent: 58,
           children: [
-            _buildSearchItem(),
-            const MiuixSmallTitle('内容与播放'),
-            MiuixGroupedCard(
-              dividerIndent: 62,
-              children: _coreItems.map(_buildPreferenceItem).toList(),
-            ),
-            const SizedBox(height: 8),
-            const MiuixSmallTitle('外观与扩展'),
-            MiuixGroupedCard(
-              dividerIndent: 62,
-              children: _appearanceItems.map(_buildPreferenceItem).toList(),
-            ),
-            const SizedBox(height: 8),
-            const MiuixSmallTitle('账号与关于'),
-            Obx(
-              () => MiuixGroupedCard(
-                dividerIndent: 62,
-                children: [
-                  MiuixArrowPreference(
-                    title: '切换账号',
-                    startAction: const MiuixIconBadge(
-                      icon: Icon(Icons.switch_account_outlined),
-                      color: Color(0xFF3482FF),
-                      size: 34,
-                      iconSize: 19,
-                      cornerRadius: 10,
-                    ),
-                    onClick: () =>
-                        LoginPageController.switchAccountDialog(context),
-                  ),
-                  if (!_noAccount.value)
-                    MiuixArrowPreference(
-                      title: '退出登录',
-                      titleColor: MiuixBasicComponentColors(
-                        color: miuix.error,
-                        disabledColor: miuix.error.withValues(alpha: 0.4),
-                      ),
-                      startAction: MiuixIconBadge(
-                        icon: const Icon(Icons.logout_outlined),
-                        color: miuix.error,
-                        size: 34,
-                        iconSize: 19,
-                        cornerRadius: 10,
-                      ),
-                      onClick: () => _logoutDialog(context),
-                    ),
-                  _buildPreferenceItem(_aboutItem),
-                ],
+            _buildPreferenceItem(_webdavItem),
+            MiuixArrowPreference(
+              title: '切换账号',
+              insideMargin: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
               ),
+              startAction: const MiuixIconBadge(
+                icon: Icon(Icons.switch_account_outlined),
+                color: Color(0xFF007AFF),
+                size: 30,
+                iconSize: 17,
+                cornerRadius: 8.5,
+              ),
+              onClick: () => LoginPageController.switchAccountDialog(context),
             ),
-            const SizedBox(height: 16),
+            if (!_noAccount.value)
+              MiuixArrowPreference(
+                title: '退出登录',
+                insideMargin: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                titleColor: MiuixBasicComponentColors(
+                  color: miuix.error,
+                  disabledColor: miuix.error.withValues(alpha: 0.4),
+                ),
+                startAction: MiuixIconBadge(
+                  icon: const Icon(Icons.logout_rounded),
+                  color: miuix.error,
+                  size: 30,
+                  iconSize: 17,
+                  cornerRadius: 8.5,
+                ),
+                onClick: () => _logoutDialog(context),
+              ),
+            _buildPreferenceItem(_aboutItem),
           ],
         ),
-        const ViewSliverSafeArea.bottom(),
-      ],
-    );
+      ),
+      const SizedBox(height: 24),
+    ];
   }
 
   Future<void> _removeAccounts(Set<LoginAccount> accounts) async {
@@ -372,35 +353,33 @@ class _SettingPageState extends State<SettingPage> {
   Widget _buildSearchItem() {
     final miuix = MiuixTheme.of(context).colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       child: MiuixPressable(
         onPressed: () => Get.toNamed('/settingsSearch'),
         feedbackType: MiuixPressFeedbackType.sink,
-        sinkAmount: 0.98,
-        shape: const MiuixSquircleBorder(cornerRadius: 22),
+        sinkAmount: 0.985,
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: miuix.surfaceContainer,
-            shape: MiuixSquircleBorder(
-              cornerRadius: 22,
-              side: BorderSide(
-                color: miuix.dividerLine.withValues(alpha: 0.45),
-                width: 0.75,
-              ),
+            color: miuix.secondaryContainer,
+            shape: const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(14)),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
             child: Row(
               children: [
                 MiuixIcon(
                   vector: MiuixIcons.basic.search,
-                  size: 18,
-                  tint: miuix.onSurfaceVariantActions,
+                  size: 17,
+                  tint: miuix.onSurfaceVariantSummary,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Text(
-                  '搜索设置项',
+                  '搜索设置',
                   style: TextStyle(
                     fontSize: 15,
                     color: miuix.onSurfaceVariantSummary,

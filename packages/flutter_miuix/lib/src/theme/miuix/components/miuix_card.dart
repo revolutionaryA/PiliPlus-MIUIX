@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../foundation/miuix_content_color.dart';
 import '../foundation/miuix_pressable.dart';
-import '../foundation/miuix_squircle.dart';
 import '../theme/miuix_theme.dart';
 
 /// Card 颜色配置。对应 Kotlin `CardColors`。
@@ -78,10 +77,7 @@ class MiuixCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cardColors = colors ?? MiuixCardDefaults.defaultColors(context);
     final radius = BorderRadius.circular(cornerRadius);
-    final shape = MiuixSquircleBorder(
-      cornerRadius: cornerRadius,
-      enabled: cornerRadius > 0,
-    );
+    final shape = RoundedSuperellipseBorder(borderRadius: radius);
 
     Widget content = Padding(
       padding: insideMargin,
@@ -90,8 +86,10 @@ class MiuixCard extends StatelessWidget {
 
     content = MiuixContentColor(
       color: cardColors.contentColor,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(color: cardColors.color, shape: shape),
+      child: Material(
+        color: cardColors.color,
+        clipBehavior: cornerRadius > 0 ? Clip.antiAlias : Clip.none,
+        shape: cornerRadius > 0 ? shape : const RoundedRectangleBorder(),
         child: content,
       ),
     );
@@ -101,7 +99,7 @@ class MiuixCard extends StatelessWidget {
         onPressed: onPressed,
         onLongPress: onLongPress,
         feedbackType: feedbackType,
-        borderRadius: radius,
+        shape: cornerRadius > 0 ? shape : null,
         child: content,
       );
     } else if (feedbackType != MiuixPressFeedbackType.none) {
@@ -109,7 +107,7 @@ class MiuixCard extends StatelessWidget {
       content = MiuixPressable(
         onPressed: null,
         feedbackType: feedbackType,
-        borderRadius: radius,
+        shape: cornerRadius > 0 ? shape : null,
         child: content,
       );
     }

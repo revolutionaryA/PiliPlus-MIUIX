@@ -205,4 +205,50 @@ void main() {
     );
     expect(find.byType(MiuixSlider), findsNWidgets(2));
   });
+
+  testWidgets('MiuixSliverPage lays out below header on frame 1 with zero overlap', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrapMiuix(
+        const MiuixSliverPage(
+          title: '设置',
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('搜索设置'),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: MiuixCollapsibleSection(
+                title: '高级自定义',
+                badgeText: '3 项',
+                child: MiuixGroupedCard(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('MPV 缓冲参数'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        brightness: Brightness.dark,
+      ),
+    );
+
+    // On Frame 1 (no extra post-frame pumps!), '搜索设置' must already sit
+    // cleanly below the 96px large-title sliver navigation bar.
+    final searchTop = tester.getTopLeft(find.text('搜索设置')).dy;
+    expect(searchTop, greaterThanOrEqualTo(96));
+    expect(find.text('高级自定义'), findsOneWidget);
+    expect(find.text('MPV 缓冲参数'), findsNothing);
+
+    await tester.tap(find.text('高级自定义'));
+    await tester.pumpAndSettle();
+    expect(find.text('MPV 缓冲参数'), findsOneWidget);
+  });
 }

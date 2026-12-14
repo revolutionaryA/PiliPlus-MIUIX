@@ -22,17 +22,17 @@ enum MiuixPressFeedbackType {
   tilt,
 }
 
-const double _kHoverAlphaDelta = 0.06;
-const double _kFocusAlphaDelta = 0.08;
-const double _kPressAlphaDelta = 0.10;
+const double _kHoverAlphaDelta = 0.04;
+const double _kFocusAlphaDelta = 0.06;
+const double _kPressAlphaDelta = 0.055;
 
-/// 复刻 Kotlin 端的 spring 规格。
-SpringDescription _pressEnterSpring() => folmeSpring(damping: 1.0, response: 0.2);
+/// 复刻 Kotlin 端的 spring 规格，并调校为更轻盈跟手的极简阻尼曲线。
+SpringDescription _pressEnterSpring() => folmeSpring(damping: 0.96, response: 0.18);
 SpringDescription _pressExitSpring() =>
-    folmeSpring(damping: 0.95, response: 0.35);
-SpringDescription _hoverEnterSpring() => folmeSpring(damping: 1.0, response: 0.6);
+    folmeSpring(damping: 0.96, response: 0.24);
+SpringDescription _hoverEnterSpring() => folmeSpring(damping: 1.0, response: 0.45);
 SpringDescription _hoverExitSpring() =>
-    folmeSpring(damping: 0.96, response: 0.2);
+    folmeSpring(damping: 0.96, response: 0.20);
 
 /// Miuix 风格的可按压容器。在子节点之上叠加一层半透明遮罩，按下/悬停/聚焦时
 /// 通过 spring 驱动 alpha 变化，可选叠加 sink（下沉缩放）或 tilt（3D 倾斜）反馈。
@@ -45,8 +45,8 @@ class MiuixPressable extends StatefulWidget {
     required this.child,
     this.enabled = true,
     this.feedbackType = MiuixPressFeedbackType.none,
-    this.sinkAmount = 0.94,
-    this.tiltAmount = 8.0,
+    this.sinkAmount = 0.975,
+    this.tiltAmount = 6.0,
     this.overlayColor,
     this.borderRadius,
     this.shape,
@@ -196,7 +196,7 @@ class _MiuixPressableState extends State<MiuixPressable>
   void _animateSink() {
     final target = (_isPressed || widget.heldDown) ? widget.sinkAmount : 1.0;
     _sinkController.animateWith(_SpringSimulation(
-      folmeSpring(damping: 0.8, response: 0.4),
+      folmeSpring(damping: 0.92, response: 0.26),
       start: _sinkController.value,
       end: target,
     ));

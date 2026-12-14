@@ -53,8 +53,6 @@ class Item {
 class _ColorSelectPageState extends State<ColorSelectPage> {
   final ctr = Get.put(_ColorSelectController());
   FlexSchemeVariant _dynamicSchemeVariant = Pref.schemeVariant;
-  late final MiuixExitUntilCollapsedScrollBehavior _scrollBehavior =
-      miuixScrollBehavior();
 
   Future<void> _onChanged([bool? val]) async {
     val ??= !ctr.dynamicColor.value;
@@ -78,141 +76,117 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
   }
 
   @override
-  void dispose() {
-    _scrollBehavior.state.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixScaffold(
-      topBar: MiuixTopAppBar(
+    return MinimalistSettingScope(
+      hideLeadingIcons: true,
+      child: MiuixSliverPage(
         title: '应用主题',
-        scrollBehavior: _scrollBehavior,
-        navigationIcon: MiuixIconButton(
-          onPressed: Get.back,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: miuix.onSurface,
-          ),
-        ),
-      ),
-      content: (padding) => Material(
-        type: MaterialType.transparency,
-        child: MiuixScrollBehaviorListener(
-          behavior: _scrollBehavior,
-          child: Padding(
-            padding: EdgeInsets.only(top: padding.top),
-            child: CustomScrollView(
-              slivers: [
-                SliverList.list(
-                  children: [
-                    const MiuixSmallTitle('色彩与模式'),
-                    MiuixGroupedCard(
-                      children: [
-                        Obx(
-                          () => MiuixArrowPreference(
+        onBack: Get.back,
+        slivers: [
+          SliverList.list(
+            children: [
+              const MiuixSectionHeader(
+                '色彩与模式',
+                padding: EdgeInsets.fromLTRB(28, 12, 20, 7),
+              ),
+              MiuixGroupedCard(
+                dividerIndent: 16,
+                children: [
+                  Obx(
+                    () => MiuixArrowPreference(
+                      title: '主题模式',
+                      summary: '当前：${ctr.themeType.value.label}',
+                      insideMargin: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                      onClick: () async {
+                        final result = await showDialog<ThemeType>(
+                          context: context,
+                          builder: (context) => SelectDialog<ThemeType>(
                             title: '主题模式',
-                            summary: '当前模式：${ctr.themeType.value.label}',
-                            startAction: MiuixIconBadge(
-                              icon: const Icon(Icons.flashlight_on_outlined),
-                              color: miuix.primary,
-                            ),
-                            onClick: () async {
-                              final result = await showDialog<ThemeType>(
-                                context: context,
-                                builder: (context) => SelectDialog<ThemeType>(
-                                  title: '主题模式',
-                                  value: ctr.themeType.value,
-                                  values: ThemeType.values
-                                      .map((e) => (e, e.label))
-                                      .toList(),
-                                ),
-                              );
-                              if (result != null) {
-                                try {
-                                  Get.find<MineController>().themeType.value =
-                                      result;
-                                } catch (_) {}
-                                ctr.themeType.value = result;
-                                GStorage.setting.put(
-                                  SettingBoxKey.themeMode,
-                                  result.index,
-                                );
-                                Get.changeThemeMode(
-                                  ThemeUtils.themeMode = result.toThemeMode,
-                                );
-                              }
-                            },
-                          ),
-                        ),
-                        Obx(
-                          () => PopupListTile<FlexSchemeVariant>(
-                            enabled: !ctr.dynamicColor.value,
-                            leading: const Icon(Icons.palette_outlined),
-                            title: const Text('调色板风格'),
-                            value: () => (
-                              _dynamicSchemeVariant,
-                              _dynamicSchemeVariant.variantName,
-                            ),
-                            itemBuilder: (_) => FlexSchemeVariant.values
-                                .map(
-                                  (e) => PopupMenuItem(
-                                    value: e,
-                                    child: Text(e.variantName),
-                                  ),
-                                )
+                            value: ctr.themeType.value,
+                            values: ThemeType.values
+                                .map((e) => (e, e.label))
                                 .toList(),
-                            onSelected: (value, setState) {
-                              _dynamicSchemeVariant = value;
-                              GStorage.setting
-                                  .put(SettingBoxKey.schemeVariant, value.index)
-                                  .whenComplete(Get.updateMyAppTheme);
-                            },
                           ),
-                        ),
-                        if (!Platform.isIOS)
-                          Obx(
-                            () => MiuixSwitchPreference(
-                              title: '动态取色 (Monet)',
-                              summary: '跟随系统壁纸自动生成 HyperOS 配色',
-                              startAction: MiuixIconBadge(
-                                icon: const Icon(Icons.color_lens_outlined),
-                                color: miuix.primary,
-                              ),
-                              value: ctr.dynamicColor.value,
-                              onChanged: _onChanged,
+                        );
+                        if (result != null) {
+                          try {
+                            Get.find<MineController>().themeType.value = result;
+                          } catch (_) {}
+                          ctr.themeType.value = result;
+                          GStorage.setting.put(
+                            SettingBoxKey.themeMode,
+                            result.index,
+                          );
+                          Get.changeThemeMode(
+                            ThemeUtils.themeMode = result.toThemeMode,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                  Obx(
+                    () => PopupListTile<FlexSchemeVariant>(
+                      enabled: !ctr.dynamicColor.value,
+                      title: const Text('调色板风格'),
+                      value: () => (
+                        _dynamicSchemeVariant,
+                        _dynamicSchemeVariant.variantName,
+                      ),
+                      itemBuilder: (_) => FlexSchemeVariant.values
+                          .map(
+                            (e) => PopupMenuItem(
+                              value: e,
+                              child: Text(e.variantName),
                             ),
-                          ),
-                      ],
+                          )
+                          .toList(),
+                      onSelected: (value, setState) {
+                        _dynamicSchemeVariant = value;
+                        GStorage.setting
+                            .put(SettingBoxKey.schemeVariant, value.index)
+                            .whenComplete(Get.updateMyAppTheme);
+                      },
                     ),
-                    const SizedBox(height: 8),
+                  ),
+                  if (!Platform.isIOS)
                     Obx(
-                      () => ctr.dynamicColor.value
-                          ? const SizedBox.shrink()
-                          : const MiuixSmallTitle('主题色'),
+                      () => MiuixSwitchPreference(
+                        title: '动态取色 (Monet)',
+                        summary: '跟随系统壁纸自动生成配色',
+                        insideMargin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 13,
+                        ),
+                        value: ctr.dynamicColor.value,
+                        onChanged: _onChanged,
+                      ),
                     ),
-                    ViewSafeArea.horizontal(
-                      minLeft: 12,
-                      minRight: 12,
-                      minBottom: 12,
-                      child: Obx(_buildColorPanel),
-                    ),
-                    const MiuixSmallTitle('预览'),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: SafeArea(top: false, child: _Preview()),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
-                const ViewSliverSafeArea.bottom(),
-              ],
-            ),
+                ],
+              ),
+              Obx(
+                () => ctr.dynamicColor.value
+                    ? const SizedBox.shrink()
+                    : const MiuixSectionHeader('主题色'),
+              ),
+              ViewSafeArea.horizontal(
+                minLeft: 16,
+                minRight: 16,
+                minBottom: 8,
+                child: Obx(_buildColorPanel),
+              ),
+              const MiuixSectionHeader('预览'),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: SafeArea(top: false, child: _Preview()),
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
-        ),
+          const ViewSliverSafeArea.bottom(),
+        ],
       ),
     );
   }

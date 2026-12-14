@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -90,13 +91,16 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
   Widget build(BuildContext context) {
     final miuix = MiuixTheme.of(context).colors;
     final textStyles = MiuixTheme.of(context).textStyles;
+    final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
     final (value, descStr) = widget.value();
-    final startAction = widget.leading == null
+    final startAction = (hideIcon || widget.leading == null)
         ? null
         : IconTheme.merge(
             data: IconThemeData(
-              size: 22,
-              color: widget.enabled ? miuix.primary : miuix.disabledOnSurface,
+              size: 20,
+              color: widget.enabled
+                  ? miuix.onSurfaceVariantActions
+                  : miuix.disabledOnSurface,
             ),
             child: widget.leading!,
           );
@@ -115,13 +119,15 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
         startAction: startAction,
         insideMargin: EdgeInsets.symmetric(
           horizontal: 16,
-          vertical: widget.dense == true ? 10 : 14,
+          vertical: widget.dense == true ? 10 : 13,
         ),
         content: [
           DefaultTextStyle.merge(
             style:
                 widget.titleStyle ??
-                textStyles.headline1.copyWith(
+                TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
                   color: widget.enabled
                       ? miuix.onBackground
                       : miuix.disabledOnSecondaryVariant,
