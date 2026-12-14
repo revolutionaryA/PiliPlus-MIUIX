@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -411,28 +412,61 @@ class MiuixFloatingNavigationBar extends StatelessWidget {
               onTap: () {},
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: color ?? resolvedColors.floatingBackground,
                   shape: shape,
                   shadows: shadowElevation > 0
-                      ? const [
-                          BoxShadow(color: Color(0x33000000), blurRadius: 10),
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: MiuixTheme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? 0.34
+                                  : 0.12,
+                            ),
+                            blurRadius: 22,
+                            offset: const Offset(0, 6),
+                          ),
                         ]
                       : null,
                 ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 52),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal:
-                          MiuixFloatingNavigationBarDefaults.horizontalPadding,
-                    ),
-                    child: Semantics(
-                      container: true,
-                      explicitChildNodes: true,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: spacedChildren,
+                child: ClipPath(
+                  clipper: ShapeBorderClipper(shape: shape),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: color ?? resolvedColors.floatingBackground,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(cornerRadius),
+                          ),
+                          side: BorderSide(
+                            color: showDivider
+                                ? resolvedColors.divider
+                                : MiuixTheme.of(context).brightness ==
+                                      Brightness.dark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.black.withValues(alpha: 0.06),
+                            width: 0.65,
+                          ),
+                        ),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 54),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: MiuixFloatingNavigationBarDefaults
+                                .horizontalPadding,
+                          ),
+                          child: Semantics(
+                            container: true,
+                            explicitChildNodes: true,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: spacedChildren,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

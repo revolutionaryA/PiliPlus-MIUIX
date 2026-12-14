@@ -171,17 +171,19 @@ class _MainAppState extends PopScopeState<MainApp>
       final miuixColors = miuixTheme.colors;
       final isDark = miuixTheme.brightness == Brightness.dark;
       final navColors = MiuixNavigationBarColors(
-        background: miuixColors.surface.withValues(alpha: isDark ? 0.78 : 0.84),
-        floatingBackground: miuixColors.surfaceContainer,
+        background: miuixColors.surface.withValues(alpha: isDark ? 0.76 : 0.84),
+        floatingBackground: miuixColors.surfaceContainer.withValues(
+          alpha: isDark ? 0.76 : 0.86,
+        ),
         content: miuixColors.onSurfaceContainer,
-        divider: miuixColors.dividerLine.withValues(alpha: 0.55),
+        divider: miuixColors.dividerLine.withValues(alpha: 0.45),
       );
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(() {
           final currentIdx = _mainController.selectedIndex.value;
           return MiuixFloatingNavigationBar(
             colors: navColors,
-            showDivider: true,
+            showDivider: false,
             children: [
               for (int i = 0; i < navBars.length; i++)
                 MiuixFloatingNavigationBarItem(

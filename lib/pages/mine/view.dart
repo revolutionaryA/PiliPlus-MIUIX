@@ -25,6 +25,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -103,9 +104,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                   ),
                   children: [
                     _buildUserInfo(),
-                    const SizedBox(height: 10),
-                    _buildQuickPills(),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
@@ -172,90 +171,50 @@ class _MediaPageState extends CommonPageState<MinePage>
     );
   }
 
-  Widget _buildQuickPill({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-    bool active = false,
-  }) {
-    final miuix = MiuixTheme.of(context).colors;
-    final bgColor = active ? miuix.tertiaryContainer : miuix.surfaceContainer;
-    final fgColor = active ? miuix.primary : miuix.onSurfaceContainer;
-    return Expanded(
-      child: MiuixPressable(
-        onPressed: onTap,
-        feedbackType: MiuixPressFeedbackType.sink,
-        sinkAmount: 0.96,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(13)),
+  void _showAccountModeSheet() {
+    HapticFeedback.mediumImpact();
+    final anonymity = MineController.anonymity.value;
+    showMiuixActionSheet(
+      context: context,
+      title: controller.userInfo.value.uname ?? '账号与显示',
+      actions: [
+        MiuixActionSheetItem(
+          title: anonymity ? '退出无痕浏览' : '开启无痕浏览',
+          subtitle: anonymity ? '当前处于无痕模式，不记录历史' : '开启后观看视频不留历史记录',
+          icon: anonymity ? MdiIcons.incognitoOff : MdiIcons.incognito,
+          selected: anonymity,
+          onTap: MineController.onChangeAnonymity,
         ),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: bgColor,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(13)),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 17, color: fgColor),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                      color: fgColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        MiuixActionSheetItem(
+          title: '切换外观主题',
+          subtitle: '当前：${controller.themeType.value.label}',
+          icon: Icons.brightness_6_outlined,
+          onTap: controller.onChangeTheme,
         ),
-      ),
-    );
-  }
-
-  Widget _buildQuickPills() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        spacing: 8,
-        children: [
-          Obx(() {
-            final anonymity = MineController.anonymity.value;
-            return _buildQuickPill(
-              icon: anonymity ? MdiIcons.incognito : MdiIcons.incognitoOff,
-              label: anonymity ? '无痕已开' : '无痕浏览',
-              active: anonymity,
-              onTap: MineController.onChangeAnonymity,
-            );
-          }),
-          _buildQuickPill(
-            icon: Icons.switch_account_outlined,
-            label: '切换账号',
-            onTap: () => LoginPageController.switchAccountDialog(context),
+        MiuixActionSheetItem(
+          title: '切换账号',
+          icon: Icons.switch_account_outlined,
+          onTap: () => LoginPageController.switchAccountDialog(context),
+        ),
+        if (GStorage.reply != null)
+          MiuixActionSheetItem(
+            title: '我的评论',
+            icon: Icons.chat_bubble_outline_rounded,
+            onTap: () => Get.toNamed('/myReply'),
           ),
-          if (GStorage.reply != null)
-            _buildQuickPill(
-              icon: Icons.chat_bubble_outline_rounded,
-              label: '我的评论',
-              onTap: () => Get.toNamed('/myReply'),
-            ),
-        ],
-      ),
+      ],
+      secondaryActions: [
+        MiuixActionSheetItem(
+          title: '账号登录管理',
+          icon: Icons.manage_accounts_outlined,
+          onTap: () => controller.onLogin(true),
+        ),
+      ],
     );
   }
 
   Widget get _buildHeaderActions {
-    const iconSize = 22.0;
+    const iconSize = 21.0;
     final miuix = MiuixTheme.of(context);
     return PlayerBar(
       left: widget.showBackBtn
@@ -274,7 +233,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               ),
             ),
       right: Row(
-        spacing: 2,
+        spacing: 6,
         mainAxisSize: .min,
         children: [
           if (!_mainController.hasHome) ...[
@@ -284,20 +243,23 @@ class _MediaPageState extends CommonPageState<MinePage>
             ),
             msgBadge(_mainController),
           ],
-          Obx(
-            () => MiuixIconButton(
-              onPressed: controller.onChangeTheme,
-              child: IconTheme.merge(
-                data: const IconThemeData(size: iconSize),
-                child: controller.themeType.value.icon,
+          GestureDetector(
+            onLongPress: _showAccountModeSheet,
+            child: MiuixIconButton(
+              minWidth: 36,
+              minHeight: 36,
+              cornerRadius: 18,
+              backgroundColor: miuix.colors.secondaryContainer,
+              onPressed: () =>
+                  Get.toNamed('/setting', preventDuplicates: false),
+              child: Icon(
+                Icons.settings_outlined,
+                size: iconSize,
+                color: miuix.colors.onSurface,
               ),
             ),
           ),
-          MiuixIconButton(
-            onPressed: () => Get.toNamed('/setting', preventDuplicates: false),
-            child: const Icon(Icons.settings_outlined, size: iconSize),
-          ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 14),
         ],
       ),
     );
@@ -342,13 +304,10 @@ class _MediaPageState extends CommonPageState<MinePage>
               GestureDetector(
                 behavior: .opaque,
                 onTap: controller.onLogin,
-                onLongPress: () {
-                  Feedback.forLongPress(context);
-                  controller.onLogin(true);
-                },
+                onLongPress: _showAccountModeSheet,
                 onSecondaryTap: PlatformUtils.isMobile
                     ? null
-                    : () => controller.onLogin(true),
+                    : _showAccountModeSheet,
                 child: Row(
                   children: [
                     userInfo.face != null
@@ -411,6 +370,25 @@ class _MediaPageState extends CommonPageState<MinePage>
                                 isSeniorMember: userInfo.isSeniorMember == 1,
                                 height: 10,
                               ),
+                              if (MineController.anonymity.value)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: ShapeDecoration(
+                                    color: miuix.tertiaryContainer,
+                                    shape: const StadiumBorder(),
+                                  ),
+                                  child: Text(
+                                    '无痕',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: miuix.primary,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -452,10 +430,17 @@ class _MediaPageState extends CommonPageState<MinePage>
                         ],
                       ),
                     ),
-                    MiuixIcon(
-                      vector: MiuixIcons.basic.arrowRight,
-                      size: 16,
-                      tint: miuix.onSurfaceVariantActions,
+                    MiuixIconButton(
+                      minWidth: 32,
+                      minHeight: 32,
+                      cornerRadius: 16,
+                      backgroundColor: miuix.secondaryContainer,
+                      onPressed: _showAccountModeSheet,
+                      child: Icon(
+                        Icons.more_horiz_rounded,
+                        size: 18,
+                        color: miuix.onSurfaceVariantSummary,
+                      ),
                     ),
                   ],
                 ),

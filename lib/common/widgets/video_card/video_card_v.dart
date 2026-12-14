@@ -82,13 +82,24 @@ class VideoCardV extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void onLongPress() => imageSaveDialog(
-      title: videoItem.title,
-      cover: videoItem.cover,
-      bvid: videoItem.bvid,
-    );
+    void onLongPress() {
+      if (videoItem.goto == 'av') {
+        showVideoActionSheet(
+          context: context,
+          videoItem: videoItem,
+          onRemove: onRemove,
+        );
+      } else {
+        imageSaveDialog(
+          title: videoItem.title,
+          cover: videoItem.cover,
+          bvid: videoItem.bvid,
+        );
+      }
+    }
+
     Widget card = MiuixCard(
-      cornerRadius: 14,
+      cornerRadius: 15,
       onPressed: onPushDetail,
       onLongPress: onLongPress,
       feedbackType: MiuixPressFeedbackType.sink,
@@ -102,7 +113,7 @@ class VideoCardV extends StatelessWidget {
                 aspectRatio: Style.aspectRatio,
                 child: NetworkImgLayer.adaptive(
                   src: videoItem.cover,
-                  borderRadius: const .vertical(top: .circular(14)),
+                  borderRadius: const .vertical(top: .circular(15)),
                 ),
               ),
               if (videoItem.duration > 0)
@@ -124,24 +135,7 @@ class VideoCardV extends StatelessWidget {
     if (!PlatformUtils.isMobile) {
       card = GestureDetector(onSecondaryTap: onLongPress, child: card);
     }
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        card,
-        if (videoItem.goto == 'av')
-          Positioned(
-            right: -3,
-            bottom: 0,
-            width: 29,
-            height: 29,
-            child: VideoPopupMenu(
-              iconSize: 17,
-              videoItem: videoItem,
-              onRemove: onRemove,
-            ),
-          ),
-      ],
-    );
+    return card;
   }
 
   Widget content(BuildContext context) {
@@ -213,7 +207,6 @@ class VideoCardV extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (videoItem.goto == 'av') const SizedBox(width: 10),
               ],
             ),
           ],

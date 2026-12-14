@@ -5,10 +5,13 @@ import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/pages/common/common_page.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
+import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -140,6 +143,7 @@ class _HomePageState extends CommonPageState<HomePage>
 
   Widget searchBar() {
     final miuix = MiuixTheme.of(context).colors;
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: SizedBox(
         height: 38,
@@ -152,19 +156,24 @@ class _HomePageState extends CommonPageState<HomePage>
           ),
           feedbackType: MiuixPressFeedbackType.sink,
           sinkAmount: 0.985,
-          shape: const RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.all(Radius.circular(14)),
-          ),
+          shape: const StadiumBorder(),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: miuix.secondaryContainer,
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)),
+              color: miuix.secondaryContainer.withValues(
+                alpha: isDark ? 0.85 : 0.92,
+              ),
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.07)
+                      : Colors.black.withValues(alpha: 0.04),
+                  width: 0.5,
+                ),
               ),
             ),
             child: Row(
               children: [
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 MiuixIcon(
                   vector: MiuixIcons.basic.search,
                   size: 16,
@@ -186,7 +195,7 @@ class _HomePageState extends CommonPageState<HomePage>
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
               ],
             ),
           ),
@@ -196,77 +205,136 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 }
 
+void _showHomeQuickSheet(BuildContext context, MainController mainController) {
+  HapticFeedback.mediumImpact();
+  final isAnonymity = MineController.anonymity.value;
+  MineController? mineCtr;
+  try {
+    mineCtr = Get.find<MineController>();
+  } catch (_) {}
+
+  showMiuixActionSheet(
+    context: context,
+    title: '快捷操作',
+    actions: [
+      MiuixActionSheetItem(
+        title: isAnonymity ? '退出无痕浏览' : '开启无痕浏览',
+        subtitle: isAnonymity ? '当前不会记录观看历史' : '观看视频不计入历史记录',
+        icon: isAnonymity ? MdiIcons.incognitoOff : MdiIcons.incognito,
+        selected: isAnonymity,
+        onTap: MineController.onChangeAnonymity,
+      ),
+      if (mineCtr != null)
+        MiuixActionSheetItem(
+          title: '切换深浅外观',
+          subtitle: '当前：${mineCtr.themeType.value.label}',
+          icon: Icons.brightness_6_outlined,
+          onTap: mineCtr.onChangeTheme,
+        ),
+      MiuixActionSheetItem(
+        title: '切换账号',
+        icon: Icons.switch_account_outlined,
+        onTap: () => LoginPageController.switchAccountDialog(context),
+      ),
+      if (mainController.accountService.isLogin.value)
+        MiuixActionSheetItem(
+          title: '消息中心',
+          icon: Icons.notifications_none_rounded,
+          onTap: () {
+            mainController
+              ..clearUnreadMsg()
+              ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+            Get.toNamed('/whisper');
+          },
+        ),
+      MiuixActionSheetItem(
+        title: '设置',
+        icon: Icons.settings_outlined,
+        onTap: () => Get.toNamed('/setting', preventDuplicates: false),
+      ),
+    ],
+  );
+}
+
 Widget userAvatar({
   required ColorScheme colorScheme,
   required MainController mainController,
 }) {
-  return Semantics(
-    label: "我的",
-    child: Obx(
-      () {
-        if (mainController.accountService.isLogin.value) {
-          return Stack(
-            clipBehavior: .none,
-            children: [
-              NetworkImgLayer(
-                type: .avatar,
-                width: 34,
-                height: 34,
-                src: mainController.accountService.face.value,
-              ),
-              Positioned.fill(
-                child: Material(
-                  type: .transparency,
-                  child: InkWell(
-                    onTap: mainController.toMinePage,
-                    splashColor: colorScheme.primaryContainer.withValues(
-                      alpha: 0.3,
-                    ),
-                    customBorder: const CircleBorder(),
+  return Builder(
+    builder: (context) => Semantics(
+      label: "我的（长按快捷菜单）",
+      child: GestureDetector(
+        onLongPress: () => _showHomeQuickSheet(context, mainController),
+        onSecondaryTap: PlatformUtils.isMobile
+            ? null
+            : () => _showHomeQuickSheet(context, mainController),
+        child: Obx(
+          () {
+            if (mainController.accountService.isLogin.value) {
+              return Stack(
+                clipBehavior: .none,
+                children: [
+                  NetworkImgLayer(
+                    type: .avatar,
+                    width: 34,
+                    height: 34,
+                    src: mainController.accountService.face.value,
                   ),
+                  Positioned.fill(
+                    child: Material(
+                      type: .transparency,
+                      child: InkWell(
+                        onTap: mainController.toMinePage,
+                        splashColor: colorScheme.primaryContainer.withValues(
+                          alpha: 0.3,
+                        ),
+                        customBorder: const CircleBorder(),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: -4,
+                    bottom: -4,
+                    child: Obx(
+                      () => MineController.anonymity.value
+                          ? IgnorePointer(
+                              child: Container(
+                                padding: const .all(2),
+                                decoration: BoxDecoration(
+                                  shape: .circle,
+                                  color: colorScheme.secondaryContainer,
+                                ),
+                                child: Icon(
+                                  size: 14,
+                                  MdiIcons.incognito,
+                                  color: colorScheme.onSecondaryContainer,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+              );
+            }
+            return SizedBox(
+              width: 36,
+              height: 36,
+              child: MiuixIconButton(
+                minWidth: 36,
+                minHeight: 36,
+                backgroundColor: colorScheme.surfaceContainer,
+                onPressed: mainController.toMinePage,
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 20,
+                  color: colorScheme.primary,
                 ),
               ),
-              Positioned(
-                right: -4,
-                bottom: -4,
-                child: Obx(
-                  () => MineController.anonymity.value
-                      ? IgnorePointer(
-                          child: Container(
-                            padding: const .all(2),
-                            decoration: BoxDecoration(
-                              shape: .circle,
-                              color: colorScheme.secondaryContainer,
-                            ),
-                            child: Icon(
-                              size: 14,
-                              MdiIcons.incognito,
-                              color: colorScheme.onSecondaryContainer,
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ),
-            ],
-          );
-        }
-        return SizedBox(
-          width: 38,
-          height: 38,
-          child: MiuixIconButton(
-            minWidth: 38,
-            minHeight: 38,
-            backgroundColor: colorScheme.surfaceContainer,
-            onPressed: mainController.toMinePage,
-            child: Icon(
-              Icons.person_rounded,
-              size: 21,
-              color: colorScheme.primary,
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     ),
   );
 }

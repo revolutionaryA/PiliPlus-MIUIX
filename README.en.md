@@ -21,33 +21,34 @@
 
 ## Overview
 
-**PiliPlus MIUIX** reimagines the visual language, navigation flow, and interaction ergonomics of [bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). While preserving the full feature set (MPV playback, danmaku, comments, dynamics, offline caching, and deep customization), it unites **MIUIX continuous superellipse controls** with **ultra-minimalist iOS grouped aesthetics** so everyday users immediately understand every screen without losing power-user configurability.
+**PiliPlus MIUIX** reimagines the visual language, gesture ergonomics, and settings structure of [bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). While preserving the full feature set (MPV playback, danmaku, comments, dynamics, offline downloads, and deep configurability), it blends **modern iOS interaction minimalism (fewer persistent buttons, frosted long-press context sheets, visual pickers)** with **MIUIX continuous superellipse surfaces and Liquid Glass translucency**.
 
 ### Highlights
 
 - **Side-by-Side Coexistence (`io.piliplus.miuix`)**
-  - Ships as **PiliPlus MIUIX** with an independent Android `applicationId` (`io.piliplus.miuix`) and scoped `DocumentsProvider` authority so it installs cleanly alongside upstream PiliPlus or other forks without conflicts.
-- **Minimalist iOS × MIUIX Aesthetic**
-  - Grouped surface hierarchy: `#F2F2F7` / `#FFFFFF` in Light mode and true OLED `#000000` / `#1C1C1E` (`#121214` in Pure Black mode) in Dark mode, paired with `0.5dp` hairline dividers and GPU-accelerated `RoundedSuperellipseBorder` corners.
-  - Vendors and adapts `packages/flutter_miuix` for Flutter 3.50's decoupled `package:material_ui/material_ui.dart`, defaulting to Minimalist Blue (`#007AFF` / `#0A84FF`) while keeping HyperOS Blue, custom accent colors, and Android Monet dynamic color.
-- **Zero-Lag Single-Pass Collapsing Headers & Fluid Motion**
-  - Synchronous single-pass `MiuixSliverNavigationBar` / `MiuixSliverPage` eliminates post-frame header overlap and jumping while providing frosted translucent headers, bouncing scroll physics, tuned press springs, and smooth `350ms` Cupertino page transitions.
-- **Intuitive App-Wide UX Refactor**
-  - **5 Core Settings Modules + Dedicated Secondary Sub-Pages**: Renamed cryptic labels, pruned dead/redundant toggles, kept every module page calm with everyday controls up front, and organized deeper customizations into clean secondary sub-pages (`SettingSubPage`)—all instantly searchable.
-  - **Two-Tier Minimalist Video Player Sheet**: Decluttered the portrait top-right player overlay to 3 clean buttons; tapping More opens a modern iOS × MIUIX control sheet with quick-action pills (Watch Later, Offline Cache, Audio-Only, Background Play), quality/audio/repeat/timer/danmaku/subtitle/cast controls, and an in-place **More Playback Tools** secondary view for flips, super-resolution, CDN, decoding, subtitle files, SponsorBlock, and MPV diagnostics.
-  - **Cleaner Video Detail & Mine Page**: Streamlined the video detail action strip to 5 balanced buttons (Like, Coin, Favorite, Cache, Share) with a clean pill Follow button (moving Dislike cleanly to the overflow menu), and decluttered the Mine header by turning Incognito, Switch Account, and My Comments into clearly labeled quick-action pills.
+  - Ships as **PiliPlus MIUIX** with an independent Android `applicationId` (`io.piliplus.miuix`) and scoped `DocumentsProvider` authority so it installs cleanly alongside upstream PiliPlus builds without conflicts.
+- **Modern iOS × MIUIX Visual Polish**
+  - Grouped light (`#F2F2F7` / `#FFFFFF`) and true OLED dark (`#000000` / `#1C1C1E`, Pure Black `#121214`) palettes, `0.5dp` hairline dividers, GPU-accelerated `RoundedSuperellipseBorder` corners, and **Liquid Glass frosted vibrancy** on the floating bottom bar and floating action sheets.
+  - Zero-lag single-pass `MiuixSliverNavigationBar` / `MiuixSliverPage` with bouncing scroll physics and smooth Cupertino transitions.
+- **Minimal Visible Controls + Gesture-Driven Shortcuts**
+  - **Clutter-Free Video Cards**: Removed floating `⋮` buttons from every vertical and horizontal video card; **long-pressing (or right-clicking) any card opens a frosted iOS preview action sheet** (Watch Later, Copy BV, Save Cover, AI Summary, Visit UP, Dislike, Block, Incognito).
+  - **Minimalist Player & Detail Bar**: Portrait player overlay reduced to 2 translucent circular controls (PiP + More) and an uncluttered bottom bar (Play/Time/Speed with **long-press 1.0x reset**/Episodes/Fullscreen). Send-Danmaku and Danmaku-Toggle are unified into a single capsule (**long-press for Danmaku Settings**), and the video detail bar is streamlined to 4 spacious buttons (**long-press Share for Offline Cache, Watch Later, Audio Mode, Cover Save, and Dislike**).
+  - **Calm Home & Mine Pages**: Stadium pill Home search bar with **long-press Avatar quick menu** (Incognito, Theme, Switch Account, Messages, Settings), and a single-button Mine header paired with a clean frosted profile action sheet.
+- **Structured, Visual iOS-Style Settings**
+  - Top-of-page **Visual Appearance Hero Card** (interactive Light / Dark / System mini-screen previews + 1-tap accent color swatches).
+  - All settings organized into **5 intuitive modules** with calm everyday cards, explanatory iOS footnotes, and finely scoped single-topic secondary sub-pages—all searchable from one bar.
 
 ---
 
-## Settings Architecture (5 Modules + Sub-Pages)
+## Settings Architecture (5 Modules + Scoped Sub-Pages)
 
-| Module | Primary Page (Everyday Controls) | Secondary Sub-Pages ("More Customization") |
+| Module | Primary Page (Everyday Controls) | Secondary Sub-Pages ("Advanced Customization") |
 | :--- | :--- | :--- |
-| **Appearance & Navigation** | Light/dark mode, palette, pure black, dark video page, font & size, UI scale, startup tab, home channels, bottom nav bar, floating nav, hide bars on scroll | **Images & Motion** (image quality, refresh rate, transitions & springs)<br>**Tablet & Large Screen** (landscape mode, sidebar, list width)<br>**Interface Details** (badges, decorations, Mine modules & desktop window) |
-| **Playback & Quality** | Wi-Fi / cellular video & audio quality, guest 1080P, auto-play, default speed, after-play action, fullscreen policy, background play, PiP & media notification | **Gestures & Playback Controls** (seek steps, subtitles, loudnorm, super-resolution, fullscreen buttons & parts)<br>**Live & Landscape Playback** (live quality, fan medal, SuperChat, sidebars)<br>**Decoding, CDN & Buffers** (hardware decode, codecs, CDN & speed test, MPV buffers) |
-| **Danmaku, Comments & Dynamics** | Default danmaku, tap danmaku, VIP color/merge, line height; comment visibility, sorting & collapse lines; default dynamics tab, unread check, interactions & waterfall layout | **Anti-Fraud & Display Details** (comment/dynamic anti-fraud, history, thread collapse, dynamic UP bar layout & detail bottom bar) |
-| **Content Filtering & Cleanup** | Feed source, keep last refresh, last-seen marker, SponsorBlock ad skip, anime intro/outro skip, AI summary, block ad comments/dynamics, blacklist | **Keyword Block Rules** (title, zone, comment & dynamic keyword filters)<br>**Fine-Grained Thresholds** (like ratio, duration, play count, followed exemptions & `@` reply filters) |
-| **General & Privacy** | Haptics, swipe-back, quick favorite, external browser, anime schedule, popular entry, search suggestions/history, cache size/path, silent image save, Live Photo, update check | **Search Trends Display** (trending, discover & default query)<br>**Network, Privacy & Low-Level** (proxy, HTTP/2, retries, SSL, `buvid`, account modes, storage provider & touch slop) |
+| **Appearance & Navigation** | Live Light/Dark/System visual previews & accent swatches, pure black OLED, dark video page, palette, fonts, UI scale, startup tab, home channels, bottom nav bar, floating glass nav | **Scrolling & Motion** · **Images & UI Elements** · **Tablet & Large Screen** |
+| **Playback & Quality** | Wi-Fi / cellular video & audio quality, guest 1080P, auto-play, default speed, after-play action, fullscreen orientation, auto-fullscreen | **Background & PiP** · **Gestures & Shortcuts** · **Subtitles, Audio & Super-Res**<br>**Player UI & Parts** · **Live & Landscape** · **Decoding, CDN & Buffers** |
+| **Danmaku, Comments & Dynamics** | Default danmaku, tap danmaku, VIP color/merge; comment visibility & sorting; default dynamics tab, unread check, interactions & waterfall layout | **Danmaku & Comment Details** · **Dynamic Layout & Safety** |
+| **Content Filtering & Cleanup** | SponsorBlock ad skip, anime intro/outro skip, AI video summary, feed source, ad-comment/dynamic filters & blacklist | **Feed Tweaks** · **Keyword Block Rules** · **Thresholds & Deep Cleanup** |
+| **General & Privacy** | Haptics, swipe-back, quick favorite, external browser, silent image save, search suggestions/history, cache size/path, update checks | **Discovery & Search Trends** · **Network & Proxy** · **Privacy & Low-Level** |
 
 Plus dedicated **WebDAV Backup**, **Switch Account / Sign Out**, and **About (Cache & Import/Export)** entries.
 
@@ -90,7 +91,7 @@ flutter test test/miuix_ui_test.dart
 flutter build apk --release --target-platform android-arm64 --split-per-abi --no-pub
 ```
 
-The output APK is written to `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Remove `--target-platform android-arm64` to build all split ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`).
+The output APK is written to `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
 
 ---
 

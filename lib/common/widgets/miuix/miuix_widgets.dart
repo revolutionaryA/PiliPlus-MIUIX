@@ -920,3 +920,462 @@ class MiuixDialogSecondaryButton extends StatelessWidget {
     );
   }
 }
+
+/// Calm iOS-style explanatory footnote rendered beneath a grouped settings card.
+class MiuixSectionFooter extends StatelessWidget {
+  const MiuixSectionFooter(
+    this.text, {
+    super.key,
+    this.padding = const EdgeInsets.fromLTRB(26, 7, 26, 2),
+  });
+
+  final String text;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
+    return Padding(
+      padding: padding,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          height: 1.4,
+          color: miuix.onSurfaceVariantSummary,
+        ),
+      ),
+    );
+  }
+}
+
+/// Modern Liquid Glass / frosted translucent surface with continuous
+/// superellipse corners and a delicate specular rim highlight.
+class MiuixGlassSurface extends StatelessWidget {
+  const MiuixGlassSurface({
+    super.key,
+    required this.child,
+    this.cornerRadius = 20,
+    this.blur = 24,
+    this.tintColor,
+    this.borderColor,
+    this.padding = EdgeInsets.zero,
+    this.shadows,
+  });
+
+  final Widget child;
+  final double cornerRadius;
+  final double blur;
+  final Color? tintColor;
+  final Color? borderColor;
+  final EdgeInsetsGeometry padding;
+  final List<BoxShadow>? shadows;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = MiuixTheme.of(context);
+    final colors = theme.colors;
+    final isDark = theme.brightness == Brightness.dark;
+    final shape = RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
+    );
+    final effectiveTint =
+        tintColor ??
+        colors.surfaceContainer.withValues(alpha: isDark ? 0.78 : 0.86);
+    final effectiveBorder =
+        borderColor ??
+        (isDark
+            ? Colors.white.withValues(alpha: 0.11)
+            : Colors.black.withValues(alpha: 0.055));
+
+    Widget surface = ClipPath(
+      clipper: ShapeBorderClipper(shape: shape),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: effectiveTint,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
+              side: BorderSide(color: effectiveBorder, width: 0.6),
+            ),
+          ),
+          child: Padding(padding: padding, child: child),
+        ),
+      ),
+    );
+
+    if (shadows != null && shadows!.isNotEmpty) {
+      surface = DecoratedBox(
+        decoration: ShapeDecoration(shape: shape, shadows: shadows),
+        child: surface,
+      );
+    }
+    return surface;
+  }
+}
+
+/// Tactile iOS-style animated sliding segmented control with spring-like ease
+/// and elevated pill thumb.
+class MiuixSlidingSegmentedControl<T> extends StatelessWidget {
+  const MiuixSlidingSegmentedControl({
+    super.key,
+    required this.value,
+    required this.segments,
+    required this.onChanged,
+    this.height = 36,
+  });
+
+  final T value;
+  final List<({T value, String label, IconData? icon})> segments;
+  final ValueChanged<T> onChanged;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (segments.isEmpty) return const SizedBox.shrink();
+    final theme = MiuixTheme.of(context);
+    final colors = theme.colors;
+    final isDark = theme.brightness == Brightness.dark;
+    final selectedIndex = segments
+        .indexWhere((s) => s.value == value)
+        .clamp(0, segments.length - 1);
+    final alignX = segments.length <= 1
+        ? 0.0
+        : -1.0 + (2.0 * selectedIndex) / (segments.length - 1);
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(3),
+      decoration: ShapeDecoration(
+        color: colors.secondaryContainer,
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(11)),
+        ),
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment(alignX, 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / segments.length,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: isDark
+                      ? colors.surfaceContainerHighest
+                      : colors.surfaceContainer,
+                  shape: const RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8.5)),
+                  ),
+                  shadows: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.28 : 0.08,
+                      ),
+                      blurRadius: 6,
+                      offset: const Offset(0, 1.5),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (int i = 0; i < segments.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      if (segments[i].value != value) {
+                        onChanged(segments[i].value);
+                      }
+                    },
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (segments[i].icon != null) ...[
+                            Icon(
+                              segments[i].icon,
+                              size: 14,
+                              color: i == selectedIndex
+                                  ? colors.onSurface
+                                  : colors.onSurfaceVariantSummary,
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Flexible(
+                            child: Text(
+                              segments[i].label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: i == selectedIndex
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: i == selectedIndex
+                                    ? colors.onSurface
+                                    : colors.onSurfaceVariantSummary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Action entry displayed inside [showMiuixActionSheet].
+class MiuixActionSheetItem {
+  const MiuixActionSheetItem({
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.icon,
+    this.selected = false,
+    this.isDestructive = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool isDestructive;
+}
+
+/// Presents a modern iOS-inspired frosted floating action sheet with optional
+/// preview header, grouped actions, and a detached cancel pill.
+Future<void> showMiuixActionSheet({
+  required BuildContext context,
+  String? title,
+  Widget? header,
+  required List<MiuixActionSheetItem> actions,
+  List<MiuixActionSheetItem> secondaryActions = const [],
+  String cancelText = '取消',
+}) {
+  final miuixTheme = MiuixTheme.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.36),
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) {
+      return MiuixTheme(
+        data: miuixTheme,
+        child: _MiuixActionSheetBody(
+          title: title,
+          header: header,
+          actions: actions,
+          secondaryActions: secondaryActions,
+          cancelText: cancelText,
+        ),
+      );
+    },
+  );
+}
+
+class _MiuixActionSheetBody extends StatelessWidget {
+  const _MiuixActionSheetBody({
+    this.title,
+    this.header,
+    required this.actions,
+    required this.secondaryActions,
+    required this.cancelText,
+  });
+
+  final String? title;
+  final Widget? header;
+  final List<MiuixActionSheetItem> actions;
+  final List<MiuixActionSheetItem> secondaryActions;
+  final String cancelText;
+
+  Widget _buildGroup(
+    BuildContext context,
+    List<MiuixActionSheetItem> items, {
+    Widget? headerWidget,
+    String? headerTitle,
+  }) {
+    final miuix = MiuixTheme.of(context).colors;
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+    final dividerColor = miuix.dividerLine.withValues(
+      alpha: isDark ? 0.5 : 0.7,
+    );
+
+    return MiuixGlassSurface(
+      cornerRadius: 20,
+      blur: 28,
+      tintColor: miuix.surfaceContainer.withValues(alpha: isDark ? 0.88 : 0.92),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (headerWidget != null) ...[
+            headerWidget,
+            MiuixHorizontalDivider(thickness: 0.5, color: dividerColor),
+          ] else if (headerTitle != null) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+              child: Text(
+                headerTitle,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: miuix.onSurfaceVariantSummary,
+                ),
+              ),
+            ),
+            MiuixHorizontalDivider(thickness: 0.5, color: dividerColor),
+          ],
+          for (int i = 0; i < items.length; i++) ...[
+            _buildRow(context, items[i]),
+            if (i != items.length - 1)
+              Padding(
+                padding: const EdgeInsets.only(left: 16, right: 16),
+                child: MiuixHorizontalDivider(
+                  thickness: 0.5,
+                  color: dividerColor,
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRow(BuildContext context, MiuixActionSheetItem item) {
+    final miuix = MiuixTheme.of(context).colors;
+    final fgColor = item.isDestructive
+        ? miuix.error
+        : item.selected
+        ? miuix.primary
+        : miuix.onSurfaceContainer;
+    return MiuixPressable(
+      onPressed: () {
+        Navigator.of(context).pop();
+        item.onTap();
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(
+          children: [
+            if (item.icon != null) ...[
+              Icon(item.icon, size: 20, color: fgColor),
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: item.selected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: fgColor,
+                    ),
+                  ),
+                  if (item.subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      item.subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: miuix.onSurfaceVariantSummary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (item.selected)
+              Icon(Icons.check_rounded, size: 19, color: miuix.primary),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final miuix = MiuixTheme.of(context).colors;
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 8, 12, bottomInset + 10),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 440,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+        ),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildGroup(
+                context,
+                actions,
+                headerWidget: header,
+                headerTitle: title,
+              ),
+              if (secondaryActions.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _buildGroup(context, secondaryActions),
+              ],
+              const SizedBox(height: 10),
+              MiuixGlassSurface(
+                cornerRadius: 18,
+                blur: 28,
+                tintColor: miuix.surfaceContainer.withValues(
+                  alpha: isDark ? 0.92 : 0.96,
+                ),
+                child: MiuixPressable(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14.5),
+                    child: Text(
+                      cancelText,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: miuix.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+

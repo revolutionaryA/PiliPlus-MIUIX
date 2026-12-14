@@ -162,6 +162,7 @@ class VideoDetailController extends GetxController
   }
 
   VoidCallback? onShowSettingSheet;
+  VoidCallback? onShowDanmakuSheet;
   AnimationController? _toolbarAnimCtr;
   AnimationController get toolbarAnimCtr =>
       _toolbarAnimCtr ??= AnimationController(
@@ -1281,6 +1282,7 @@ class VideoDetailController extends GetxController
     _toolbarAnimCtr?.dispose();
     _toolbarAnimCtr = null;
     onShowSettingSheet = null;
+    onShowDanmakuSheet = null;
     super.onClose();
   }
 
