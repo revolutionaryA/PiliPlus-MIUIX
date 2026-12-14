@@ -67,8 +67,10 @@ import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/max_screen_size.dart';
+import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -78,6 +80,8 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -1067,55 +1071,74 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return const SizedBox.shrink();
   });
 
-  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
+  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => IconButton(
+    tooltip: '更多操作',
     icon: Icon(
       size: 22,
       Icons.more_horiz_rounded,
       color: color,
       shadows: shadows,
     ),
-    itemBuilder: (BuildContext context) => <PopupMenuEntry>[
-      PopupMenuItem(
-        onTap: introController.viewLater,
-        child: const Text('稍后再看'),
-      ),
-      if (introController case final UgcIntroController ugcCtr)
-        PopupMenuItem(
-          onTap: () => ugcCtr.handleAction(ugcCtr.actionDislikeVideo),
-          child: Text(ugcCtr.hasDislike.value ? '取消不喜欢' : '不喜欢'),
-        ),
-      if (videoDetailController.epId == null)
-        PopupMenuItem(
-          onTap: () => videoDetailController.showNoteList(context),
-          child: const Text('查看笔记'),
-        ),
-      if (!videoDetailController.isFileSource)
-        PopupMenuItem(
-          onTap: () => videoDetailController.onDownload(this.context),
-          child: const Text('缓存视频'),
-        ),
-      if (videoDetailController.cover.value.isNotEmpty)
-        PopupMenuItem(
-          onTap: () =>
-              ImageUtils.downloadImg([videoDetailController.cover.value]),
-          child: const Text('保存封面'),
-        ),
-      if (!videoDetailController.isFileSource && videoDetailController.isUgc)
-        PopupMenuItem(
-          onTap: videoDetailController.toAudioPage,
-          child: const Text('听音频'),
-        ),
-      PopupMenuItem(
-        onTap: () {
-          if (!Accounts.main.isLogin) {
-            SmartDialog.showToast('账号未登录');
-          } else {
-            PageUtils.reportVideo(videoDetailController.aid);
-          }
-        },
-        child: const Text('举报'),
-      ),
-    ],
+    onPressed: () {
+      showMiuixActionSheet(
+        context: context,
+        title: '视频选项',
+        actions: [
+          MiuixActionSheetItem(
+            title: '稍后再看',
+            icon: Icons.watch_later_outlined,
+            onTap: introController.viewLater,
+          ),
+          if (!videoDetailController.isFileSource)
+            MiuixActionSheetItem(
+              title: '离线缓存',
+              icon: Icons.download_outlined,
+              onTap: () => videoDetailController.onDownload(context),
+            ),
+          if (videoDetailController.epId == null)
+            MiuixActionSheetItem(
+              title: '查看笔记',
+              icon: Icons.note_alt_outlined,
+              onTap: () => videoDetailController.showNoteList(context),
+            ),
+          if (videoDetailController.cover.value.isNotEmpty)
+            MiuixActionSheetItem(
+              title: '保存封面',
+              icon: Icons.image_outlined,
+              onTap: () =>
+                  ImageUtils.downloadImg([videoDetailController.cover.value]),
+            ),
+          if (!videoDetailController.isFileSource &&
+              videoDetailController.isUgc)
+            MiuixActionSheetItem(
+              title: '听音频模式',
+              icon: Icons.headphones_rounded,
+              onTap: videoDetailController.toAudioPage,
+            ),
+        ],
+        secondaryActions: [
+          if (introController case final UgcIntroController ugcCtr)
+            MiuixActionSheetItem(
+              title: ugcCtr.hasDislike.value ? '取消不喜欢' : '不喜欢',
+              icon: Icons.thumb_down_off_alt_rounded,
+              selected: ugcCtr.hasDislike.value,
+              onTap: () => ugcCtr.handleAction(ugcCtr.actionDislikeVideo),
+            ),
+          MiuixActionSheetItem(
+            title: '举报视频',
+            icon: Icons.error_outline_rounded,
+            isDestructive: true,
+            onTap: () {
+              if (!Accounts.main.isLogin) {
+                SmartDialog.showToast('账号未登录');
+              } else {
+                PageUtils.reportVideo(videoDetailController.aid);
+              }
+            },
+          ),
+        ],
+      );
+    },
   );
 
   Widget plPlayer({
@@ -1266,7 +1289,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
     child = Material(child: child);
     return videoDetailController.plPlayerController.darkVideoPage
-        ? Theme(data: theme, child: child)
+        ? Theme(
+            data: theme,
+            child: MiuixTheme(
+              data: MiuixThemeBridge.themeDataFor(Brightness.dark),
+              child: child,
+            ),
+          )
         : child;
   }
 
@@ -1355,11 +1384,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       );
     }
 
+    final miuix = MiuixTheme.of(context).colors;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: theme.dividerColor.withValues(alpha: 0.1),
+            color: miuix.dividerLine.withValues(alpha: 0.45),
+            width: 0.5,
           ),
         ),
       ),
@@ -1379,50 +1410,81 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   ),
                 ),
               ),
-            SizedBox(
-              height: 32,
-              child: TextButton(
-                style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(.zero),
+            GestureDetector(
+              onLongPress: () {
+                HapticFeedback.mediumImpact();
+                videoDetailController.onShowDanmakuSheet?.call();
+              },
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: miuix.secondaryContainer,
+                  shape: const StadiumBorder(),
                 ),
-                onPressed: videoDetailController.showShootDanmakuSheet,
-                child: Text(
-                  '发弹幕',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
+                child: SizedBox(
+                  height: 30,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        borderRadius: const BorderRadius.horizontal(
+                          left: Radius.circular(15),
+                        ),
+                        onTap: videoDetailController.showShootDanmakuSheet,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 11, right: 8),
+                          child: Center(
+                            child: Text(
+                              '发弹幕',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: miuix.onSurfaceVariantSummary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 0.5,
+                        height: 14,
+                        color: miuix.dividerLine,
+                      ),
+                      Obx(() {
+                        final ctr = videoDetailController.plPlayerController;
+                        final enableShowDanmaku = ctr.enableShowDanmaku.value;
+                        return InkWell(
+                          borderRadius: const BorderRadius.horizontal(
+                            right: Radius.circular(15),
+                          ),
+                          onTap: () {
+                            final newVal = !enableShowDanmaku;
+                            ctr.enableShowDanmaku.value = newVal;
+                            if (!ctr.tempPlayerConf) {
+                              GStorage.setting.put(
+                                SettingBoxKey.enableShowDanmaku,
+                                newVal,
+                              );
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8, right: 10),
+                            child: Center(
+                              child: Icon(
+                                size: 18,
+                                enableShowDanmaku
+                                    ? CustomIcons.dm_on
+                                    : CustomIcons.dm_off,
+                                color: enableShowDanmaku
+                                    ? miuix.primary
+                                    : miuix.onSurfaceVariantSummary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
-              ),
-            ),
-            SizedBox.square(
-              dimension: 38,
-              child: Obx(
-                () {
-                  final ctr = videoDetailController.plPlayerController;
-                  final enableShowDanmaku = ctr.enableShowDanmaku.value;
-                  return IconButton(
-                    onPressed: () {
-                      final newVal = !enableShowDanmaku;
-                      ctr.enableShowDanmaku.value = newVal;
-                      if (!ctr.tempPlayerConf) {
-                        GStorage.setting.put(
-                          SettingBoxKey.enableShowDanmaku,
-                          newVal,
-                        );
-                      }
-                    },
-                    icon: Icon(
-                      size: 22,
-                      enableShowDanmaku
-                          ? CustomIcons.dm_on
-                          : CustomIcons.dm_off,
-                      color: enableShowDanmaku
-                          ? colorScheme.secondary
-                          : colorScheme.outline,
-                    ),
-                  );
-                },
               ),
             ),
             const SizedBox(width: 14),

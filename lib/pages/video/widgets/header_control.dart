@@ -1,6 +1,5 @@
 import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
-import 'dart:typed_data' show Uint8List;
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
@@ -35,6 +34,7 @@ import 'package:PiliPlus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
+import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/services/shutdown_timer_service.dart'
     show shutdownTimerService, ShutdownPanel;
 import 'package:PiliPlus/utils/accounts.dart';
@@ -56,6 +56,7 @@ import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -238,7 +239,9 @@ class HeaderControlState extends State<HeaderControl>
   @override
   void initState() {
     super.initState();
-    videoDetailCtr.onShowSettingSheet = showSettingSheet;
+    videoDetailCtr
+      ..onShowSettingSheet = showSettingSheet
+      ..onShowDanmakuSheet = showSetDanmaku;
     final heroTag = widget.heroTag;
     if (isFileSource) {
       introController = Get.find<LocalIntroController>(tag: heroTag);
@@ -628,6 +631,29 @@ class HeaderControlState extends State<HeaderControl>
                   Obx(
                     () => _buildSheetRow(
                       context: context,
+                      title: '画面比例',
+                      trailingText: plPlayerController.videoFit.value.desc,
+                      onClick: () async {
+                        final res = await showDialog<VideoFitType>(
+                          context: context,
+                          builder: (_) => SelectDialog<VideoFitType>(
+                            title: '画面比例',
+                            value: plPlayerController.videoFit.value,
+                            values: VideoFitType.values
+                                .map((e) => (e, e.desc))
+                                .toList(),
+                          ),
+                        );
+                        if (res != null) {
+                          plPlayerController.toggleVideoFit(res);
+                          setState(() {});
+                        }
+                      },
+                    ),
+                  ),
+                  Obx(
+                    () => _buildSheetRow(
+                      context: context,
                       title: '画质增强（超分辨率）',
                       trailingText:
                           plPlayerController.superResolutionType.value.label,
@@ -650,6 +676,21 @@ class HeaderControlState extends State<HeaderControl>
                       },
                     ),
                   ),
+                  if (!isFileSource &&
+                      (videoDetailCtr.dmTrend.value?.dataOrNull?.isNotEmpty ??
+                          false))
+                    Obx(() {
+                      final show = videoDetailCtr.showDmTrendChart.value;
+                      return _buildSheetRow(
+                        context: context,
+                        title: '高能进度条',
+                        trailingText: show ? '已开启' : '已关闭',
+                        onClick: () {
+                          videoDetailCtr.showDmTrendChart.value = !show;
+                          setState(() {});
+                        },
+                      );
+                    }),
                   if (PlatformUtils.isMobile && player != null)
                     _buildSheetRow(
                       context: context,
@@ -1832,6 +1873,17 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   Widget _buildActions() {
+    Widget glassWrap(Widget child) => Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.24),
+          shape: BoxShape.circle,
+        ),
+        child: SizedBox(width: 36, height: 36, child: child),
+      ),
+    );
+
     return Row(
       mainAxisSize: .min,
       children: [
@@ -1839,22 +1891,20 @@ class HeaderControlState extends State<HeaderControl>
         if (PlatformUtils.isDesktop)
           Obx(() {
             final isAlwaysOnTop = plPlayerController.isAlwaysOnTop.value;
-            return SizedBox(
-              width: btnWidth,
-              height: btnHeight,
-              child: IconButton(
+            return glassWrap(
+              IconButton(
                 style: btnStyle,
                 tooltip: '${isAlwaysOnTop ? '取消' : ''}置顶',
                 onPressed: () =>
                     plPlayerController.setAlwaysOnTop(!isAlwaysOnTop),
                 icon: isAlwaysOnTop
                     ? const Icon(
-                        size: 19,
+                        size: 18,
                         Icons.push_pin,
                         color: Colors.white,
                       )
                     : const Icon(
-                        size: 19,
+                        size: 18,
                         Icons.push_pin_outlined,
                         color: Colors.white,
                       ),
@@ -1862,78 +1912,65 @@ class HeaderControlState extends State<HeaderControl>
             );
           }),
         if (!isPortrait || isFullScreen || PlatformUtils.isDesktop) ...[
-          SizedBox(
-            width: btnWidth,
-            height: btnHeight,
-            child: IconButton(
+          glassWrap(
+            IconButton(
               tooltip: '发弹幕',
               style: btnStyle,
               onPressed: videoDetailCtr.showShootDanmakuSheet,
               icon: const Icon(
                 Icons.comment_outlined,
-                size: 19,
+                size: 18,
                 color: Colors.white,
               ),
             ),
           ),
-          SizedBox(
-            width: btnWidth,
-            height: btnHeight,
-            child: Obx(
-              () {
-                final enableShowDanmaku =
-                    plPlayerController.enableShowDanmaku.value;
-                return IconButton(
-                  tooltip: "${enableShowDanmaku ? '关闭' : '开启'}弹幕",
-                  style: btnStyle,
-                  onPressed: () {
-                    final newVal = !enableShowDanmaku;
-                    plPlayerController.enableShowDanmaku.value = newVal;
-                    if (!plPlayerController.tempPlayerConf) {
-                      setting.put(
-                        SettingBoxKey.enableShowDanmaku,
-                        newVal,
-                      );
-                    }
-                  },
-                  icon: enableShowDanmaku
-                      ? const Icon(
-                          size: 20,
-                          CustomIcons.dm_on,
-                          color: Colors.white,
-                        )
-                      : const Icon(
-                          size: 20,
-                          CustomIcons.dm_off,
-                          color: Colors.white,
-                        ),
-                );
+          glassWrap(
+            GestureDetector(
+              onLongPress: () {
+                HapticFeedback.mediumImpact();
+                showSetDanmaku();
               },
+              child: Obx(
+                () {
+                  final enableShowDanmaku =
+                      plPlayerController.enableShowDanmaku.value;
+                  return IconButton(
+                    tooltip:
+                        "${enableShowDanmaku ? '关闭' : '开启'}弹幕（长按弹幕设置）",
+                    style: btnStyle,
+                    onPressed: () {
+                      final newVal = !enableShowDanmaku;
+                      plPlayerController.enableShowDanmaku.value = newVal;
+                      if (!plPlayerController.tempPlayerConf) {
+                        setting.put(
+                          SettingBoxKey.enableShowDanmaku,
+                          newVal,
+                        );
+                      }
+                    },
+                    icon: enableShowDanmaku
+                        ? const Icon(
+                            size: 19,
+                            CustomIcons.dm_on,
+                            color: Colors.white,
+                          )
+                        : const Icon(
+                            size: 19,
+                            CustomIcons.dm_off,
+                            color: Colors.white,
+                          ),
+                  );
+                },
+              ),
             ),
           ),
         ],
-        SizedBox(
-          width: btnWidth,
-          height: btnHeight,
-          child: IconButton(
-            tooltip: '弹幕设置',
-            style: btnStyle,
-            onPressed: showSetDanmaku,
-            icon: const Icon(
-              size: 20,
-              CustomIcons.dm_settings,
-              color: Colors.white,
-            ),
-          ),
-        ),
         if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
             (Platform.isIOS && IOSPipHelper.isAvailable) ||
             (PlatformUtils.isDesktop &&
                 (plPlayerController.isDesktopPip || !isFullScreen)))
-          SizedBox(
-            width: btnWidth,
-            height: btnHeight,
-            child: IconButton(
+          glassWrap(
+            IconButton(
               tooltip: '画中画',
               style: btnStyle,
               onPressed: () {
@@ -1945,21 +1982,19 @@ class HeaderControlState extends State<HeaderControl>
               },
               icon: const Icon(
                 Icons.picture_in_picture_outlined,
-                size: 19,
+                size: 18,
                 color: Colors.white,
               ),
             ),
           ),
-        SizedBox(
-          width: btnWidth,
-          height: btnHeight,
-          child: IconButton(
+        glassWrap(
+          IconButton(
             tooltip: '更多控制',
             style: btnStyle,
             onPressed: showSettingSheet,
             icon: const Icon(
               Icons.more_horiz_rounded,
-              size: 20,
+              size: 19,
               color: Colors.white,
             ),
           ),

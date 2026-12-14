@@ -1,6 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
-import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
@@ -29,19 +28,18 @@ class VideoCardH extends StatelessWidget {
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
 
-  void onLongPress() => imageSaveDialog(
-    bvid: videoItem.bvid,
-    title: videoItem.title,
-    cover: videoItem.cover,
-  );
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final miuix = MiuixTheme.of(context).colors;
     final progress = videoItem.progress;
+    void onLongPress() => showVideoActionSheet(
+      context: context,
+      videoItem: videoItem,
+      onRemove: onRemove,
+    );
     Widget card = MiuixCard(
-      cornerRadius: 14,
+      cornerRadius: 15,
       onPressed: onTap ?? () => pushVideoH(videoItem),
       onLongPress: onLongPress,
       feedbackType: MiuixPressFeedbackType.sink,
@@ -113,23 +111,7 @@ class VideoCardH extends StatelessWidget {
         horizontal: Style.safeSpace,
         vertical: 4,
       ),
-      child: Stack(
-        clipBehavior: .none,
-        children: [
-          card,
-          Positioned(
-            bottom: 4,
-            right: 4,
-            width: 29,
-            height: 29,
-            child: VideoPopupMenu(
-              iconSize: 17,
-              videoItem: videoItem,
-              onRemove: onRemove,
-            ),
-          ),
-        ],
-      ),
+      child: card,
     );
   }
 

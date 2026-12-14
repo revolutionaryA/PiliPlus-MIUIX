@@ -704,36 +704,52 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         },
       ),
 
-      /// 播放速度
+      /// 播放速度（长按一键恢复 1.0X）
       BottomControlType.speed => Obx(
-        () => PopupMenuButton<double>(
-          tooltip: '倍速',
-          requestFocus: false,
-          initialValue: plPlayerController.playbackSpeed,
-          color: Colors.black.withValues(alpha: 0.8),
-          itemBuilder: (context) {
-            return plPlayerController.speedList
-                .map(
-                  (double speed) => PopupMenuItem<double>(
-                    height: 35,
-                    padding: const EdgeInsets.only(left: 30),
-                    value: speed,
-                    onTap: () => plPlayerController.setPlaybackSpeed(speed),
-                    child: Text(
-                      "${speed}X",
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                      semanticsLabel: "$speed倍速",
-                    ),
-                  ),
-                )
-                .toList();
+        () => GestureDetector(
+          onLongPress: () {
+            if (plPlayerController.playbackSpeed != 1.0) {
+              feedBack();
+              plPlayerController.setPlaybackSpeed(1.0);
+              SmartDialog.showToast('已恢复 1.0X 倍速');
+            }
           },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              "${plPlayerController.playbackSpeed}X",
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              semanticsLabel: "${plPlayerController.playbackSpeed}倍速",
+          child: PopupMenuButton<double>(
+            tooltip: '倍速（长按恢复 1.0X）',
+            requestFocus: false,
+            initialValue: plPlayerController.playbackSpeed,
+            color: Colors.black.withValues(alpha: 0.84),
+            itemBuilder: (context) {
+              return plPlayerController.speedList
+                  .map(
+                    (double speed) => PopupMenuItem<double>(
+                      height: 35,
+                      padding: const EdgeInsets.only(left: 30),
+                      value: speed,
+                      onTap: () => plPlayerController.setPlaybackSpeed(speed),
+                      child: Text(
+                        "${speed}X",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                        semanticsLabel: "$speed倍速",
+                      ),
+                    ),
+                  )
+                  .toList();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                "${plPlayerController.playbackSpeed}X",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+                semanticsLabel: "${plPlayerController.playbackSpeed}倍速",
+              ),
             ),
           ),
         ),
@@ -747,7 +763,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '画质',
             requestFocus: false,
             initialValue: currentVideoQa.code,
-            color: Colors.black.withValues(alpha: 0.8),
+            color: Colors.black.withValues(alpha: 0.84),
             itemBuilder: (context) {
               final videoInfo = videoDetailController.data;
               if (videoInfo.dash == null) return const [];
@@ -801,10 +817,14 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               );
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 currentVideoQa.shortDesc,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           );
@@ -829,23 +849,19 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     };
 
     final isNotFileSource = !plPlayerController.isFileSource;
+    final flag = isFullScreen || plPlayerController.isDesktopPip;
 
-    List<BottomControlType> userSpecifyItemLeft = [
+    final List<BottomControlType> userSpecifyItemLeft = [
       .playOrPause,
       .time,
-      if (!isNotFileSource || anySeason) ...[.pre, .next],
+      if (flag && (!isNotFileSource || anySeason)) ...[.pre, .next],
     ];
 
-    final flag = isFullScreen || plPlayerController.isDesktopPip;
-    //|| maxWidth >= 500; // TODO(dom): refa
     final List<BottomControlType> userSpecifyItemRight = [
-      if (isNotFileSource && plPlayerController.showDmChart) .dmChart,
-      if (plPlayerController.isAnim) .superResolution,
-      if (plPlayerController.showViewPoints) .viewPoints,
+      if (flag && isNotFileSource && plPlayerController.showViewPoints)
+        .viewPoints,
       if (plPlayerController.isFileSource || anySeason) .episode,
-      if (flag) .fit,
-      if (isNotFileSource) .aiTranslate,
-      .subtitle,
+      if (flag) .subtitle,
       .speed,
       if (isNotFileSource && flag) .qa,
       if (!plPlayerController.isDesktopPip) .fullscreen,

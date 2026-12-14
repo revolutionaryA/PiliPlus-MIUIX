@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/setting/setting_registry.dart';
+import 'package:PiliPlus/pages/setting/widgets/appearance_hero_card.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,12 +42,20 @@ class _CommonSettingState extends State<CommonSetting> {
     }
   }
 
-  List<Widget> _buildSections(List<SettingSection> sections) {
+  List<Widget> _buildSections(
+    List<SettingSection> sections, {
+    bool hasTopHero = false,
+  }) {
     return [
       for (int i = 0; i < sections.length; i++) ...[
         MiuixSectionHeader(
           sections[i].title,
-          padding: EdgeInsets.fromLTRB(28, i == 0 ? 10 : 20, 20, 7),
+          padding: EdgeInsets.fromLTRB(
+            28,
+            (i == 0 && !hasTopHero) ? 10 : 20,
+            20,
+            7,
+          ),
         ),
         MiuixGroupedCard(
           dividerIndent: 16,
@@ -54,6 +63,7 @@ class _CommonSettingState extends State<CommonSetting> {
             for (final item in sections[i].items) item.widget,
           ],
         ),
+        if (sections[i].footer case final footer?) MiuixSectionFooter(footer),
       ],
     ];
   }
@@ -68,19 +78,26 @@ class _CommonSettingState extends State<CommonSetting> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const MiuixSectionHeader(
-          '更多自定义',
+          '进阶自定义',
           padding: EdgeInsets.fromLTRB(28, 22, 20, 7),
         ),
         MiuixGroupedCard(
-          dividerIndent: 16,
+          dividerIndent: 56,
           children: [
             for (final group in subPages)
               MiuixArrowPreference(
                 title: group.title,
                 summary: group.subtitle,
+                startAction: MiuixIconBadge(
+                  icon: Icon(group.icon),
+                  color: group.accent,
+                  size: 28,
+                  iconSize: 16,
+                  cornerRadius: 8,
+                ),
                 endActions: [
                   Text(
-                    '${group.itemCount} 项',
+                    '${group.itemCount}',
                     style: TextStyle(
                       fontSize: 13,
                       color: miuix.onSurfaceVariantSummary,
@@ -102,13 +119,15 @@ class _CommonSettingState extends State<CommonSetting> {
   }
 
   List<Widget> _buildSlivers(BuildContext context, bool showAppBar) {
+    final hasHero = widget.settingType == .appearance;
     return [
       ViewSliverSafeArea.bottom(
         left: showAppBar,
         right: showAppBar,
         sliver: SliverList.list(
           children: [
-            ..._buildSections(_bundle.primarySections),
+            if (hasHero) const AppearanceHeroCard(),
+            ..._buildSections(_bundle.primarySections, hasTopHero: hasHero),
             if (_bundle.subPages.isNotEmpty)
               _buildSubPagesCard(context, _bundle.subPages),
             const SizedBox(height: 28),
@@ -170,10 +189,20 @@ class SettingSubPage extends StatelessWidget {
           ViewSliverSafeArea.bottom(
             sliver: SliverList.list(
               children: [
+                if (group.headerNote case final note?)
+                  MiuixSectionFooter(
+                    note,
+                    padding: const EdgeInsets.fromLTRB(26, 8, 26, 4),
+                  ),
                 for (int i = 0; i < group.sections.length; i++) ...[
                   MiuixSectionHeader(
                     group.sections[i].title,
-                    padding: EdgeInsets.fromLTRB(28, i == 0 ? 10 : 20, 20, 7),
+                    padding: EdgeInsets.fromLTRB(
+                      28,
+                      i == 0 ? 10 : 20,
+                      20,
+                      7,
+                    ),
                   ),
                   MiuixGroupedCard(
                     dividerIndent: 16,
@@ -181,6 +210,8 @@ class SettingSubPage extends StatelessWidget {
                       for (final item in group.sections[i].items) item.widget,
                     ],
                   ),
+                  if (group.sections[i].footer case final footer?)
+                    MiuixSectionFooter(footer),
                 ],
                 const SizedBox(height: 28),
               ],

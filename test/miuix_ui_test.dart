@@ -288,6 +288,13 @@ void main() {
       final bundle = SettingRegistry.bundleFor(type);
       expect(bundle.primarySections, isNotEmpty);
       expect(bundle.subPages, isNotEmpty);
+      for (final subPage in bundle.subPages) {
+        expect(
+          subPage.itemCount,
+          lessThanOrEqualTo(20),
+          reason: 'Sub-page "${subPage.title}" is too bloated (${subPage.itemCount} items)',
+        );
+      }
       for (final item in bundle.allItems) {
         final title = item.effectiveTitle;
         expect(
@@ -311,6 +318,7 @@ void main() {
     const group = SettingSubPageGroup(
       title: '解码、CDN 与缓冲',
       subtitle: '硬件加速与底层参数',
+      headerNote: '普通用户保持默认即可。',
       sections: [
         SettingSection(
           title: '解码器',
@@ -320,6 +328,7 @@ void main() {
               subtitle: '以较低功耗播放视频',
             ),
           ],
+          footer: '开启硬解可显著降低播放发热。',
         ),
       ],
     );
@@ -331,9 +340,79 @@ void main() {
     );
 
     expect(find.text('解码、CDN 与缓冲'), findsWidgets);
+    expect(find.text('普通用户保持默认即可。'), findsOneWidget);
     expect(find.text('解码器'), findsOneWidget);
     expect(find.text('硬件加速解码'), findsOneWidget);
-    final sectionTop = tester.getTopLeft(find.text('解码器')).dy;
-    expect(sectionTop, greaterThanOrEqualTo(96));
+    expect(find.text('开启硬解可显著降低播放发热。'), findsOneWidget);
+    final noteTop = tester.getTopLeft(find.text('普通用户保持默认即可。')).dy;
+    expect(noteTop, greaterThanOrEqualTo(96));
+  });
+
+  testWidgets('MiuixGlassSurface, MiuixSlidingSegmentedControl & showMiuixActionSheet work smoothly', (
+    tester,
+  ) async {
+    int mode = 0;
+    String? picked;
+
+    await tester.pumpWidget(
+      _wrapMiuix(
+        StatefulBuilder(
+          builder: (context, setState) => Column(
+            children: [
+              MiuixGlassSurface(
+                padding: const EdgeInsets.all(12),
+                child: MiuixSlidingSegmentedControl<int>(
+                  value: mode,
+                  segments: const [
+                    (value: 0, label: '浅色', icon: Icons.light_mode_outlined),
+                    (value: 1, label: '深色', icon: Icons.dark_mode_outlined),
+                    (value: 2, label: '自动', icon: null),
+                  ],
+                  onChanged: (v) => setState(() => mode = v),
+                ),
+              ),
+              TextButton(
+                onPressed: () => showMiuixActionSheet(
+                  context: context,
+                  title: '快捷操作',
+                  actions: [
+                    MiuixActionSheetItem(
+                      title: '稍后再看',
+                      icon: Icons.watch_later_outlined,
+                      onTap: () => picked = 'later',
+                    ),
+                  ],
+                  secondaryActions: [
+                    MiuixActionSheetItem(
+                      title: '不感兴趣',
+                      icon: Icons.thumb_down_off_alt_rounded,
+                      isDestructive: true,
+                      onTap: () => picked = 'dislike',
+                    ),
+                  ],
+                ),
+                child: const Text('打开菜单'),
+              ),
+            ],
+          ),
+        ),
+        brightness: Brightness.dark,
+      ),
+    );
+
+    await tester.tap(find.text('深色'));
+    await tester.pumpAndSettle();
+    expect(mode, 1);
+
+    await tester.tap(find.text('打开菜单'));
+    await tester.pumpAndSettle();
+    expect(find.text('快捷操作'), findsOneWidget);
+    expect(find.text('稍后再看'), findsOneWidget);
+    expect(find.text('不感兴趣'), findsOneWidget);
+    expect(find.text('取消'), findsOneWidget);
+
+    await tester.tap(find.text('稍后再看'));
+    await tester.pumpAndSettle();
+    expect(picked, 'later');
   });
 }
