@@ -5,7 +5,7 @@ import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
-import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
@@ -26,6 +26,7 @@ import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +53,8 @@ class Item {
 class _ColorSelectPageState extends State<ColorSelectPage> {
   final ctr = Get.put(_ColorSelectController());
   FlexSchemeVariant _dynamicSchemeVariant = Pref.schemeVariant;
+  late final MiuixExitUntilCollapsedScrollBehavior _scrollBehavior =
+      miuixScrollBehavior();
 
   Future<void> _onChanged([bool? val]) async {
     val ??= !ctr.dynamicColor.value;
@@ -75,210 +78,264 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
   }
 
   @override
+  void dispose() {
+    _scrollBehavior.state.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final titleStyle = theme.textTheme.titleMedium!;
-    final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
-    );
-    return SimpleScaffold(
-      appBar: AppBar(title: const Text('选择应用主题')),
-      body: CustomScrollView(
-        slivers: [
-          SliverList.list(
-            children: [
-              ListTile(
-                onTap: () async {
-                  final result = await showDialog<ThemeType>(
-                    context: context,
-                    builder: (context) => SelectDialog<ThemeType>(
-                      title: '主题模式',
-                      value: ctr.themeType.value,
-                      values: ThemeType.values
-                          .map((e) => (e, e.label))
-                          .toList(),
-                    ),
-                  );
-                  if (result != null) {
-                    try {
-                      Get.find<MineController>().themeType.value = result;
-                    } catch (_) {}
-                    ctr.themeType.value = result;
-                    GStorage.setting.put(
-                      SettingBoxKey.themeMode,
-                      result.index,
-                    );
-                    Get.changeThemeMode(
-                      ThemeUtils.themeMode = result.toThemeMode,
-                    );
-                  }
-                },
-                leading: const Icon(Icons.flashlight_on_outlined),
-                title: Text('主题模式', style: titleStyle),
-                subtitle: Obx(
-                  () => Text(
-                    '当前模式：${ctr.themeType.value.label}',
-                    style: subTitleStyle,
-                  ),
-                ),
-              ),
-              Obx(
-                () => PopupListTile<FlexSchemeVariant>(
-                  enabled: !ctr.dynamicColor.value,
-                  leading: const Icon(Icons.palette_outlined),
-                  title: const Text('调色板风格'),
-                  value: () => (
-                    _dynamicSchemeVariant,
-                    _dynamicSchemeVariant.variantName,
-                  ),
-                  itemBuilder: (_) => FlexSchemeVariant.values
-                      .map(
-                        (e) => PopupMenuItem(
-                          value: e,
-                          child: Text(e.variantName),
-                        ),
-                      )
-                      .toList(),
-                  onSelected: (value, setState) {
-                    _dynamicSchemeVariant = value;
-                    GStorage.setting
-                        .put(SettingBoxKey.schemeVariant, value.index)
-                        .whenComplete(Get.updateMyAppTheme);
-                  },
-                ),
-              ),
-              if (!Platform.isIOS)
-                Obx(
-                  () => ListTile(
-                    title: const Text('动态取色'),
-                    leading: ExcludeFocus(
-                      child: Checkbox(
-                        value: ctr.dynamicColor.value,
-                        onChanged: _onChanged,
-                        materialTapTargetSize: .shrinkWrap,
-                        visualDensity: const .new(
-                          horizontal: -4,
-                          vertical: -4,
-                        ),
-                      ),
-                    ),
-                    onTap: _onChanged,
-                  ),
-                ),
-              ViewSafeArea.horizontal(
-                minTop: 12,
-                minLeft: 12,
-                minRight: 12,
-                minBottom: 12,
-                child: Obx(_buildColorPanel),
-              ),
-              const SafeArea(top: false, child: _Preview()),
-            ],
+    final miuix = MiuixTheme.of(context).colors;
+    return MiuixScaffold(
+      topBar: MiuixTopAppBar(
+        title: '应用主题',
+        scrollBehavior: _scrollBehavior,
+        navigationIcon: MiuixIconButton(
+          onPressed: Get.back,
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: miuix.onSurface,
           ),
-          const ViewSliverSafeArea.bottom(),
-        ],
+        ),
+      ),
+      content: (padding) => Material(
+        type: MaterialType.transparency,
+        child: MiuixScrollBehaviorListener(
+          behavior: _scrollBehavior,
+          child: Padding(
+            padding: EdgeInsets.only(top: padding.top),
+            child: CustomScrollView(
+              slivers: [
+                SliverList.list(
+                  children: [
+                    const MiuixSmallTitle('色彩与模式'),
+                    MiuixGroupedCard(
+                      children: [
+                        Obx(
+                          () => MiuixArrowPreference(
+                            title: '主题模式',
+                            summary: '当前模式：${ctr.themeType.value.label}',
+                            startAction: MiuixIconBadge(
+                              icon: const Icon(Icons.flashlight_on_outlined),
+                              color: miuix.primary,
+                            ),
+                            onClick: () async {
+                              final result = await showDialog<ThemeType>(
+                                context: context,
+                                builder: (context) => SelectDialog<ThemeType>(
+                                  title: '主题模式',
+                                  value: ctr.themeType.value,
+                                  values: ThemeType.values
+                                      .map((e) => (e, e.label))
+                                      .toList(),
+                                ),
+                              );
+                              if (result != null) {
+                                try {
+                                  Get.find<MineController>().themeType.value =
+                                      result;
+                                } catch (_) {}
+                                ctr.themeType.value = result;
+                                GStorage.setting.put(
+                                  SettingBoxKey.themeMode,
+                                  result.index,
+                                );
+                                Get.changeThemeMode(
+                                  ThemeUtils.themeMode = result.toThemeMode,
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        Obx(
+                          () => PopupListTile<FlexSchemeVariant>(
+                            enabled: !ctr.dynamicColor.value,
+                            leading: const Icon(Icons.palette_outlined),
+                            title: const Text('调色板风格'),
+                            value: () => (
+                              _dynamicSchemeVariant,
+                              _dynamicSchemeVariant.variantName,
+                            ),
+                            itemBuilder: (_) => FlexSchemeVariant.values
+                                .map(
+                                  (e) => PopupMenuItem(
+                                    value: e,
+                                    child: Text(e.variantName),
+                                  ),
+                                )
+                                .toList(),
+                            onSelected: (value, setState) {
+                              _dynamicSchemeVariant = value;
+                              GStorage.setting
+                                  .put(SettingBoxKey.schemeVariant, value.index)
+                                  .whenComplete(Get.updateMyAppTheme);
+                            },
+                          ),
+                        ),
+                        if (!Platform.isIOS)
+                          Obx(
+                            () => MiuixSwitchPreference(
+                              title: '动态取色 (Monet)',
+                              summary: '跟随系统壁纸自动生成 HyperOS 配色',
+                              startAction: MiuixIconBadge(
+                                icon: const Icon(Icons.color_lens_outlined),
+                                color: miuix.primary,
+                              ),
+                              value: ctr.dynamicColor.value,
+                              onChanged: _onChanged,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Obx(
+                      () => ctr.dynamicColor.value
+                          ? const SizedBox.shrink()
+                          : const MiuixSmallTitle('主题色'),
+                    ),
+                    ViewSafeArea.horizontal(
+                      minLeft: 12,
+                      minRight: 12,
+                      minBottom: 12,
+                      child: Obx(_buildColorPanel),
+                    ),
+                    const MiuixSmallTitle('预览'),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: SafeArea(top: false, child: _Preview()),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+                const ViewSliverSafeArea.bottom(),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildColorPanel() {
     final currentColor = ctr.currentColor.value;
+    final miuix = MiuixTheme.of(context).colors;
     return AnimatedHeightWidgetExt(
       expand: !ctr.dynamicColor.value,
       duration: const Duration(milliseconds: 200),
-      child: Wrap(
-        spacing: 22,
-        runSpacing: 18,
-        alignment: .center,
-        children: [
-          Builder(
-            builder: (context) {
-              final isCurr = currentColor > colorThemeTypes.length;
-              final color = isCurr
-                  ? Color(currentColor)
-                  : colorThemeTypes[currentColor].color;
-              return GestureDetector(
-                behavior: .opaque,
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      clipBehavior: .hardEdge,
-                      contentPadding: const .symmetric(vertical: 16),
-                      title: const Text('Color Picker'),
-                      content: SlideColorPicker(
-                        color: color,
-                        onChanged: (Color? color) {
-                          if (color != null) {
-                            final res = color.toARGB32();
-                            ctr.currentColor.value = res;
-                            GStorage.setting
-                                .put(SettingBoxKey.customColor, res)
-                                .whenComplete(Get.updateMyAppTheme);
-                          }
-                        },
+      child: MiuixCard(
+        cornerRadius: 16,
+        insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        child: Wrap(
+          spacing: 18,
+          runSpacing: 16,
+          alignment: .center,
+          children: [
+            Builder(
+              builder: (context) {
+                final isCurr = currentColor > colorThemeTypes.length;
+                final color = isCurr
+                    ? Color(currentColor)
+                    : colorThemeTypes[currentColor].color;
+                return GestureDetector(
+                  behavior: .opaque,
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => MiuixDialogShell(
+                        title: '自定义主题色',
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
+                        content: SlideColorPicker(
+                          color: color,
+                          onChanged: (Color? color) {
+                            if (color != null) {
+                              final res = color.toARGB32();
+                              ctr.currentColor.value = res;
+                              GStorage.setting
+                                  .put(SettingBoxKey.customColor, res)
+                                  .whenComplete(Get.updateMyAppTheme);
+                            }
+                          },
+                        ),
+                        actions: [
+                          MiuixDialogPrimaryButton(
+                            text: '完成',
+                            onPressed: Get.back,
+                          ),
+                        ],
                       ),
-                    ),
-                  );
-                },
-                child: Column(
-                  spacing: 3,
-                  children: [
-                    ColorPalette(
-                      colorScheme: color.asColorSchemeSeed(
-                        _dynamicSchemeVariant,
-                        theme.brightness,
+                    );
+                  },
+                  child: Column(
+                    spacing: 4,
+                    children: [
+                      ColorPalette(
+                        colorScheme: color.asColorSchemeSeed(
+                          _dynamicSchemeVariant,
+                          theme.brightness,
+                        ),
+                        selected: isCurr,
                       ),
-                      selected: isCurr,
-                    ),
-                    Text(
-                      '自定义',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isCurr
-                            ? null
-                            : theme.colorScheme.onSurfaceVariant,
+                      Text(
+                        '自定义',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: isCurr
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: isCurr
+                              ? miuix.primary
+                              : miuix.onSurfaceVariantSummary,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          ...colorThemeTypes.mapIndexed(
-            (i, e) {
-              final color = e.color;
-              final isCurr = currentColor == i;
-              return GestureDetector(
-                behavior: .opaque,
-                onTap: () {
-                  ctr.currentColor.value = i;
-                  GStorage.setting
-                      .put(SettingBoxKey.customColor, i)
-                      .whenComplete(Get.updateMyAppTheme);
-                },
-                child: Column(
-                  spacing: 3,
-                  children: [
-                    ColorPalette(
-                      colorScheme: color.asColorSchemeSeed(
-                        _dynamicSchemeVariant,
-                        theme.brightness,
+                    ],
+                  ),
+                );
+              },
+            ),
+            ...colorThemeTypes.mapIndexed(
+              (i, e) {
+                final color = e.color;
+                final isCurr = currentColor == i;
+                return GestureDetector(
+                  behavior: .opaque,
+                  onTap: () {
+                    ctr.currentColor.value = i;
+                    GStorage.setting
+                        .put(SettingBoxKey.customColor, i)
+                        .whenComplete(Get.updateMyAppTheme);
+                  },
+                  child: Column(
+                    spacing: 4,
+                    children: [
+                      ColorPalette(
+                        colorScheme: color.asColorSchemeSeed(
+                          _dynamicSchemeVariant,
+                          theme.brightness,
+                        ),
+                        selected: isCurr,
                       ),
-                      selected: isCurr,
-                    ),
-                    Text(
-                      e.label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isCurr ? null : theme.colorScheme.outline,
+                      Text(
+                        e.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: isCurr
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: isCurr
+                              ? miuix.primary
+                              : miuix.onSurfaceVariantSummary,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -295,100 +352,116 @@ class _Preview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
+    final miuix = MiuixTheme.of(context).colors;
     const cardH = SizedBox(
       height: 110,
       child: VideoCardHSkeleton(skeleton: false),
     );
     const cardV = Expanded(
       child: SizedBox(
-        height: 200,
-        child: Card(child: VideoCardVSkeleton(skeleton: false)),
+        height: 190,
+        child: MiuixCard(
+          cornerRadius: 14,
+          child: VideoCardVSkeleton(skeleton: false),
+        ),
       ),
     );
-    final child = Column(
-      crossAxisAlignment: .start,
-      children: [
-        Padding(
-          padding: const .fromLTRB(14, 8, 14, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 44,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: const .all(.circular(25)),
-                      color: colorScheme.onSecondaryContainer.withValues(
-                        alpha: 0.05,
+    final child = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: miuix.surface,
+        shape: MiuixSquircleBorder(
+          cornerRadius: 20,
+          side: BorderSide(color: miuix.dividerLine, width: 0.75),
+        ),
+      ),
+      child: ClipPath(
+        clipper: const ShapeBorderClipper(
+          shape: MiuixSquircleBorder(cornerRadius: 20),
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Padding(
+              padding: const .fromLTRB(12, 10, 12, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 38,
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          shape: const MiuixSquircleBorder(cornerRadius: 19),
+                          color: miuix.surfaceContainer,
+                        ),
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            MiuixIcon(
+                              vector: MiuixIcons.basic.search,
+                              size: 16,
+                              tint: miuix.onSurfaceVariantActions,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                        ),
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 14),
-                        Icon(
-                          Icons.search_outlined,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                        const SizedBox(width: 10),
-                      ],
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.notifications_none, size: 20),
+                  const SizedBox(width: 8),
+                  DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: miuix.surfaceContainer,
+                      shape: const CircleBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(7),
+                      child: Icon(
+                        Icons.person_rounded,
+                        size: 18,
+                        color: miuix.primary,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(Icons.notifications_none),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                style: IconButton.styleFrom(
-                  padding: .zero,
-                  backgroundColor: colorScheme.onInverseSurface,
-                ),
-                onPressed: () {},
-                icon: Icon(
-                  Icons.person_rounded,
-                  size: 22,
-                  color: colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        DefaultTabController(
-          initialIndex: 1,
-          length: HomeTabType.values.length,
-          child: SizedBox(
-            height: 42,
-            child: TabBar(
-              dividerHeight: 0,
-              tabs: HomeTabType.values.map((e) => Tab(text: e.label)).toList(),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: MiuixTabRow(
+                tabs: HomeTabType.values.map((e) => e.label).toList(),
+                selectedTabIndex: 1,
+                height: 34,
+                minWidth: 56,
+                onTabSelected: (_) {},
+              ),
+            ),
+            const Padding(
+              padding: .symmetric(horizontal: Style.safeSpace, vertical: 6),
+              child: Row(
+                spacing: 8,
+                children: [cardV, cardV],
+              ),
+            ),
+            cardH,
+            const SizedBox(height: 6),
+            MiuixNavigationBar(
+              defaultWindowInsetsPadding: false,
+              children: NavigationBarType.values
+                  .mapIndexed(
+                    (idx, item) => MiuixNavigationBarItem(
+                      selected: idx == 0,
+                      onPressed: () {},
+                      icon: idx == 0 ? item.selectIcon : item.icon,
+                      label: item.label,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
         ),
-        const Padding(
-          padding: .symmetric(horizontal: Style.safeSpace, vertical: 5),
-          child: Row(
-            spacing: 8,
-            children: [cardV, cardV],
-          ),
-        ),
-        cardH,
-        cardH,
-        const SizedBox(height: 5),
-        NavigationBar(
-          destinations: NavigationBarType.values
-              .map(
-                (item) => NavigationDestination(
-                  icon: item.icon,
-                  label: item.label,
-                ),
-              )
-              .toList(),
-        ),
-      ],
+      ),
     );
 
     return ExcludeFocus(

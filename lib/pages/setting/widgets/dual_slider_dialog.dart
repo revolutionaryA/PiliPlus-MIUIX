@@ -1,4 +1,6 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DualSliderDialog extends StatefulWidget {
@@ -38,70 +40,90 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
   @override
   void initState() {
     super.initState();
-    _tempValue1 = widget.value1;
-    _tempValue2 = widget.value2;
+    _tempValue1 = widget.value1.clamp(widget.min, widget.max);
+    _tempValue2 = widget.value2.clamp(widget.min, widget.max);
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: widget.title,
-      contentPadding: const EdgeInsets.only(
-        top: 20,
-        left: 8,
-        right: 8,
-        bottom: 8,
-      ),
+    final miuix = MiuixTheme.of(context).colors;
+    final steps = widget.divisions != null && widget.divisions! > 1
+        ? widget.divisions! - 1
+        : 0;
+    return MiuixDialogShell(
+      titleWidget: widget.title,
+      contentPadding: const EdgeInsets.only(top: 16, bottom: 4),
       content: Column(
         mainAxisSize: .min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          widget.description1,
-          Builder(
-            builder: (context) {
-              return Slider(
-                value: _tempValue1,
-                min: widget.min,
-                max: widget.max,
-                divisions: widget.divisions,
-                label:
-                    '${_tempValue1.toStringAsFixed(widget.precise)}${widget.suffix}',
-                onChanged: (double value) {
-                  _tempValue1 = value.toPrecision(widget.precise);
-                  (context as Element).markNeedsBuild();
-                },
-              );
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              widget.description1,
+              Text(
+                '${_tempValue1.toStringAsFixed(widget.precise)}${widget.suffix}',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: miuix.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          MiuixSlider(
+            value: _tempValue1,
+            min: widget.min,
+            max: widget.max,
+            steps: steps,
+            onValueChanged: (double value) {
+              setState(() {
+                _tempValue1 = value
+                    .toPrecision(widget.precise)
+                    .clamp(widget.min, widget.max);
+              });
             },
           ),
-          widget.description2,
-          Builder(
-            builder: (context) {
-              return Slider(
-                value: _tempValue2,
-                min: widget.min,
-                max: widget.max,
-                divisions: widget.divisions,
-                label:
-                    '${_tempValue2.toStringAsFixed(widget.precise)}${widget.suffix}',
-                onChanged: (double value) {
-                  _tempValue2 = value.toPrecision(widget.precise);
-                  (context as Element).markNeedsBuild();
-                },
-              );
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              widget.description2,
+              Text(
+                '${_tempValue2.toStringAsFixed(widget.precise)}${widget.suffix}',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: miuix.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          MiuixSlider(
+            value: _tempValue2,
+            min: widget.min,
+            max: widget.max,
+            steps: steps,
+            onValueChanged: (double value) {
+              setState(() {
+                _tempValue2 = value
+                    .toPrecision(widget.precise)
+                    .clamp(widget.min, widget.max);
+              });
             },
           ),
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: Navigator.of(context).pop,
-          child: Text(
-            '取消',
-            style: TextStyle(color: Theme.of(context).colorScheme.outline),
-          ),
+        MiuixDialogSecondaryButton(
+          text: '取消',
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        TextButton(
+        MiuixDialogPrimaryButton(
+          text: '确定',
           onPressed: () => Navigator.pop(context, (_tempValue1, _tempValue2)),
-          child: const Text('确定'),
         ),
       ],
     );

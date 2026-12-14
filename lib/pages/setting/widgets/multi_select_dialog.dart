@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,54 +30,59 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AlertDialog(
-      clipBehavior: Clip.hardEdge,
-      title: Text(widget.title),
-      contentPadding: const EdgeInsets.only(top: 12),
+    final miuix = MiuixTheme.of(context).colors;
+    final entries = widget.values.entries.toList();
+    return MiuixDialogShell(
+      title: widget.title,
+      contentPadding: const EdgeInsets.only(top: 10),
       content: Material(
         type: .transparency,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: widget.values.entries.map((i) {
-              return Builder(
-                builder: (context) {
-                  bool isChecked = _tempValues.contains(i.key);
-                  return CheckboxListTile(
-                    dense: true,
+            children: List.generate(entries.length, (index) {
+              final entry = entries[index];
+              final isChecked = _tempValues.contains(entry.key);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MiuixCheckboxPreference(
+                    title: entry.value,
                     value: isChecked,
-                    title: Text(
-                      i.value,
-                      style: theme.textTheme.titleMedium!,
+                    checkboxLocation: MiuixCheckboxLocation.end,
+                    insideMargin: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 11,
                     ),
-                    onChanged: (value) {
-                      isChecked
-                          ? _tempValues.remove(i.key)
-                          : _tempValues.add(i.key);
-                      (context as Element).markNeedsBuild();
+                    onChanged: (_) {
+                      setState(() {
+                        if (isChecked) {
+                          _tempValues.remove(entry.key);
+                        } else {
+                          _tempValues.add(entry.key);
+                        }
+                      });
                     },
-                  );
-                },
+                  ),
+                  if (index != entries.length - 1)
+                    MiuixHorizontalDivider(
+                      thickness: 0.5,
+                      color: miuix.dividerLine.withValues(alpha: 0.5),
+                    ),
+                ],
               );
-            }).toList(),
+            }),
           ),
         ),
       ),
-      actionsPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
       actions: [
-        TextButton(
+        MiuixDialogSecondaryButton(
+          text: '取消',
           onPressed: Get.back,
-          child: Text(
-            '取消',
-            style: TextStyle(
-              color: theme.colorScheme.outline,
-            ),
-          ),
         ),
-        TextButton(
+        MiuixDialogPrimaryButton(
+          text: '确定',
           onPressed: () => Get.back(result: _tempValues),
-          child: const Text('确定'),
         ),
       ],
     );

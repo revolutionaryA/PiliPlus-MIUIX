@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/em.dart' show Em;
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/utils.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,51 +84,104 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
-  PreferredSizeWidget get _buildAppBar => AppBar(
-    shape: Border(
-      bottom: BorderSide(
-        color: theme.dividerColor.withValues(alpha: 0.08),
-        width: 1,
-      ),
-    ),
-    actions: [
-      Obx(
-        () => _searchController.showUidBtn.value
-            ? IconButton(
-                tooltip: 'UID搜索用户',
-                icon: const Icon(Icons.person_outline, size: 22),
-                onPressed: () => Get.toNamed(
-                  '/member?mid=${_searchController.controller.text}',
+  PreferredSizeWidget get _buildAppBar {
+    final miuix = MiuixTheme.of(context).colors;
+    return AppBar(
+      titleSpacing: 0,
+      actions: [
+        Obx(
+          () => _searchController.showUidBtn.value
+              ? MiuixIconButton(
+                  onPressed: () => Get.toNamed(
+                    '/member?mid=${_searchController.controller.text}',
+                  ),
+                  child: const Icon(Icons.person_outline, size: 21),
+                )
+              : const SizedBox.shrink(),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 12, left: 6),
+          child: MiuixTextButton(
+            '搜索',
+            onPressed: _searchController.submit,
+            colors: MiuixButtonDefaults.buttonColorsPrimary(context),
+            cornerRadius: 18,
+            minHeight: 36,
+            minWidth: 56,
+            insideMargin: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+      title: SizedBox(
+        height: 40,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: miuix.surfaceContainer,
+            shape: MiuixSquircleBorder(
+              cornerRadius: 20,
+              side: BorderSide(
+                color: miuix.dividerLine.withValues(alpha: 0.45),
+                width: 0.75,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 12),
+              MiuixIcon(
+                vector: MiuixIcons.basic.search,
+                size: 17,
+                tint: miuix.onSurfaceVariantActions,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  autofocus: true,
+                  focusNode: _searchController.searchFocusNode,
+                  controller: _searchController.controller,
+                  textInputAction: TextInputAction.search,
+                  onChanged: _searchController.onChange,
+                  style: TextStyle(fontSize: 15, color: miuix.onSurface),
+                  decoration: InputDecoration(
+                    filled: false,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    hintText: _searchController.hintText ?? '搜索',
+                    hintStyle: TextStyle(
+                      fontSize: 15,
+                      color: miuix.onSurfaceVariantSummary,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                  ),
+                  onSubmitted: (value) => _searchController.submit(),
                 ),
-              )
-            : const SizedBox.shrink(),
+              ),
+              MiuixIconButton(
+                minWidth: 32,
+                minHeight: 32,
+                onPressed: _searchController.onClear,
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: miuix.onSurfaceVariantActions,
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ),
       ),
-      IconButton(
-        tooltip: '清空',
-        icon: const Icon(Icons.clear, size: 22),
-        onPressed: _searchController.onClear,
-      ),
-      IconButton(
-        tooltip: '搜索',
-        onPressed: _searchController.submit,
-        icon: const Icon(Icons.search, size: 22),
-      ),
-      const SizedBox(width: 10),
-    ],
-    title: TextField(
-      autofocus: true,
-      focusNode: _searchController.searchFocusNode,
-      controller: _searchController.controller,
-      textInputAction: TextInputAction.search,
-      onChanged: _searchController.onChange,
-      decoration: InputDecoration(
-        visualDensity: .standard,
-        hintText: _searchController.hintText ?? '搜索',
-        border: InputBorder.none,
-      ),
-      onSubmitted: (value) => _searchController.submit(),
-    ),
-  );
+    );
+  }
 
   Widget _buildSearchSuggest() {
     return Obx(() {

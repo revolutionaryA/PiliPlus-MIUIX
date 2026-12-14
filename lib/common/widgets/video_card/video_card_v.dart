@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/extension/dimension_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,49 +87,51 @@ class VideoCardV extends StatelessWidget {
       cover: videoItem.cover,
       bvid: videoItem.bvid,
     );
+    Widget card = MiuixCard(
+      cornerRadius: 14,
+      onPressed: onPushDetail,
+      onLongPress: onLongPress,
+      feedbackType: MiuixPressFeedbackType.sink,
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AspectRatio(
+                aspectRatio: Style.aspectRatio,
+                child: NetworkImgLayer.adaptive(
+                  src: videoItem.cover,
+                  borderRadius: const .vertical(top: .circular(14)),
+                ),
+              ),
+              if (videoItem.duration > 0)
+                PBadge(
+                  bottom: 6,
+                  right: 7,
+                  size: .small,
+                  type: .gray,
+                  text: DurationUtils.formatDuration(
+                    videoItem.duration,
+                  ),
+                ),
+            ],
+          ),
+          content(context),
+        ],
+      ),
+    );
+    if (!PlatformUtils.isMobile) {
+      card = GestureDetector(onSecondaryTap: onLongPress, child: card);
+    }
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Card(
-          child: InkWell(
-            onTap: onPushDetail,
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: Style.aspectRatio,
-                      child: NetworkImgLayer.adaptive(
-                        src: videoItem.cover,
-                        borderRadius: const .vertical(top: .circular(12)),
-                      ),
-                    ),
-                    if (videoItem.duration > 0)
-                      PBadge(
-                        bottom: 6,
-                        right: 7,
-                        size: .small,
-                        type: .gray,
-                        text: DurationUtils.formatDuration(
-                          videoItem.duration,
-                        ),
-                      ),
-                  ],
-                ),
-                content(context),
-              ],
-            ),
-          ),
-        ),
+        card,
         if (videoItem.goto == 'av')
           Positioned(
-            right: -5,
-            bottom: -2,
+            right: -3,
+            bottom: 0,
             width: 29,
             height: 29,
             child: VideoPopupMenu(
@@ -143,9 +146,10 @@ class VideoCardV extends StatelessWidget {
 
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
+    final miuix = MiuixTheme.of(context).colors;
     return Expanded(
       child: Padding(
-        padding: const .fromLTRB(6, 5, 6, 5),
+        padding: const .fromLTRB(8, 6, 8, 6),
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -154,12 +158,16 @@ class VideoCardV extends StatelessWidget {
                 videoItem.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: const TextStyle(height: 1.38),
+                style: TextStyle(
+                  height: 1.35,
+                  fontWeight: FontWeight.w500,
+                  color: miuix.onSurfaceContainer,
+                ),
               ),
             ),
             videoStat(theme),
             Row(
-              spacing: 2,
+              spacing: 3,
               children: [
                 if (videoItem.goto == 'bangumi')
                   PBadge(
@@ -199,9 +207,9 @@ class VideoCardV extends StatelessWidget {
                     overflow: .ellipsis,
                     semanticsLabel: 'UP：${videoItem.owner.name}',
                     style: TextStyle(
-                      height: 1.5,
+                      height: 1.45,
                       fontSize: theme.textTheme.labelMedium!.fontSize,
-                      color: theme.colorScheme.outline,
+                      color: miuix.onSurfaceVariantSummary,
                     ),
                   ),
                 ),

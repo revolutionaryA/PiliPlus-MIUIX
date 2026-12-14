@@ -9,6 +9,7 @@ import 'package:PiliPlus/pages/dynamics/widgets/interaction.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DynamicPanel extends StatelessWidget {
@@ -109,10 +110,7 @@ class DynamicPanel extends StatelessWidget {
                   ),
               ActionPanel(item: item),
               if (item.modules.moduleFold case final moduleFold?) ...[
-                Divider(
-                  height: 1,
-                  color: theme.dividerColor.withValues(alpha: 0.1),
-                ),
+                const MiuixHorizontalDivider(thickness: 0.6),
                 _buildFoldItem(theme, moduleFold),
               ],
             ] else if (!isSave)
@@ -124,18 +122,16 @@ class DynamicPanel extends StatelessWidget {
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
     }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            width: 8,
-            color: theme.dividerColor.withValues(alpha: 0.05),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: MiuixCard(
+        cornerRadius: 16,
+        child: ClipPath(
+          clipper: const ShapeBorderClipper(
+            shape: MiuixSquircleBorder(cornerRadius: 16),
           ),
+          child: child,
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: child,
       ),
     );
   }

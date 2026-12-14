@@ -53,10 +53,10 @@ class PBadge extends StatelessWidget {
         bgColor = colorScheme.primary;
         color = colorScheme.onPrimary;
       case PBadgeType.secondary:
-        bgColor = colorScheme.secondaryContainer.withValues(alpha: 0.5);
+        bgColor = colorScheme.secondaryContainer;
         color = colorScheme.onSecondaryContainer;
       case PBadgeType.gray:
-        bgColor = Colors.black45;
+        bgColor = Colors.black.withValues(alpha: 0.56);
         color = Colors.white;
       case PBadgeType.error:
         if (colorScheme.isDark) {
@@ -68,31 +68,33 @@ class PBadge extends StatelessWidget {
         }
       case PBadgeType.line_primary:
         color = colorScheme.primary;
-        bgColor = Colors.transparent;
-        borderColor = colorScheme.primary;
+        bgColor = colorScheme.primary.withValues(alpha: 0.08);
+        borderColor = colorScheme.primary.withValues(alpha: 0.6);
       case PBadgeType.line_secondary:
         color = colorScheme.secondary;
-        bgColor = Colors.transparent;
-        borderColor = colorScheme.secondary;
+        bgColor = colorScheme.secondary.withValues(alpha: 0.08);
+        borderColor = colorScheme.secondary.withValues(alpha: 0.5);
       case PBadgeType.free:
         bgColor = colorScheme.freeColor;
         color = Colors.white;
       case PBadgeType.shop:
-        bgColor = colorScheme.secondaryContainer.withValues(alpha: 0.5);
+        bgColor = colorScheme.onInverseSurface;
         color = colorScheme.onSurfaceVariant;
     }
 
-    const defPaddingStyle = EdgeInsets.symmetric(vertical: 2, horizontal: 3);
+    const defPaddingStyle = EdgeInsets.symmetric(vertical: 2.5, horizontal: 5);
     final BorderRadius br = size == .small
-        ? const .all(.circular(3))
-        : const .all(.circular(4));
+        ? const .all(.circular(5))
+        : const .all(.circular(6));
 
     Widget content = Container(
       padding: padding ?? defPaddingStyle,
       decoration: BoxDecoration(
         borderRadius: br,
         color: bgColor,
-        border: .all(color: borderColor),
+        border: borderColor == Colors.transparent
+            ? null
+            : .all(color: borderColor, width: 0.8),
       ),
       child: Text(
         text!,
@@ -101,13 +103,13 @@ class PBadge extends StatelessWidget {
           height: 1,
           fontSize: fontSize,
           color: color,
-          fontWeight: isBold ? FontWeight.bold : null,
+          fontWeight: isBold ? FontWeight.w600 : null,
         ),
         strutStyle: StrutStyle(
           leading: 0,
           height: 1,
           fontSize: fontSize,
-          fontWeight: isBold ? FontWeight.bold : null,
+          fontWeight: isBold ? FontWeight.w600 : null,
         ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
 class NormalItem extends StatefulWidget {
@@ -32,28 +32,41 @@ class NormalItem extends StatefulWidget {
 class _NormalItemState extends State<NormalItem> {
   @override
   Widget build(BuildContext context) {
-    late final theme = Theme.of(context);
-    Widget? subtitle;
-    if ((widget.subtitle ?? widget.getSubtitle?.call()) case final text?) {
-      subtitle = Text(
-        text,
-        style: theme.textTheme.labelMedium!.copyWith(
-          color: theme.colorScheme.outline,
-        ),
+    final theme = Theme.of(context);
+    final miuix = MiuixTheme.of(context).colors;
+    final titleText = widget.title ?? widget.getTitle!();
+    final summaryText = widget.subtitle ?? widget.getSubtitle?.call();
+    final trailing = widget.getTrailing?.call(theme);
+    final startAction = widget.leading == null
+        ? null
+        : IconTheme.merge(
+            data: IconThemeData(size: 22, color: miuix.primary),
+            child: widget.leading!,
+          );
+    final insideMargin =
+        widget.contentPadding ??
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+    final onClick = widget.onTap == null
+        ? null
+        : () => widget.onTap!(context, refresh);
+
+    if (onClick != null && trailing == null) {
+      return MiuixArrowPreference(
+        title: titleText,
+        summary: summaryText,
+        startAction: startAction,
+        insideMargin: insideMargin,
+        onClick: onClick,
       );
     }
-    return ListTile(
-      contentPadding: widget.contentPadding,
-      onTap: widget.onTap == null
-          ? null
-          : () => widget.onTap!(context, refresh),
-      title: Text(
-        widget.title ?? widget.getTitle!(),
-        style: widget.titleStyle ?? theme.textTheme.titleMedium!,
-      ),
-      subtitle: subtitle,
-      leading: widget.leading,
-      trailing: widget.getTrailing?.call(theme),
+
+    return MiuixBasicComponent(
+      title: titleText,
+      summary: summaryText,
+      startAction: startAction,
+      endActions: trailing != null ? [trailing] : null,
+      insideMargin: insideMargin,
+      onClick: onClick,
     );
   }
 

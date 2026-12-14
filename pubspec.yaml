@@ -98,6 +98,8 @@ dependencies:
       url: https://github.com/bggRGjQaUbCoE/flutter_html.git
       ref: dev
   flutter_inappwebview: ^6.1.5
+  flutter_miuix:
+    path: packages/flutter_miuix
   flutter_smart_dialog:
     git:
       url: https://github.com/bggRGjQaUbCoE/flutter_smart_dialog.git

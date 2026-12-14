@@ -7,10 +7,12 @@ import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/cdn_type.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SelectDialog<T> extends StatelessWidget {
@@ -32,39 +34,75 @@ class SelectDialog<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleMedium = TextTheme.of(context).titleMedium!;
-    return AlertDialog(
-      clipBehavior: Clip.hardEdge,
-      title: Text(title),
-      constraints: subtitleBuilder != null
-          ? const BoxConstraints.tightFor(width: 320)
-          : null,
-      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+    final miuix = MiuixTheme.of(context).colors;
+    return MiuixDialogShell(
+      title: title,
+      maxWidth: subtitleBuilder != null ? 360 : 380,
+      contentPadding: const EdgeInsets.only(top: 10),
       content: Material(
         type: .transparency,
         child: SingleChildScrollView(
-          child: RadioGroup<T>(
-            onChanged: (v) => Navigator.of(context).pop(v ?? value),
-            groupValue: value,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(
-                values.length,
-                (index) {
-                  final item = values[index];
-                  return RadioListTile<T>(
-                    toggleable: toggleable,
-                    dense: true,
-                    value: item.$1,
-                    title: Text(item.$2, style: titleMedium),
-                    subtitle: subtitleBuilder?.call(context, index, item.$1),
-                  );
-                },
-              ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(
+              values.length,
+              (index) {
+                final item = values[index];
+                final isSelected = item.$1 == value;
+                final subtitleWidget = subtitleBuilder?.call(
+                  context,
+                  index,
+                  item.$1,
+                );
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MiuixRadioButtonPreference(
+                      title: item.$2,
+                      selected: isSelected,
+                      radioButtonLocation: MiuixRadioButtonLocation.end,
+                      insideMargin: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 11,
+                      ),
+                      bottomAction: subtitleWidget == null
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: DefaultTextStyle.merge(
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: miuix.onSurfaceVariantSummary,
+                                ),
+                                child: subtitleWidget,
+                              ),
+                            ),
+                      onClick: () {
+                        if (toggleable && isSelected) {
+                          Navigator.of(context).pop(value);
+                        } else {
+                          Navigator.of(context).pop(item.$1);
+                        }
+                      },
+                    ),
+                    if (index != values.length - 1)
+                      MiuixHorizontalDivider(
+                        thickness: 0.5,
+                        color: miuix.dividerLine.withValues(alpha: 0.5),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),
       ),
+      actions: [
+        MiuixDialogSecondaryButton(
+          text: '取消',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 }
