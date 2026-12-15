@@ -18,10 +18,15 @@ on:
                 type: boolean
 
             tag:
-                description: "tag"
+                description: "Release tag (empty = APK artifacts only)"
                 required: false
-                default: ""
+                default: "beta1"
                 type: string
+            reset_legacy_releases:
+                description: "After publishing beta1, remove the seven legacy MIUIX releases"
+                required: false
+                default: false
+                type: boolean
 
 concurrency:
     group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -53,12 +58,16 @@ jobs:
               run: flutter test --no-pub
 
     android:
-        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_android == 'true' }}
+        # One-time beta1 reset on the version-change commit; later pushes only validate.
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_android) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'release: reset to beta1 and rewrite README') }}
         name: Release Android
         runs-on: ubuntu-latest
         needs: validate
         permissions:
             contents: write
+        env:
+            RELEASE_TAG: ${{ github.event_name == 'push' && 'beta1' || inputs.tag }}
+            RESET_LEGACY: ${{ github.event_name == 'push' || inputs.reset_legacy_releases }}
 
         steps:
             - name: 代码迁出
@@ -89,58 +98,90 @@ jobs:
               run: lib/scripts/patch.ps1 android
 
             - name: Write key
-              if: github.event_name == 'workflow_dispatch'
+              env:
+                  SIGN_KEYSTORE_BASE64: ${{ secrets.SIGN_KEYSTORE_BASE64 }}
+                  KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+                  KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+                  KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
               run: |
-                  if [ ! -z "${{ secrets.SIGN_KEYSTORE_BASE64 }}" ]; then
-                    echo "${{ secrets.SIGN_KEYSTORE_BASE64 }}" | base64 --decode > android/app/key.jks
-                    echo storeFile='key.jks' >> android/key.properties
-                    echo storePassword='${{ secrets.KEYSTORE_PASSWORD }}' >> android/key.properties
-                    echo keyAlias='${{ secrets.KEY_ALIAS }}' >> android/key.properties
-                    echo keyPassword='${{ secrets.KEY_PASSWORD }}' >> android/key.properties
+                  if [ -n "$SIGN_KEYSTORE_BASE64" ]; then
+                    printf '%s' "$SIGN_KEYSTORE_BASE64" | base64 --decode > android/app/key.jks
+                    printf 'storeFile=key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+                  elif [ -n "$RELEASE_TAG" ]; then
+                    echo "::warning::No release signing key configured; this build uses the existing Gradle debug signing fallback and may not upgrade previous APKs."
                   fi
 
             - name: Set and Extract version
-              if: ${{ github.event_name == 'workflow_dispatch' }}
               shell: pwsh
               run: lib/scripts/build.ps1 android
 
             - name: Flutter Build Release Apk
-              if: ${{ github.event_name == 'workflow_dispatch' }}
               run: flutter build apk --release --split-per-abi --dart-define-from-file=pili_release.json --no-pub
 
             - name: Rename
               run: |
-                  for file in build/app/outputs/flutter-apk/app-*-release.apk; do
-                    abi=$(echo "$file" | sed -E 's|.*app-(.*)-release\.apk|\1|')
-                    mv "$file" "PiliPlus_android_${{ env.version }}_${abi}.apk"
+                  label="$version"
+                  if [ "$RELEASE_TAG" = "beta1" ]; then label=beta1; fi
+                  for abi in arm64-v8a armeabi-v7a x86_64; do
+                    test -s "build/app/outputs/flutter-apk/app-$abi-release.apk"
+                    mv "build/app/outputs/flutter-apk/app-$abi-release.apk" "PiliPlus-MIUIX_${label}_${abi}.apk"
                   done
+                  sha256sum PiliPlus-MIUIX_*.apk > SHA256SUMS.txt
               shell: bash
 
-            - name: Release
-              if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
+            - name: Publish release
+              if: ${{ env.RELEASE_TAG != '' }}
               uses: softprops/action-gh-release@v3
               with:
-                  tag_name: ${{ github.event.inputs.tag }}
-                  name: ${{ github.event.inputs.tag }}
-                  files: PiliPlus_android_*.apk
+                  tag_name: ${{ env.RELEASE_TAG }}
+                  name: ${{ env.RELEASE_TAG }}
+                  target_commitish: ${{ github.sha }}
+                  prerelease: ${{ contains(env.RELEASE_TAG, 'beta') }}
+                  fail_on_unmatched_files: true
+                  generate_release_notes: false
+                  body_path: ${{ env.RELEASE_TAG == 'beta1' && 'docs/beta1-release.md' || '' }}
+                  files: |
+                      PiliPlus-MIUIX_*.apk
+                      SHA256SUMS.txt
+
+            - name: Retire legacy releases after beta1 is available
+              if: ${{ env.RELEASE_TAG == 'beta1' && env.RESET_LEGACY == 'true' }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  gh release view beta1 --json isPrerelease,assets | jq -e '
+                    .isPrerelease and
+                    (([.assets[].name] | sort) ==
+                    (["PiliPlus-MIUIX_beta1_arm64-v8a.apk","PiliPlus-MIUIX_beta1_armeabi-v7a.apk","PiliPlus-MIUIX_beta1_x86_64.apk","SHA256SUMS.txt"] | sort))
+                  ' >/dev/null
+                  # Only the seven explicitly identified old release records.
+                  # Keep git tags and source history; do not delete arbitrary future releases.
+                  gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name | test("^v2\\.2\\.1-miuix(\\.[2-7])?$")) | .id' > legacy-release-ids.txt
+                  while IFS= read -r id; do
+                    [ -n "$id" ] || continue
+                    gh api --method DELETE "repos/$GH_REPO/releases/$id"
+                  done < legacy-release-ids.txt
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
                   name: Android_arm64-v8a
-                  path: PiliPlus_android_*_arm64-v8a.apk
+                  path: PiliPlus-MIUIX_*_arm64-v8a.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
                   name: Android_armeabi-v7a
-                  path: PiliPlus_android_*_armeabi-v7a.apk
+                  path: PiliPlus-MIUIX_*_armeabi-v7a.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
                   name: Android_x86_64
-                  path: PiliPlus_android_*_x86_64.apk
+                  path: PiliPlus-MIUIX_*_x86_64.apk

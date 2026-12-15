@@ -10,9 +10,41 @@ try {
     $commitHash = (git rev-parse HEAD).Trim()
 
     $updatedContent = foreach ($line in (Get-Content -Path 'pubspec.yaml' -Encoding UTF8)) {
-        if ($line -match '^\s*version:\s*([\d\.]+)') {
+        if ($line -match '^\s*version:\s*(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+\d+)?\s*
+                $versionName += '-' + $commitHash.Substring(0, 9)
+            }
+            "version: $versionName+$versionCode"
+        }
+        else {
+            $line
+        }
+    }
+
+    if ($null -eq $versionName) {
+        throw 'version not found'
+    }
+
+    $updatedContent | Set-Content -Path 'pubspec.yaml' -Encoding UTF8
+
+    $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
+
+    $data = @{
+        'pili.name' = $versionName
+        'pili.code' = $versionCode
+        'pili.hash' = $commitHash
+        'pili.time' = $buildTime
+    }
+
+    $data | ConvertTo-Json -Compress | Out-File 'pili_release.json' -Encoding UTF8
+
+    Add-Content -Path $env:GITHUB_ENV -Value "version=$versionName+$versionCode"
+}
+catch {
+    Write-Error "Prebuild Error: $($_.Exception.Message)"
+    exit 1
+}) {
             $versionName = $matches[1]
-            if ($Arg -eq 'android') {
+            if ($Arg -eq 'android' -and $versionName -notmatch '-') {
                 $versionName += '-' + $commitHash.Substring(0, 9)
             }
             "version: $versionName+$versionCode"
