@@ -40,14 +40,29 @@ final class CoverFlight {
     return rect.overlaps(Offset.zero & MediaQuery.sizeOf(context));
   }
 
+  Size? _thumbnailSize;
+
+  Widget _thumbnail() {
+    final image = NetworkImgLayer.adaptive(
+      src: url, borderRadius: BorderRadius.zero, fadeInDuration: Duration.zero,
+    );
+    final size = _thumbnailSize;
+    if (size == null || size.isEmpty || !size.isFinite) return image;
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox.fromSize(size: size, child: image),
+    );
+  }
+
   Widget wrap(Widget child, {bool destination = false}) => Hero(
     tag: this,
     transitionOnUserGestures: true,
-    // The destination's placeholder masks the live video texture for the
-    // entire Hero flight. The source retains its normal layout but no image.
+    // Retain the mounted poster under the shuttle. Its own handoff opacity
+    // keeps an already playing video visible when a pop is canceled.
     placeholderBuilder: (_, size, child) => SizedBox.fromSize(
       size: size,
-      child: destination ? const ColoredBox(color: Colors.black) : null,
+      child: destination ? child : null,
     ),
     createRectTween: (begin, end) => RectTween(begin: begin, end: end),
     flightShuttleBuilder: (_, animation, direction, from, to) {
@@ -56,21 +71,12 @@ final class CoverFlight {
       final source = direction == HeroFlightDirection.push ? from : to;
       final box = source.findRenderObject();
       final size = box is RenderBox && box.hasSize ? box.size : null;
-      final image = NetworkImgLayer.adaptive(
-        src: url,
-        borderRadius: BorderRadius.zero,
-        fadeInDuration: Duration.zero,
-      );
+      if (size != null && size.isFinite && !size.isEmpty) {
+        _thumbnailSize = size;
+      }
       return AnimatedBuilder(
         animation: animation,
-        child: size != null && !size.isEmpty &&
-                size.width.isFinite && size.height.isFinite
-            ? FittedBox(
-                fit: BoxFit.cover,
-                clipBehavior: Clip.hardEdge,
-                child: SizedBox.fromSize(size: size, child: image),
-              )
-            : image,
+        child: _thumbnail(),
         builder: (context, child) {
           // A matched flight owns its image until HeroController ends it.
           // Offstage source routes are normal during pop; rechecking their
@@ -87,7 +93,13 @@ final class CoverFlight {
   );
 
   static Widget source(CoverFlight? flight, Widget child) =>
-      flight?.wrap(child) ?? child;
+      flight == null ? child : flight.wrap(LayoutBuilder(
+        builder: (_, constraints) {
+          final size = constraints.biggest;
+          if (size.isFinite && !size.isEmpty) flight._thumbnailSize = size;
+          return child;
+        },
+      ));
 }
 
 /// One destination cover for both manual playback and first-frame handoff.
@@ -122,6 +134,7 @@ class PlayerCover extends StatelessWidget {
         image: SizedBox.expand(
           child: NetworkImgLayer.adaptive(
             src: flight.url,
+            placeHolder: flight._thumbnail,
             borderRadius: BorderRadius.zero,
             fadeInDuration: Duration.zero,
           ),

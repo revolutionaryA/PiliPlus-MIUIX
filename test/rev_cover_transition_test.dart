@@ -6,6 +6,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('renderer failure exposes controls and a retry waits for its own frame', (tester) async {
+    final failed = Completer<void>();
+    final retry = Completer<void>();
+    final next = Completer<void>();
+    Widget build(Completer<void> frame) => MaterialApp(home: RevCoverHandoff(
+      image: const SizedBox.expand(), autoplay: true, firstFrame: frame.future,
+    ));
+    final poster = find.byKey(const ValueKey('rev-cover-handoff-opacity'));
+    await tester.pumpWidget(build(failed));
+    failed.completeError(StateError('decode'));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<AnimatedOpacity>(poster).duration, Duration.zero);
+    expect(tester.widget<AnimatedOpacity>(poster).opacity, 0);
+    await tester.pumpWidget(build(retry));
+    await tester.pumpWidget(build(next));
+    retry.complete();
+    await tester.pump();
+    expect(tester.widget<AnimatedOpacity>(poster).opacity, 1);
+    next.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<AnimatedOpacity>(poster).opacity, 0);
+    expect(tester.widget<AnimatedOpacity>(poster).duration,
+        const Duration(milliseconds: 100));
+  });
+
   testWidgets('opaque reveal has no full-page opacity or blank intermediate stage', (tester) async {
     final controller = AnimationController(vsync: const TestVSync());
     addTearDown(controller.dispose);

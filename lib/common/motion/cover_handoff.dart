@@ -32,12 +32,13 @@ class RevCoverHandoff extends StatefulWidget {
   State<RevCoverHandoff> createState() => _RevCoverHandoffState();
 }
 
+enum _FrameState { waiting, rendered, failed, timedOut }
+
 class _RevCoverHandoffState extends State<RevCoverHandoff> {
   Timer? _timer;
   Future<void>? _observed;
   int _generation = 0;
-  bool _ready = false;
-  bool _expired = false;
+  _FrameState _frame = _FrameState.waiting;
   bool _entrySettled = true;
 
   @override
@@ -76,11 +77,12 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
     _timer?.cancel();
     _generation++;
     _observed = null;
-    _ready = false;
-    _expired = false;
+    _frame = _FrameState.waiting;
     if (widget.autoplay) {
       _timer = Timer(widget.timeout, () {
-        if (mounted && !_ready) setState(() => _expired = true);
+        if (mounted && _frame == _FrameState.waiting) {
+          setState(() => _frame = _FrameState.timedOut);
+        }
       });
       _watchFrame();
     }
@@ -92,15 +94,15 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
     _observed = future;
     final generation = ++_generation;
     future.then<void>(
-      (_) => _finish(generation),
-      onError: (Object error, StackTrace stack) => _finish(generation),
+      (_) => _finish(generation, _FrameState.rendered),
+      onError: (Object error, StackTrace stack) => _finish(generation, _FrameState.failed),
     );
   }
 
-  void _finish(int generation) {
+  void _finish(int generation, _FrameState result) {
     if (!mounted || generation != _generation || !widget.autoplay) return;
     _timer?.cancel();
-    setState(() => _ready = true);
+    setState(() => _frame = result);
   }
 
   @override
@@ -110,9 +112,12 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
       oldWidget.routeAnimation?.removeStatusListener(_routeStatusChanged);
       _attachRoute();
     }
-    if (widget.autoplay != oldWidget.autoplay) {
+    final newAttempt = widget.autoplay && _frame != _FrameState.rendered &&
+        widget.firstFrame != null &&
+        _observed != null && !identical(widget.firstFrame, _observed);
+    if (widget.autoplay != oldWidget.autoplay || newAttempt) {
       _restart();
-    } else if (widget.autoplay && !_ready && !_expired) {
+    } else if (widget.autoplay && _frame == _FrameState.waiting) {
       _watchFrame();
     }
   }
@@ -128,13 +133,14 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
   @override
   Widget build(BuildContext context) {
     final show = widget.active &&
-        (!widget.autoplay || !_entrySettled || (!_ready && !_expired));
+        (!widget.autoplay || !_entrySettled || _frame == _FrameState.waiting);
     final cover = AnimatedOpacity(
       key: const ValueKey('rev-cover-handoff-opacity'),
       opacity: show ? 1 : 0,
       // A stale poster must not fade over another episode or fullscreen.
-      duration: show || !widget.active ? Duration.zero :
-          RevMotionPolicy.of(context).duration(const Duration(milliseconds: 140)),
+      duration: show || !widget.active || _frame != _FrameState.rendered
+          ? Duration.zero :
+          RevMotionPolicy.of(context).duration(const Duration(milliseconds: 100)),
       curve: Curves.easeOutCubic,
       child: widget.image,
     );
