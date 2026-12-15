@@ -16,11 +16,6 @@ analyzer:
     - lib/grpc/bilibili/**
     - lib/**/*.g.dart
     - android/**
-    - ios/**
-    - linux/**
-    - macos/**
-    - windows/**
-    - web/**
     - build/**
     - packages/**
     # - lib/common/widgets/flutter/**

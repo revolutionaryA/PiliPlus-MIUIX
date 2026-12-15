@@ -16,6 +16,6 @@ Before building or running tests after switching Flutter versions:
 
 ```bash
 pwsh lib/scripts/patch.ps1 android
-dart analyze
-flutter test test/miuix_ui_test.dart
+flutter analyze --no-pub --no-fatal-infos
+flutter test --no-pub
 ```
