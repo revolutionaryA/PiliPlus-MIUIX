@@ -1,0 +1,43 @@
+name: Retire legacy beta1
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - ".github/workflows/retire-beta1.yml"
+
+permissions:
+    contents: write
+
+jobs:
+    retire:
+        if: github.repository == 'revolutionaryA/PiliRev'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Delete only the confirmed legacy release and tag
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  ref=refs/tags/beta1
+                  expected=7adcfb39dce237497d8bdcacc79a38526b781f57
+                  actual="$(git ls-remote --refs origin "$ref" | cut -f1)"
+                  if [ -n "$actual" ] && [ "$actual" != "$expected" ]; then
+                    echo "::error::beta1 has moved; refusing deletion"
+                    exit 1
+                  fi
+                  releases="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name == "beta1") | .id')"
+                  if [ -n "$releases" ]; then
+                    test "$releases" = 483003706
+                    gh api "repos/$GH_REPO/releases/483003706" --jq '.tag_name == "beta1"' | grep -qx true
+                    gh api --method DELETE "repos/$GH_REPO/releases/483003706"
+                  fi
+                  if [ -n "$actual" ]; then
+                    git push "--force-with-lease=$ref:$expected" origin ":$ref"
+                  fi
+                  test -z "$(git ls-remote --refs origin "$ref")"
+                  test -z "$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name == "beta1") | .id')"
+                  echo "Legacy beta1 release and tag are absent."

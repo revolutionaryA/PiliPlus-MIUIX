@@ -20,7 +20,7 @@ on:
             tag:
                 description: "Release tag (empty = APK artifacts only)"
                 required: false
-                default: "beta1"
+                default: ""
                 type: string
 
 concurrency:
@@ -181,6 +181,12 @@ jobs:
                   done
                   sha256sum PiliPlus-MIUIX_*.apk > SHA256SUMS.txt
               shell: bash
+
+            - name: Reject retired beta1 tag
+              if: ${{ env.RELEASE_TAG == 'beta1' }}
+              run: |
+                  echo "::error::beta1 is retired. Choose a new release tag."
+                  exit 1
 
             - name: Publish release
               if: ${{ env.RELEASE_TAG != '' }}

@@ -3,10 +3,10 @@
   <h1>PiliPlus MIUIX</h1>
   <p>为 Android 打造的轻量、流畅、现代化 Bilibili 第三方客户端</p>
 
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="Development" src="https://img.shields.io/badge/Status-development-666666" /></a>
   <img alt="Android" src="https://img.shields.io/badge/Platform-Android-34A853?logo=android&logoColor=white" />
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter" />
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml/badge.svg?branch=main" /></a>
 
   简体中文 · <a href="README.en.md">English</a>
 </div>
@@ -15,11 +15,11 @@
 
 PiliPlus MIUIX 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)，专注 Android 上的界面、交互与性能。融合 MIUIX 的连续圆角、iOS 风格液态玻璃与 Folme 弹性动效，在保留核心视频体验的同时提供可配置的渲染质量。
 
-**beta1 是新的公开测试阶段，并非稳定版。** 实际流畅度、兼容性和功耗仍需不同 Android 设备验证。
+**旧 beta1 已进入退役流程，PiliRev 正在重构。** 当前暂无新的公开安装包。
 
 ## 下载
 
-前往 [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) 查看 beta1 预发布及 APK；如尚未出现，请查看 [Actions 构建状态](https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml)。
+前往 [Releases](https://github.com/revolutionaryA/PiliRev/releases) 查看后续版本；开发期间可查看 [Actions 构建状态](https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml)。
 
 | 架构 | 适用设备 |
 | --- | --- |
@@ -63,15 +63,15 @@ PiliPlus MIUIX 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/Pi
 Flutter 3.50.3、Dart 3.14.x、JDK 21、Android SDK 37；Android NDK 版本由 Flutter/Gradle 配置决定。需要 PowerShell 7 应用依赖补丁。
 
 ```bash
-git clone https://github.com/revolutionaryA/PiliPlus-MIUIX.git
-cd PiliPlus-MIUIX
+git clone https://github.com/revolutionaryA/PiliRev.git
+cd PiliRev
 pwsh lib/scripts/patch.ps1 android
 flutter analyze --no-pub --no-fatal-infos
 flutter test --no-pub
 flutter build apk --release --split-per-abi --no-pub
 ```
 
-Linux 测试依赖及正式版本生成步骤见 [Build 工作流](.github/workflows/build.yml)。主分支推送及 PR 会触发质量检查，正式发布需完成构建和测试。源码版本使用 `2.2.1-beta1`，发布标签为 `beta1`。
+Linux 测试依赖及正式版本生成步骤见 [Build 工作流](.github/workflows/build.yml)。主分支推送及 PR 会触发质量检查，正式发布需完成构建和测试。源码仍保留历史版本号 `2.2.1-beta1`，不代表有对应公开发布。
 
 ## 致谢与声明
 

@@ -3,10 +3,10 @@
   <h1>PiliPlus MIUIX</h1>
   <p>A modern, configurable Bilibili client for Android</p>
 
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="Development" src="https://img.shields.io/badge/Status-development-666666" /></a>
   <img alt="Android" src="https://img.shields.io/badge/Platform-Android-34A853?logo=android&logoColor=white" />
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter" />
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml/badge.svg?branch=main" /></a>
 
   <a href="README.md">简体中文</a> · English
 </div>
@@ -15,11 +15,11 @@
 
 PiliPlus MIUIX is an Android-focused fork of [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). It brings MIUIX continuous corners, liquid-glass surfaces and Folme-inspired spring motion together with configurable rendering quality and the core video experience.
 
-**beta1 marks a new public testing phase, not a stable release.** Device compatibility, frame rates and battery usage still require real-device testing.
+**The legacy beta1 is being retired while PiliRev is refactored.** No new public APK is available yet.
 
 ## Download
 
-Visit [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) for the beta1 prerelease and APKs. If it is not available yet, check [Actions](https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml).
+Visit [Releases](https://github.com/revolutionaryA/PiliRev/releases) for future releases. During development, check [Actions](https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml).
 
 | Architecture | Device |
 | --- | --- |
@@ -63,15 +63,15 @@ These are configuration budgets, not measured performance gains.
 Flutter 3.50.3, Dart 3.14.x, JDK 21, Android SDK 37 and the Flutter/Gradle-configured NDK. PowerShell 7 is required for patching dependencies.
 
 ```bash
-git clone https://github.com/revolutionaryA/PiliPlus-MIUIX.git
-cd PiliPlus-MIUIX
+git clone https://github.com/revolutionaryA/PiliRev.git
+cd PiliRev
 pwsh lib/scripts/patch.ps1 android
 flutter analyze --no-pub --no-fatal-infos
 flutter test --no-pub
 flutter build apk --release --split-per-abi --no-pub
 ```
 
-See the [Build workflow](.github/workflows/build.yml) for Linux test dependencies and release metadata generation. Pull requests and main pushes run validation. The source version is `2.2.1-beta1`; the release tag is `beta1`.
+See the [Build workflow](.github/workflows/build.yml) for Linux test dependencies and release metadata generation. Pull requests and main pushes run validation. The source retains the historical version `2.2.1-beta1`, which does not indicate an available release.
 
 ## Credits
 
