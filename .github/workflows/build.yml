@@ -24,7 +24,7 @@ on:
                 type: string
 
 concurrency:
-    group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+    group: build-${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'refactor/pilirev-ui' && 'fast-v2-' || '' }}${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
@@ -213,13 +213,12 @@ jobs:
 
 
     dev_android:
-        name: PiliRev dev02 APK
+        name: Fast development APK (ARM64)
         if: >-
             ${{ github.event_name == 'pull_request' &&
             github.event.pull_request.head.repo.full_name == github.repository &&
             github.event.pull_request.head.ref == 'refactor/pilirev-ui' }}
         runs-on: ubuntu-latest
-        needs: validate
         permissions:
             contents: read
         env:
@@ -268,8 +267,8 @@ jobs:
             - name: Generate dev version
               shell: pwsh
               run: lib/scripts/build.ps1 android
-            - name: Build independent development APKs
-              run: flutter build apk --release --split-per-abi --dart-define-from-file=pili_release.json --dart-define=PILI_DEV_BUILD=true --no-pub
+            - name: Build ARM64 development APK
+              run: flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define-from-file=pili_release.json --dart-define=PILI_DEV_BUILD=true --no-pub
             - name: Verify package identity and APK signatures
               shell: bash
               run: |
@@ -279,33 +278,24 @@ jobs:
                   test -x "$tools/aapt"
                   mkdir -p dev-apks
                   printf 'Commit: %s\nSigning: %s\n' "$(git rev-parse HEAD)" "$DEV_SIGNING" > dev-apks/BUILD-INFO.txt
-                  for abi in arm64-v8a armeabi-v7a x86_64; do
+                  for abi in arm64-v8a; do
                     apk="build/app/outputs/flutter-apk/app-$abi-release.apk"
                     test -s "$apk"
                     "$tools/aapt" dump badging "$apk" | grep -q "^package: name='io.piliplus.miuix.dev'"
+                    "$tools/aapt" dump badging "$apk" | grep -qx "native-code: 'arm64-v8a'"
                     "$tools/apksigner" verify --print-certs "$apk" >> dev-apks/BUILD-INFO.txt
-                    cp "$apk" "dev-apks/PiliRev-dev02-$abi.apk"
+                    cp "$apk" "dev-apks/PiliRev-${version%%+*}-$abi.apk"
                   done
                   cd dev-apks
                   sha256sum *.apk > SHA256SUMS.txt
             - uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: PiliRev-dev02-arm64-v8a
-                  path: dev-apks/PiliRev-dev02-arm64-v8a.apk
+                  name: PiliRev-${{ env.version }}-arm64-v8a
+                  path: dev-apks/PiliRev-*-arm64-v8a.apk
             - uses: actions/upload-artifact@v7
               with:
-                  archive: false
-                  name: PiliRev-dev02-armeabi-v7a
-                  path: dev-apks/PiliRev-dev02-armeabi-v7a.apk
-            - uses: actions/upload-artifact@v7
-              with:
-                  archive: false
-                  name: PiliRev-dev02-x86_64
-                  path: dev-apks/PiliRev-dev02-x86_64.apk
-            - uses: actions/upload-artifact@v7
-              with:
-                  name: PiliRev-dev02-verification
+                  name: PiliRev-${{ env.version }}-verification
                   path: |
                       dev-apks/SHA256SUMS.txt
                       dev-apks/BUILD-INFO.txt
