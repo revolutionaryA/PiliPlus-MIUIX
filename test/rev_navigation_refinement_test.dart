@@ -1,7 +1,7 @@
 import 'package:PiliPlus/common/motion/selection_motion.dart';
 import 'package:PiliPlus/common/motion/tab_reveal.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _items = [

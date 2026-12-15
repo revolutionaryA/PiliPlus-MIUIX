@@ -1,3 +1,6 @@
+import 'package:PiliPlus/common/motion/cover_transition.dart';
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/motion/motion_policy.dart';
 import 'package:PiliPlus/common/motion/motion_tokens.dart';
 import 'package:PiliPlus/common/motion/route_transition.dart';
@@ -174,10 +177,10 @@ class MotionRoute<T> extends GetPageRoute<T> {
     final args = settings.arguments;
     return settings.name?.split('?').first == '/videoV' &&
         args is Map &&
-        args['coverFlight'] != null;
+        args['coverFlight'] is CoverFlight;
   }
 
-  bool get _fluid => _custom && !_cover &&
+  bool get _fluid => _custom &&
       AppMotion.style != MotionStyle.simple && !fullscreenDialog;
 
   bool get _reduced {
@@ -193,8 +196,11 @@ class MotionRoute<T> extends GetPageRoute<T> {
     if (!_fluid || _reduced || ctrl == null) {
       return super.createSimulation(forward: forward);
     }
-    final spec = _releaseVelocity != null
-        ? RevMotionTokens.back : RevMotionTokens.page;
+    final spec = _cover
+        ? RevMotionTokens.hero
+        : _releaseVelocity != null
+        ? RevMotionTokens.back
+        : RevMotionTokens.page;
     return ScrollSpringSimulation(
       spec.description,
       ctrl.value,
@@ -213,9 +219,16 @@ class MotionRoute<T> extends GetPageRoute<T> {
       _custom ? AppMotion.duration(300) : super.reverseTransitionDuration;
 
   @override
-  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
-      (_custom && nextRoute is MotionRoute && !nextRoute.fullscreenDialog) ||
-      super.canTransitionTo(nextRoute);
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
+    // Keep the source card rect stationary during a cover flight.
+    // HeroController still owns the overlay and matches its unique tag.
+    if (nextRoute is MotionRoute && nextRoute._custom && nextRoute._cover &&
+        AppMotion.style != MotionStyle.simple) {
+      return false;
+    }
+    return (_custom && nextRoute is MotionRoute && !nextRoute.fullscreenDialog) ||
+        super.canTransitionTo(nextRoute);
+  }
 
   @override
   Widget buildTransitions(
@@ -234,11 +247,14 @@ class MotionRoute<T> extends GetPageRoute<T> {
       );
     }
     if (_cover && AppMotion.style != MotionStyle.simple) {
-      // Keep the destination rect stationary while the cover moves above it.
+      // The old feed is occluded before detail content appears. If the
+      // original card is no longer mounted, this also works without a Hero.
       return _withBackGesture(
         context,
-        FadeTransition(
-          opacity: animation.drive(CurveTween(curve: const Interval(0, .65))),
+        RevCoverRouteTransition(
+          animation: animation,
+          surface: Pref.darkVideoPage
+              ? Colors.black : Theme.of(context).colorScheme.surface,
           child: child,
         ),
       );

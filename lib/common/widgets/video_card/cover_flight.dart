@@ -1,4 +1,6 @@
-import 'dart:async';
+import 'package:PiliPlus/common/motion/cover_handoff.dart';
+import 'package:PiliPlus/common/motion/motion_policy.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
@@ -17,7 +19,7 @@ final class CoverFlight {
   static CoverFlight? forCard(BuildContext context, String? url) {
     if (url == null ||
         url.isEmpty ||
-        AppMotion.reduced(context) ||
+        !RevMotionPolicy.of(context).heroFlight ||
         AppMotion.style == MotionStyle.simple ||
         Get.defaultTransition != Transition.native) {
       return null;
@@ -38,9 +40,15 @@ final class CoverFlight {
     return rect.overlaps(Offset.zero & MediaQuery.sizeOf(context));
   }
 
-  Widget wrap(Widget child) => Hero(
+  Widget wrap(Widget child, {bool destination = false}) => Hero(
     tag: this,
     transitionOnUserGestures: true,
+    // The destination's placeholder masks the live video texture for the
+    // entire Hero flight. The source retains its normal layout but no image.
+    placeholderBuilder: (_, size, child) => SizedBox.fromSize(
+      size: size,
+      child: destination ? const ColoredBox(color: Colors.black) : null,
+    ),
     createRectTween: (begin, end) => RectTween(begin: begin, end: end),
     flightShuttleBuilder: (_, animation, direction, _, _) {
       return AnimatedBuilder(
@@ -56,7 +64,7 @@ final class CoverFlight {
           }
           final t = animation.value.clamp(0.0, 1.0);
           return ClipRRect(
-            borderRadius: BorderRadius.circular(16 * (1 - t)),
+            borderRadius: BorderRadius.circular(RevTokens.thumbnailRadius * (1 - t)),
             child: child,
           );
         },
@@ -69,80 +77,41 @@ final class CoverFlight {
       flight?.wrap(child) ?? child;
 }
 
-/// Keep only the image in the overlay. The actual video texture stays mounted.
-class PlayerCover extends StatefulWidget {
+/// One destination cover for both manual playback and first-frame handoff.
+/// The live player stays behind it; do not add a second image to manual UI.
+class PlayerCover extends StatelessWidget {
   const PlayerCover({
     super.key,
     required this.flight,
     required this.firstFrame,
     required this.autoplay,
+    this.active = true,
   });
+
   final CoverFlight flight;
   final Future<void>? firstFrame;
   final bool autoplay;
-
-  @override
-  State<PlayerCover> createState() => _PlayerCoverState();
-}
-
-class _PlayerCoverState extends State<PlayerCover> {
-  Timer? _timeout;
-  bool _expired = false;
-
-  void _startTimeout() {
-    _timeout?.cancel();
-    _expired = false;
-    if (widget.autoplay) {
-      _timeout = Timer(const Duration(seconds: 10), () {
-        if (mounted) setState(() => _expired = true);
-      });
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _startTimeout();
-  }
-
-  @override
-  void didUpdateWidget(covariant PlayerCover oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.flight != widget.flight ||
-        oldWidget.autoplay != widget.autoplay) {
-      _startTimeout();
-    }
-  }
-
-  @override
-  void dispose() {
-    _timeout?.cancel();
-    super.dispose();
-  }
+  final bool active;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: widget.flight.wrap(
-      FutureBuilder<void>(
-        future: widget.firstFrame,
-        builder: (context, snapshot) {
-          final show = widget.autoplay &&
-              !_expired &&
-              !snapshot.hasError &&
-              snapshot.connectionState != ConnectionState.done;
-          return AnimatedSwitcher(
-            duration: AppMotion.duration(160),
-            child: show
-                ? SizedBox.expand(
-                    child: NetworkImgLayer.adaptive(
-                      src: widget.flight.url,
-                      borderRadius: BorderRadius.zero,
-                      fadeInDuration: Duration.zero,
-                    ),
-                  )
-                : const SizedBox.expand(key: ValueKey('ready')),
-          );
-        },
+    child: HeroMode(
+      enabled: active && RevMotionPolicy.of(context).heroFlight,
+      child: flight.wrap(
+        RevCoverHandoff(
+          key: ObjectKey(flight),
+          active: active,
+          autoplay: autoplay,
+          firstFrame: firstFrame,
+          image: SizedBox.expand(
+            child: NetworkImgLayer.adaptive(
+              src: flight.url,
+              borderRadius: BorderRadius.zero,
+              fadeInDuration: Duration.zero,
+            ),
+          ),
+        ),
+        destination: true,
       ),
     ),
   );

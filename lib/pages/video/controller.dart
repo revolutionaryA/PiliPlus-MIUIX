@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/motion_tokens.dart';
 import 'dart:async';
 import 'dart:convert' show utf8, jsonDecode;
 import 'dart:io' show Platform, File;
@@ -167,7 +168,7 @@ class VideoDetailController extends GetxController
   AnimationController get toolbarAnimCtr =>
       _toolbarAnimCtr ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 100),
+        duration: RevMotionTokens.playerChromeDuration,
       );
 
   Box setting = GStorage.setting;

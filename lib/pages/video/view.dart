@@ -1519,16 +1519,21 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   Widget _buildManualPlay() {
     if (!videoDetailController.autoPlay) {
       return VideoCoverLayout(
-        cover: Obx(
-          () => NetworkImgLayer.adaptive(
+        cover: Obx(() {
+          final cover = videoDetailController.cover.value;
+          if (!isFullScreen && _coverFlight?.url == cover) {
+            // The shared destination cover already supplies this image.
+            return const SizedBox.expand();
+          }
+          return NetworkImgLayer.adaptive(
             quality: 60,
             type: .emote,
             isCacheWidth: true,
             fit: isPortrait ? .cover : .contain,
-            src: videoDetailController.cover.value,
+            src: cover,
             placeHolder: () => Image.asset(Assets.loading),
-          ),
-        ),
+          );
+        }),
         playIcon: const PlayIcon(),
         toolbar: Row(
           children: [
@@ -1590,17 +1595,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
         plPlayer(),
 
-        if (_coverFlight case final flight? when !isFullScreen)
+        if (_coverFlight case final flight?)
           Positioned.fill(
             child: Obx(() {
-              final ready =
-                  videoDetailController.videoState.value &&
-                  videoDetailController.autoPlay;
+              final autoplay = videoDetailController.autoPlay;
+              final ready = videoDetailController.videoState.value && autoplay;
               return PlayerCover(
                 flight: flight,
-                autoplay:
-                    videoDetailController.autoPlay &&
+                active: !isFullScreen &&
                     videoDetailController.cover.value == flight.url,
+                autoplay: autoplay,
                 firstFrame: ready
                     ? plPlayerController
                           ?.videoController

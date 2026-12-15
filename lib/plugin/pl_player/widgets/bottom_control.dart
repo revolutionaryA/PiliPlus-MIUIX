@@ -87,10 +87,13 @@ class BottomControl extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-            child: Obx(
-              () => Offstage(
-                offstage: !controller.showControls.value,
-                child: Stack(
+            child: AnimatedBuilder(
+              animation: toolbarAnimCtr,
+              builder: (context, child) => IgnorePointer(
+                ignoring: toolbarAnimCtr.value <= .01,
+                child: child,
+              ),
+              child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.bottomCenter,
                   children: [
@@ -142,7 +145,6 @@ class BottomControl extends StatelessWidget {
                         buildDmChart(primary, list, videoDetailController, 4.5),
                   ],
                 ),
-              ),
             ),
           ),
           buildBottomControl(),

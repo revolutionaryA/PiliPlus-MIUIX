@@ -12,7 +12,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In Android, build-name is used as versionName while build-number used as versionCode.
 # Read more about Android versioning at https://developer.android.com/studio/publish/versioning
 # Release versions use a semantic prerelease identifier and numeric build code.
-version: 2.2.1-dev08.2.1+1
+version: 2.2.1-dev08.3+1
 
 environment:
   sdk: ">=3.14.0"
