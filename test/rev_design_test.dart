@@ -16,6 +16,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('reduced motion keeps action buttons interactive', (tester) async {
+    var count = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: Center(child: SizedBox(width: 240, height: 54, child: Row(children: [
+        ActionItem(icon: const Icon(Icons.star_border_rounded),
+          selectIcon: const Icon(Icons.star_rounded), text: '收藏',
+          onTap: () => count++),
+        ActionItem(icon: const Icon(Icons.share_outlined), text: '分享',
+          onTap: () => count++),
+      ]))),
+    ))));
+    expect(find.byType(AnimatedSwitcher), findsNothing);
+    await tester.tap(find.text('收藏'));
+    await tester.tap(find.text('分享'));
+    expect(count, 2);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('player pill keeps toolbar controls tappable in both themes', (tester) async {
     for (final brightness in [Brightness.light, Brightness.dark]) {
       var taps = 0;

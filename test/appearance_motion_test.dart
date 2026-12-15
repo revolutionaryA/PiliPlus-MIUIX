@@ -22,6 +22,26 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('image fade and page depth obey rendering budgets', () {
+    final previous = AppPerformance.effective;
+    addTearDown(() => AppPerformance.effective = previous);
+    const requested = Duration(milliseconds: 120);
+    AppPerformance.effective = PerformanceMode.full;
+    expect(AppPerformance.imageFade(requested, reduceMotion: false), requested);
+    expect(AppPerformance.usePageDepth, isTrue);
+    expect(AppPerformance.usePageParallax, isTrue);
+    expect(AppPerformance.imageFade(requested, reduceMotion: true), Duration.zero);
+    AppPerformance.effective = PerformanceMode.balanced;
+    expect(AppPerformance.imageFade(requested, reduceMotion: false), const Duration(milliseconds: 80));
+    expect(AppPerformance.imageFade(const Duration(milliseconds: 30), reduceMotion: false), const Duration(milliseconds: 30));
+    expect(AppPerformance.usePageDepth, isFalse);
+    expect(AppPerformance.usePageParallax, isTrue);
+    AppPerformance.effective = PerformanceMode.lite;
+    expect(AppPerformance.imageFade(requested, reduceMotion: false), Duration.zero);
+    expect(AppPerformance.usePageDepth, isFalse);
+    expect(AppPerformance.usePageParallax, isFalse);
+  });
+
   test('performance profiles preserve manual choice and handle missing data', () {
     PerformanceMode auto(int gib, {bool lowRam = false}) =>
         AppPerformance.resolve(PerformanceMode.automatic,
