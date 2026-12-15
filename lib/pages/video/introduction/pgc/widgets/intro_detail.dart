@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
@@ -64,6 +65,9 @@ class _IntroDetailState extends State<PgcIntroPanel>
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
                   dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicatorPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  indicator: BoxDecoration(color: theme.colorScheme.secondaryContainer, borderRadius: RevTokens.pillCorners),
                   tabs: const [
                     Tab(text: '详情'),
                     Tab(text: '点评'),

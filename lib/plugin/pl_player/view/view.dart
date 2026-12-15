@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -464,7 +465,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '超分辨率',
             requestFocus: false,
             initialValue: type,
-            color: Colors.black.withValues(alpha: 0.8),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               return SuperResolutionType.values
                   .map(
@@ -563,7 +565,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '画面比例',
             requestFocus: false,
             initialValue: fit,
-            color: Colors.black.withValues(alpha: 0.8),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               return VideoFitType.values
                   .map(
@@ -603,7 +606,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               requestFocus: false,
               initialValue: videoDetailController.currLang.value,
               onSelected: videoDetailController.setLanguage,
-              color: Colors.black.withValues(alpha: 0.8),
+              color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
               itemBuilder: (context) => [
                 const PopupMenuItem<String>(
                   height: 35,
@@ -648,7 +652,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               tooltip: '字幕',
               requestFocus: false,
               initialValue: val,
-              color: Colors.black.withValues(alpha: 0.8),
+              color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
               itemBuilder: (context) {
                 return [
                   PopupMenuItem<int>(
@@ -713,7 +718,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '倍速（长按恢复 1.0X）',
             requestFocus: false,
             initialValue: plPlayerController.playbackSpeed,
-            color: Colors.black.withValues(alpha: 0.84),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               return plPlayerController.speedList
                   .map(
@@ -724,9 +730,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       onTap: () => plPlayerController.setPlaybackSpeed(speed),
                       child: Text(
                         "${speed}X",
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: speed == plPlayerController.playbackSpeed ? const Color(0xFF75B4FF) : Colors.white,
                           fontSize: 13,
+                          fontWeight: speed == plPlayerController.playbackSpeed ? FontWeight.w600 : FontWeight.w400,
                         ),
                         semanticsLabel: "$speed倍速",
                       ),
@@ -734,7 +741,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   )
                   .toList();
             },
-            child: Padding(
+            child: RevPlayerPill(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 "${plPlayerController.playbackSpeed}X",
@@ -758,7 +765,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '画质',
             requestFocus: false,
             initialValue: currentVideoQa.code,
-            color: Colors.black.withValues(alpha: 0.84),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               final videoInfo = videoDetailController.data;
               if (videoInfo.dash == null) return const [];
@@ -801,7 +809,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: Text(
                       item.newDesc ?? item.quality.toString(),
                       style: enabled
-                          ? const TextStyle(color: Colors.white, fontSize: 13)
+                          ? TextStyle(color: currentVideoQa.code == item.quality ? const Color(0xFF75B4FF) : Colors.white, fontSize: 13)
                           : const TextStyle(
                               color: Color(0x62FFFFFF),
                               fontSize: 13,
@@ -811,7 +819,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 },
               );
             },
-            child: Padding(
+            child: RevPlayerPill(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 currentVideoQa.shortDesc,
@@ -862,13 +870,17 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       if (!plPlayerController.isDesktopPip) .fullscreen,
     ];
     return PlayerBar(
-      left: Row(
-        mainAxisSize: .min,
-        children: userSpecifyItemLeft.map(progressWidget).toList(),
+      left: RevPlayerPill(
+        child: Row(
+          mainAxisSize: .min,
+          children: userSpecifyItemLeft.map(progressWidget).toList(),
+        ),
       ),
-      right: Row(
-        mainAxisSize: .min,
-        children: userSpecifyItemRight.map(progressWidget).toList(),
+      right: RevPlayerPill(
+        child: Row(
+          mainAxisSize: .min,
+          children: userSpecifyItemRight.map(progressWidget).toList(),
+        ),
       ),
     );
   }

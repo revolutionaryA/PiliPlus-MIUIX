@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'dart:convert' show utf8;
@@ -9,7 +10,6 @@ import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/http/danmaku.dart';
 import 'package:PiliPlus/http/danmaku_block.dart';
 import 'package:PiliPlus/http/live.dart';
@@ -863,16 +863,10 @@ class HeaderControlState extends State<HeaderControl>
                           padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
                           child: Row(
                             children: [
-                              MiuixIconButton(
-                                minWidth: 32,
-                                minHeight: 32,
-                                onPressed: () =>
-                                    setState(() => showMoreTools = false),
-                                child: Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 16,
-                                  color: miuix.onSurface,
-                                ),
+                              RevIconButton(
+                                icon: Icons.arrow_back_rounded,
+                                label: '返回',
+                                onPressed: () => setState(() => showMoreTools = false),
                               ),
                               Text(
                                 '更多工具',

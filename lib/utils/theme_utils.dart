@@ -269,6 +269,8 @@ abstract final class ThemeUtils {
         activeTrackColor: miuix.primary,
         inactiveTrackColor: miuix.sliderBackground,
         thumbColor: miuix.primary,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+        trackHeight: 4,
         overlayColor: miuix.primary.withValues(alpha: 0.12),
       ),
       tooltipTheme: TooltipThemeData(
