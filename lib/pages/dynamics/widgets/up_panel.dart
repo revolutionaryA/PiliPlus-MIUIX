@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
@@ -135,6 +136,7 @@ class _UpPanelState extends State<UpPanel> {
   }
 
   Widget upItemBuild(ThemeData theme, UpItem item) {
+    final palette = RevPalette.of(context);
     final currentMid = controller.currentMid;
     final isLive = item is LiveUserItem;
     final isCurrent = isLive || currentMid == item.mid || currentMid == -1;
@@ -145,16 +147,16 @@ class _UpPanelState extends State<UpPanel> {
     Widget avatar;
     if (isAll) {
       avatar = DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: .circle,
-          color: Color(0xFF5CB67B),
+          color: palette.selected,
         ),
         child: Image.asset(
           width: 38,
           height: 38,
           cacheWidth: 38.cacheSize(context),
           Assets.logo2,
-          color: Colors.white,
+          color: palette.text,
         ),
       );
     } else {
@@ -218,7 +220,7 @@ class _UpPanelState extends State<UpPanel> {
         onLongPress: !isAll ? toMemberPage : null,
         onSecondaryTap: !isAll && !PlatformUtils.isMobile ? toMemberPage : null,
         child: Opacity(
-          opacity: isCurrent ? 1 : 0.6,
+          opacity: isCurrent ? 1 : 0.75,
           child: Column(
             spacing: 4,
             mainAxisSize: .min,

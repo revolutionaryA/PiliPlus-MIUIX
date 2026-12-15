@@ -1,4 +1,5 @@
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
@@ -11,7 +12,6 @@ import 'package:PiliPlus/pages/dynamics_create/view.dart';
 import 'package:PiliPlus/pages/dynamics_tab/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 
@@ -31,23 +31,15 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   @override
   bool get wantKeepAlive => true;
 
-  Widget _createDynamicBtn(ColorScheme colorScheme, {bool isRight = true}) {
-    final miuix = MiuixTheme.of(context).colors;
+  Widget _createDynamicBtn({bool isRight = true}) {
     return Padding(
       padding: isRight
           ? const EdgeInsets.only(right: 14)
           : const EdgeInsets.only(left: 14),
-      child: MiuixIconButton(
-        minWidth: 34,
-        minHeight: 34,
-        cornerRadius: 17,
-        backgroundColor: miuix.secondaryContainer,
+      child: RevIconButton(
+        icon: Icons.add_rounded,
+        label: '发布动态',
         onPressed: () => CreateDynPanel.onCreateDyn(context),
-        child: Icon(
-          Icons.add_rounded,
-          size: 19,
-          color: miuix.onSurface,
-        ),
       ),
     );
   }
@@ -139,7 +131,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             Expanded(child: child),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
+        actions = _createDynamicBtn();
       case .leftFixed:
         child = Row(
           children: [
@@ -147,7 +139,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             Expanded(child: child),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
+        actions = _createDynamicBtn();
       case .rightFixed:
         child = Row(
           children: [
@@ -155,14 +147,14 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
             upPanelPart(colorScheme),
           ],
         );
-        actions = _createDynamicBtn(colorScheme);
+        actions = _createDynamicBtn();
       case .leftDrawer:
         drawer = upPanelPart(colorScheme);
-        actions = _createDynamicBtn(colorScheme);
+        actions = _createDynamicBtn();
         leading = const DrawerButton();
       case .rightDrawer:
         endDrawer = upPanelPart(colorScheme);
-        leading = _createDynamicBtn(colorScheme, isRight: false);
+        leading = _createDynamicBtn(isRight: false);
         actions = const EndDrawerButton();
     }
 
@@ -171,22 +163,16 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.transparent,
       appBar: PreferredSize(
-        preferredSize: const .fromHeight(50),
+        preferredSize: const .fromHeight(56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             children: [
               ?leading,
               Expanded(
-                child: MiuixTabBarBridge(
+                child: RevChannelBar(
                   controller: _dynamicsController.tabController,
                   tabs: DynamicsTabType.values.map((e) => e.label).toList(),
-                  height: 36,
-                  minWidth: 62,
-                  maxWidth: 88,
-                  cornerRadius: 12,
-                  itemSpacing: 8,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   onReselect: (_) => _dynamicsController.animateToTop(),
                 ),
               ),

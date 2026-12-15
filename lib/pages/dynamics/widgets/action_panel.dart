@@ -3,7 +3,6 @@ import 'package:PiliPlus/pages/dynamics_repost/view.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActionPanel extends StatelessWidget {
@@ -24,7 +23,7 @@ class ActionPanel extends StatelessWidget {
     final like = moduleStat.like!;
     final btnStyle = TextButton.styleFrom(
       tapTargetSize: .padded,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       foregroundColor: outline,
     );
     return Row(
@@ -52,8 +51,8 @@ class ActionPanel extends StatelessWidget {
                   ),
                 ),
                 icon: Icon(
-                  FontAwesomeIcons.shareFromSquare,
-                  size: 16,
+                  Icons.ios_share_rounded,
+                  size: 19,
                   color: outline,
                   semanticLabel: "转发",
                 ),
@@ -75,8 +74,8 @@ class ActionPanel extends StatelessWidget {
               viewComment: true,
             ),
             icon: Icon(
-              FontAwesomeIcons.comment,
-              size: 16,
+              Icons.chat_bubble_outline_rounded,
+              size: 19,
               color: outline,
               semanticLabel: "评论",
             ),
@@ -93,17 +92,17 @@ class ActionPanel extends StatelessWidget {
               final Color color;
               final String label;
               if (like.status ?? false) {
-                icon = FontAwesomeIcons.solidThumbsUp;
+                icon = Icons.thumb_up_rounded;
                 color = primary;
                 label = '已赞';
               } else {
-                icon = FontAwesomeIcons.thumbsUp;
+                icon = Icons.thumb_up_outlined;
                 color = outline;
                 label = '点赞';
               }
               final likeIcon = Icon(
                 icon,
-                size: 16,
+                size: 19,
                 color: color,
                 semanticLabel: label,
               );
