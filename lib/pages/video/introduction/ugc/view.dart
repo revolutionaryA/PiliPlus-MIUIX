@@ -410,14 +410,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       if (isSelectable) {
         return SelectionText.rich(
           textSpan,
-          style: const TextStyle(fontSize: 16),
+          style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w500),
         );
       }
       return Text.rich(
         textSpan,
         maxLines: isExpand ? null : 2,
         overflow: isExpand ? null : .ellipsis,
-        style: const TextStyle(fontSize: 16),
+        style: const TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w500),
       );
     }
 
@@ -516,15 +516,16 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     }
 
     return SizedBox(
-      height: 46,
+      height: 54,
       child: Row(
+        spacing: 6,
         crossAxisAlignment: .center,
         children: [
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.thumbsUp),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              icon: const Icon(Icons.thumb_up_outlined),
+              selectIcon: const Icon(Icons.thumb_up_rounded),
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
@@ -546,8 +547,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.star),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              icon: const Icon(Icons.star_border_rounded),
+              selectIcon: const Icon(Icons.star_rounded),
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -559,7 +560,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             ),
           ),
           ActionItem(
-            icon: const Icon(FontAwesomeIcons.shareFromSquare),
+            icon: const Icon(Icons.ios_share_rounded),
             onTap: () => introController.actionShareVideo(context),
             onLongPress: showExtraActions,
             selectStatus: false,

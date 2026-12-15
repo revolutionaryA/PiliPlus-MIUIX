@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -1353,11 +1354,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         labelPadding: .zero,
         dividerColor: Colors.transparent,
         controller: videoDetailController.tabCtr,
-        indicator: flag ? const BoxDecoration() : null,
-        labelColor: flag ? colorScheme.onSurface : null,
-        labelStyle:
-            TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
-            const TextStyle(fontSize: 13),
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicatorPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        indicator: flag ? const BoxDecoration() : BoxDecoration(
+          color: RevPalette.of(context).selected,
+          borderRadius: RevTokens.pillCorners,
+        ),
+        labelColor: colorScheme.onSurface,
+        unselectedLabelColor: colorScheme.onSurfaceVariant,
+        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
         onTap: (value) {
           void animToTop() {
             if (onTap != null) {
@@ -1434,8 +1439,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               },
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: miuix.secondaryContainer,
-                  shape: const StadiumBorder(),
+                  color: RevPalette.of(context).surface,
+                  shape: StadiumBorder(side: BorderSide(color: RevPalette.of(context).outline, width: RevTokens.borderWidth)),
                 ),
                 child: SizedBox(
                   height: 30,

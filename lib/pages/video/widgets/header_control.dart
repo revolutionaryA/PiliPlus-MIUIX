@@ -1,6 +1,7 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
-import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
@@ -260,43 +261,27 @@ class HeaderControlState extends State<HeaderControl>
     required VoidCallback onTap,
     bool selected = false,
   }) {
-    final miuix = MiuixTheme.of(context).colors;
-    final bgColor = selected
-        ? miuix.tertiaryContainer
-        : miuix.surfaceContainer;
-    final fgColor = selected ? miuix.primary : miuix.onSurfaceContainer;
+    final palette = RevPalette.of(context);
+    final fgColor = selected ? Theme.of(context).colorScheme.primary : palette.text;
     return Expanded(
-      child: MiuixPressable(
-        onPressed: onTap,
-        feedbackType: MiuixPressFeedbackType.sink,
-        sinkAmount: 0.95,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+      child: Material(
+        color: selected ? palette.selected : palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: RevTokens.surfaceCorners,
+          side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
         ),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: bgColor,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
-          ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 19, color: fgColor),
+                Icon(icon, size: 20, color: fgColor),
                 const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: fgColor,
-                  ),
-                ),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: fgColor)),
               ],
             ),
           ),
@@ -315,15 +300,11 @@ class HeaderControlState extends State<HeaderControl>
     bool isDestructive = false,
   }) {
     final miuix = MiuixTheme.of(context).colors;
-    return MiuixArrowPreference(
+    return RevSettingsRow(
       title: title,
       summary: summary,
-      titleColor: isDestructive
-          ? MiuixBasicComponentColors(
-              color: miuix.error,
-              disabledColor: miuix.error.withValues(alpha: 0.4),
-            )
-          : null,
+      disclosure: onClick != null,
+      titleStyle: isDestructive ? TextStyle(color: miuix.error) : null,
       insideMargin: const EdgeInsets.symmetric(horizontal: 15, vertical: 9.5),
       endActions: [
         if (trailing != null)
@@ -426,7 +407,7 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   if (!isFileSource) ...[
                     _buildSheetRow(
@@ -503,7 +484,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
               ),
               const SizedBox(height: 10),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -551,7 +532,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
               ),
               const SizedBox(height: 10),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -611,7 +592,7 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   Obx(
                     () => _buildSheetRow(
@@ -691,7 +672,7 @@ class HeaderControlState extends State<HeaderControl>
               ),
               if (!isFileSource) ...[
                 const SizedBox(height: 10),
-                MiuixGroupedCard(
+                RevSettingsGroup(
                   children: [
                     _buildSheetRow(
                       context: context,
@@ -745,7 +726,7 @@ class HeaderControlState extends State<HeaderControl>
                 ),
               ],
               const SizedBox(height: 10),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -856,24 +837,16 @@ class HeaderControlState extends State<HeaderControl>
           );
         }
 
-        final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+        final palette = RevPalette.of(context);
         return Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-          child: MiuixLiquidRimOverlay(
-            cornerRadius: 22,
-            intensity: isDark ? 1.0 : 0.8,
-            child: ClipPath(
-              clipper: const ShapeBorderClipper(
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(22)),
-                ),
-              ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: Material(
-                  color: miuix.surface.withValues(
-                    alpha: isDark ? 0.88 : 0.93,
-                  ),
+          padding: const EdgeInsets.all(10),
+          child: Material(
+            color: palette.background,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: RevTokens.surfaceCorners,
+              side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
+            ),
                   child: Column(
                     children: [
                       const SizedBox(height: 8),
@@ -941,9 +914,6 @@ class HeaderControlState extends State<HeaderControl>
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
           ),
         );
       },
@@ -1069,8 +1039,8 @@ class HeaderControlState extends State<HeaderControl>
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
@@ -1131,6 +1101,8 @@ class HeaderControlState extends State<HeaderControl>
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
                       ),
+                      selected: isCurr,
+                      selectedTileColor: RevPalette.of(context).selected,
                       title: Text(item.newDesc!),
                       trailing: isCurr
                           ? Icon(
@@ -1163,8 +1135,8 @@ class HeaderControlState extends State<HeaderControl>
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(
@@ -1494,8 +1466,8 @@ class HeaderControlState extends State<HeaderControl>
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: SliderTheme(
@@ -1659,8 +1631,8 @@ class HeaderControlState extends State<HeaderControl>
       return Container(
         margin: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          color: RevPalette.of(context).surface,
+          borderRadius: RevTokens.surfaceCorners,
         ),
         child: Column(
           children: [

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -140,13 +141,13 @@ Widget _replyTranslateButton({
 
 (EdgeInsets, BorderRadius?) _subReplyDecoration(int index, int length) {
   if (length == 1) {
-    return const (.fromLTRB(8, 5, 8, 5), .all(.circular(6)));
+    return const (.fromLTRB(8, 5, 8, 5), .all(.circular(10)));
   }
   if (index == 0) {
-    return const (.fromLTRB(8, 8, 8, 4), .vertical(top: .circular(6)));
+    return const (.fromLTRB(8, 8, 8, 4), .vertical(top: .circular(10)));
   }
   if (index == length - 1) {
-    return const (.fromLTRB(8, 4, 8, 8), .vertical(bottom: .circular(6)));
+    return const (.fromLTRB(8, 4, 8, 8), .vertical(bottom: .circular(10)));
   }
   return const (.fromLTRB(8, 4, 8, 4), null);
 }
@@ -261,7 +262,7 @@ class ReplyItemGrpc extends StatelessWidget {
     final divider = needsDivider
         ? Divider(
             height: 0.3,
-            color: colorScheme.outline.withValues(alpha: 0.08),
+            color: colorScheme.outline.withValues(alpha: 0.25),
           )
         : null;
 
@@ -661,8 +662,8 @@ class ReplyItemGrpc extends StatelessWidget {
 
     return Material(
       animationDuration: Duration.zero,
-      color: colorScheme.onInverseSurface,
-      borderRadius: const BorderRadius.all(Radius.circular(6)),
+      color: RevPalette.of(context).surface,
+      borderRadius: RevTokens.coverCorners,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -772,8 +773,8 @@ class ReplyItemGrpc extends StatelessWidget {
     return InkWell(
       onTap: () => replyReply?.call(replyItem, null),
       borderRadius: isSingle
-          ? const .all(.circular(6))
-          : const .vertical(bottom: .circular(6)),
+          ? const .all(.circular(10))
+          : const .vertical(bottom: .circular(10)),
       child: Padding(
         padding: isSingle
             ? const .fromLTRB(8, 6, 8, 6)

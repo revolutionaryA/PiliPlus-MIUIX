@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/menu_row.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
@@ -83,7 +84,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
         const EdgeInsets sliderPadding = .symmetric(vertical: 16);
 
         final sliderTheme = SliderThemeData(
-          trackHeight: 10,
+          trackHeight: 4,
           padding: const .symmetric(horizontal: 6),
           trackShape: const MSliderTrackShape(),
           thumbColor: theme.colorScheme.primary,
@@ -169,8 +170,8 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: SliderTheme(

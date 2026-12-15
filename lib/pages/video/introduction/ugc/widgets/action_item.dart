@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/triple_widget.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
@@ -43,7 +44,7 @@ class ActionItem extends StatelessWidget {
         : colorScheme.primary;
     Widget child = Icon(
       selectStatus ? selectIcon!.icon! : icon.icon,
-      size: 18,
+      size: 20,
       color: selectStatus ? primary : icon.color ?? colorScheme.outline,
       semanticLabel: semanticsLabel,
     );
@@ -72,9 +73,10 @@ class ActionItem extends StatelessWidget {
     }
 
     child = Material(
-      type: .transparency,
+      color: expand ? (selectStatus ? RevPalette.of(context).selected : RevPalette.of(context).surface) : Colors.transparent,
+      borderRadius: RevTokens.pillCorners,
       child: InkWell(
-        borderRadius: const .all(.circular(6)),
+        borderRadius: RevTokens.pillCorners,
         onTap: _isThumbsUp ? null : onTap,
         onLongPress: _isThumbsUp ? null : onLongPress,
         onSecondaryTap: PlatformUtils.isMobile || _isThumbsUp
