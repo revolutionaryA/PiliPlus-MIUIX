@@ -15,6 +15,7 @@ import '../glass/miuix_glass_styles.dart';
 import '../glass/internal/miuix_glass_uniforms.dart';
 import '../foundation/miuix_popup_utils.dart';
 import '../theme/miuix_theme.dart';
+import '../theme/miuix_render_budget.dart';
 
 /// 对应 Kotlin GlassDefaults。
 class MiuixGlassDefaults {
@@ -116,6 +117,7 @@ class _MiuixGlassState extends State<MiuixGlass> {
   @override
   void initState() {
     super.initState();
+    if (!MiuixRenderBudget.captureEnabled) return;
     _ready = MiuixGlassRendering.isLoaded;
     if (_ready) return;
     MiuixGlassRendering.load().whenComplete(() {
@@ -131,6 +133,20 @@ class _MiuixGlassState extends State<MiuixGlass> {
         (colors.background.computeLuminance() < .5
             ? const Color(0xFF2C2C2C)
             : const Color(0xFFFFFFFF));
+    if (!MiuixRenderBudget.captureEnabled) {
+      final child = ClipPath(
+        clipper: ShapeBorderClipper(shape: widget.shape),
+        child: widget.child,
+      );
+      if (!widget.enabled || widget.alpha == 0) return child;
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: widget.shape,
+          color: fill.withValues(alpha: widget.alpha),
+        ),
+        child: child,
+      );
+    }
     return _GlassRenderWidget(
       config: widget,
       ready: _ready,
@@ -347,7 +363,9 @@ class _RenderGlass extends RenderProxyBox {
   ui.Image prepare(double padding, double ratio, double alpha) {
     final cfg = data.config, source = backdrop!;
     final global = localToGlobal(Offset.zero);
-    final blur = cfg.material?.blurRadius ?? data.style.blur.small / 3;
+    final blur = MiuixRenderBudget.blur(
+      cfg.material?.blurRadius ?? data.style.blur.small / 3,
+    );
     final blendable = has('blend');
     final key = (
       source.cacheKey(global),
@@ -630,8 +648,10 @@ class _RenderGlass extends RenderProxyBox {
           : Paint(),
     );
     if (backdrop != null && backdrop!.hasContent) {
-      final ratio = (dpr / 4).clamp(.5, 1.0);
-      final blur = cfg.material?.blurRadius ?? data.style.blur.small / 3;
+      final ratio = MiuixRenderBudget.textureRatio((dpr / 4).clamp(.5, 1.0));
+      final blur = MiuixRenderBudget.blur(
+      cfg.material?.blurRadius ?? data.style.blur.small / 3,
+    );
       final padding = math.max(blur * 1.5, 24.0),
           image = prepare(padding, ratio, surfaceAlpha);
       final src = Rect.fromLTWH(

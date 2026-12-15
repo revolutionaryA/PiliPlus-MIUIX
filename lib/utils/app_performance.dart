@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart' show MiuixRenderBudget, MiuixRenderQuality;
 
 enum PerformanceMode {
   automatic('自动'),
@@ -56,6 +57,11 @@ abstract final class AppPerformance {
       }
     }
     effective = resolve(requested, lowRam: lowRam, memoryBytes: bytes);
+    MiuixRenderBudget.quality = switch (effective) {
+      PerformanceMode.lite => MiuixRenderQuality.lite,
+      PerformanceMode.balanced => MiuixRenderQuality.balanced,
+      _ => MiuixRenderQuality.full,
+    };
     final (count, budgetMiB) = switch (effective) {
       PerformanceMode.lite => (100, 48),
       PerformanceMode.balanced => (180, 80),

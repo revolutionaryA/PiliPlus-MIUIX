@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'miuix_backdrop.dart';
+import '../theme/miuix_render_budget.dart';
 
 /// 捕获子树渲染输出到 [backdrop]，供模糊组件当背景取样。对应 Kotlin `Modifier.layerBackdrop`。
 ///
@@ -114,6 +115,10 @@ class _RenderLayerBackdropCapture extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    if (!MiuixRenderBudget.captureEnabled) {
+      super.paint(context, offset);
+      return;
+    }
     _contentLayer.layer ??= _BackdropContentLayer(_scheduleCapture);
     context.pushLayer(_contentLayer.layer!, super.paint, offset);
     // 本节点是重绘边界，super.paint 会把子树画进本节点的 OffsetLayer([layer])。
@@ -124,7 +129,8 @@ class _RenderLayerBackdropCapture extends RenderProxyBox {
   bool _captureScheduled = false;
 
   void _scheduleCapture() {
-    if (_capturing ||
+    if (!MiuixRenderBudget.captureEnabled ||
+        _capturing ||
         !attached ||
         _captureScheduled ||
         !hasSize ||
@@ -143,7 +149,7 @@ class _RenderLayerBackdropCapture extends RenderProxyBox {
   void _capture() {
     final offsetLayer = layer;
     if (offsetLayer is! OffsetLayer) return;
-    final dpr = _devicePixelRatio;
+    final dpr = MiuixRenderBudget.captureRatio(_devicePixelRatio);
     _capturing = true;
     try {
       // 对本重绘边界图层做同步出图（bounds 用本地 paintBounds，pixelRatio=dpr）。
@@ -153,6 +159,13 @@ class _RenderLayerBackdropCapture extends RenderProxyBox {
       );
       final global = localToGlobal(Offset.zero);
       _backdrop.updateSnapshot(image, global, dpr);
+    } catch (error) {
+      // Some platform views or invalidated layers cannot be captured.
+      // Preserve the last valid snapshot (or the solid surface fallback).
+      assert(() {
+        debugPrint('MIUIX backdrop capture unavailable: $error');
+        return true;
+      }());
     } finally {
       _capturing = false;
     }

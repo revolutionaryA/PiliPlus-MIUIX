@@ -19,6 +19,10 @@ on:
                 default: ""
                 type: string
 
+concurrency:
+    group: build-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     validate:
         name: Analyze and test

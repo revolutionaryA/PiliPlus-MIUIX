@@ -50,6 +50,21 @@ void main() {
     expect(AppPerformance.blur(14), 14.0);
   });
 
+  test('MIUIX library budget scales capture and texture independently', () {
+    final previous = MiuixRenderBudget.quality;
+    addTearDown(() => MiuixRenderBudget.quality = previous);
+    MiuixRenderBudget.quality = MiuixRenderQuality.full;
+    expect(MiuixRenderBudget.captureRatio(3), 3);
+    expect(MiuixRenderBudget.textureRatio(1), 1);
+    MiuixRenderBudget.quality = MiuixRenderQuality.balanced;
+    expect(MiuixRenderBudget.captureRatio(3), closeTo(1.95, 0.001));
+    expect(MiuixRenderBudget.captureRatio(0.25), 0.25);
+    expect(MiuixRenderBudget.textureRatio(1), 0.75);
+    expect(MiuixRenderBudget.blur(20), 12);
+    MiuixRenderBudget.quality = MiuixRenderQuality.lite;
+    expect(MiuixRenderBudget.captureEnabled, false);
+  });
+
   group('Appearance', () {
     late Directory tmp;
     setUpAll(() async {

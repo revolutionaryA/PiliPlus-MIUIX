@@ -8,6 +8,7 @@ export 'src/theme/miuix/theme/miuix_theme.dart';
 export 'src/theme/miuix/theme/miuix_colors.dart';
 export 'src/theme/miuix/theme/miuix_text_styles.dart';
 export 'src/theme/miuix/theme/miuix_motion.dart';
+export 'src/theme/miuix/theme/miuix_render_budget.dart';
 
 // ===== 动态取色（Monet / 种子色 → 整套配色） =====
 export 'src/theme/miuix/theme/miuix_dynamic_colors.dart';
