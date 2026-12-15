@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -108,6 +110,13 @@ class _HistoryPageState extends State<HistoryPage>
                   children: [
                     ?_buildPauseTip,
                     TabBar(
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                      indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
+                      labelColor: RevPalette.of(context).text,
+                      unselectedLabelColor: RevPalette.of(context).muted,
+                      labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                       controller: _historyController.tabController,
                       onTap: (index) {
                         if (!_historyController
@@ -154,6 +163,7 @@ class _HistoryPageState extends State<HistoryPage>
   }
 
   AppBar get _buildAppBar => AppBar(
+    leading: const RevBackButton(),
     title: const Text('观看记录'),
     actions: [
       IconButton(

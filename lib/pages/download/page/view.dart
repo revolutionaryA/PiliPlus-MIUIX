@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'dart:async';
 
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
@@ -155,6 +156,7 @@ class _DownloadPagePageState extends State<DownloadPagePage>
             ctr: this,
             actions: [updateBtn()],
             child: AppBar(
+              leading: const RevBackButton(),
               title: Text(widget.seasonInfo.title),
               actions: [
                 IconButton(

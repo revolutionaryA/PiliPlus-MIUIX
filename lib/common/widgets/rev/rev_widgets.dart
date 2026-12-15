@@ -187,3 +187,18 @@ class RevSearchField extends StatelessWidget {
     );
   }
 }
+
+/// Standard circular back action for non-player pages.
+class RevBackButton extends StatelessWidget {
+  const RevBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(4),
+    child: RevIconButton(
+      icon: RevIcons.back,
+      label: '返回',
+      onPressed: () => Navigator.maybePop(context),
+    ),
+  );
+}

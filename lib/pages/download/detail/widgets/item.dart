@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'dart:async' show Timer;
 import 'dart:io' show File;
 
@@ -179,7 +180,7 @@ class DetailItem extends StatelessWidget {
     }
     if (coverUri.existsSync()) {
       cover = ClipRRect(
-        borderRadius: Style.mdRadius,
+        borderRadius: RevTokens.coverCorners,
         child: Image.file(
           coverUri,
           width: 160,
@@ -195,6 +196,7 @@ class DetailItem extends StatelessWidget {
         src: entry.cover,
         width: 160,
         height: 100,
+        borderRadius: RevTokens.coverCorners,
         isCacheWidth: entry.pageData?.isCacheWidth ?? true,
       );
     }
@@ -485,7 +487,7 @@ class DetailItem extends StatelessWidget {
           // ignore: deprecated_member_use
           year2023: true,
           minHeight: 2.5,
-          borderRadius: Style.mdRadius,
+          borderRadius: RevTokens.coverCorners,
           color: color,
           backgroundColor: highlightColor,
           value: progress,

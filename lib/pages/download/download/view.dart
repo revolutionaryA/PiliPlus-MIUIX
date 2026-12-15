@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'dart:async';
 
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
@@ -176,6 +177,7 @@ class _DownloadPageState extends State<DownloadPage>
             ctr: _controller,
             actions: [updateBtn()],
             child: AppBar(
+              leading: const RevBackButton(),
               title: const Text('离线缓存'),
               actions: [
                 IconButton(

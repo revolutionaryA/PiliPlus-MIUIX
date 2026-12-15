@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -89,6 +91,7 @@ class _FollowPageState extends State<FollowPage>
   }
 
   PreferredSizeWidget get _buildAppBar => AppBar(
+    leading: const RevBackButton(),
     title: _followController.isOwner
         ? const Text('我的关注')
         : Obx(() {
@@ -162,6 +165,13 @@ class _FollowPageState extends State<FollowPage>
         children: [
           ViewSafeArea.horizontal(
             child: TabBar(
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+              indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
+              labelColor: RevPalette.of(context).text,
+              unselectedLabelColor: RevPalette.of(context).muted,
+              labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               controller: _followController.tabController,

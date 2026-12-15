@@ -70,6 +70,7 @@ class _SearchResultPageState extends State<SearchResultPage>
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
+        leading: const RevBackButton(),
         toolbarHeight: 56,
         titleSpacing: 4,
         title: RevSearchTrigger(

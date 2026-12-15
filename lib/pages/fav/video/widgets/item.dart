@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/fav/fav_folder/list.dart';
@@ -40,6 +41,7 @@ class FavVideoItem extends StatelessWidget {
               NetworkImgLayer(
                 width: 160,
                 height: 100,
+                borderRadius: RevTokens.coverCorners,
                 src: item.cover,
               ),
               const SizedBox(width: 10),
@@ -63,7 +65,8 @@ class FavVideoItem extends StatelessWidget {
             item.title,
             textAlign: TextAlign.start,
             style: const TextStyle(
-              letterSpacing: 0.3,
+              fontSize: RevTokens.videoTitleSize,
+              height: RevTokens.videoTitleHeight,
             ),
           ),
           if (item.intro?.isNotEmpty == true)
