@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/pages/video/introduction/pgc/controller.dart';
 import 'package:PiliPlus/utils/scroll_offset_helper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +26,9 @@ class SeasonPanel extends StatelessWidget {
   }
 
   void _jumpToCurrent([_, bool anim = false]) {
-    final position = pgcController.seasonController!.position;
+    final controller = pgcController.seasonController;
+    if (controller == null || !controller.hasClients || pgcController.seasonIndex < 0) return;
+    final position = controller.position;
     final scrollOffset = calcPageItemOffset(
       index: pgcController.seasonIndex,
       itemCount: pgcController.pgcItem.seasons!.length,
@@ -34,7 +37,7 @@ class SeasonPanel extends StatelessWidget {
     if (anim) {
       position.animateTo(
         scrollOffset,
-        duration: const Duration(milliseconds: 500),
+        duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     } else {
@@ -63,10 +66,10 @@ class SeasonPanel extends StatelessWidget {
             width: kPageItemExtent,
             margin: index != seasons.length - 1 ? const .only(right: 10) : null,
             child: Material(
-              color: colorScheme.onInverseSurface,
-              borderRadius: const .all(.circular(6)),
+              color: isCurr ? RevPalette.of(context).selected : RevPalette.of(context).surface,
+              borderRadius: RevTokens.coverCorners,
               child: InkWell(
-                borderRadius: const .all(.circular(6)),
+                borderRadius: RevTokens.coverCorners,
                 onTap: () {
                   if (isCurr || pgcController.changingSeason) return;
                   pgcController.changeSeason(item.seasonId!, index).then((res) {

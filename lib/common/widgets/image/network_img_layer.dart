@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
@@ -77,19 +79,21 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isAvatar,
   }) {
     return CachedNetworkImage(
-      gaplessPlayback: true,
+      gaplessPlayback: isAvatar || isEmote,
       isCacheWidth: isCacheWidth,
       imageUrl: ImageUtils.thumbnailUrl(src, quality: quality),
       width: width,
       height: height,
       fit: fit,
       alignment: alignment,
-      fadeInDuration: fadeInDuration,
+      fadeInDuration: AppPerformance.imageFade(
+        fadeInDuration,
+        reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+      ),
       fadeInCurve: Curves.easeOutCubic,
       filterQuality: .low,
-      placeholder: (_, _) => placeHolder != null
-          ? placeHolder!()
-          : _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
+      placeholder: (_, _) => placeHolder?.call() ??
+          _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
       errorBuilder: (_, _, _) =>
           _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
       colorBlendMode: reduce ? .modulate : null,
@@ -102,24 +106,14 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isEmote,
     required bool isAvatar,
   }) {
-    final surface = ColorScheme.of(context).onInverseSurface;
+    final surface = RevPalette.of(context).surface;
     return Container(
       width: width,
       height: height,
       clipBehavior: isEmote ? .none : .antiAlias,
       decoration: BoxDecoration(
         shape: isAvatar ? .circle : .rectangle,
-        gradient: isAvatar || isEmote
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  surface.withValues(alpha: 0.48),
-                  surface.withValues(alpha: 0.24),
-                ],
-              ),
-        color: isAvatar || isEmote ? surface.withValues(alpha: 0.36) : null,
+        color: surface,
         borderRadius: isEmote || isAvatar ? null : borderRadius,
       ),
       child: isAvatar

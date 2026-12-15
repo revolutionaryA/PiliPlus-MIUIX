@@ -80,6 +80,19 @@ abstract final class AppPerformance {
       ..maximumSizeBytes = budgetMiB << 20;
   }
 
+  /// Reduce independent image animations without changing cache keys or quality.
+  static Duration imageFade(Duration requested, {required bool reduceMotion}) {
+    if (reduceMotion || effective == PerformanceMode.lite) return Duration.zero;
+    if (effective == PerformanceMode.balanced &&
+        requested > const Duration(milliseconds: 80)) {
+      return const Duration(milliseconds: 80);
+    }
+    return requested;
+  }
+
+  static bool get usePageDepth => effective == PerformanceMode.full;
+  static bool get usePageParallax => effective != PerformanceMode.lite;
+
   static bool get useRimShader => useBlur;
   static bool get useBlur => MiuixRenderBudget.captureEnabled;
   static double blur(double sigma) => MiuixRenderBudget.blur(sigma);

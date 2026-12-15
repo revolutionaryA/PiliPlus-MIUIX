@@ -375,9 +375,9 @@ class _FluidTransitionState extends State<_FluidTransition> {
       animation: secondary,
       builder: (context, child) {
         final s = secondary.value.clamp(0.0, 1.0);
-        if (s <= 0.0005) return child!;
+        if (s <= 0.0005 || !AppPerformance.usePageParallax) return child!;
         final dx = (isRtl ? 0.26 : -0.26) * s;
-        final scale = 1.0 - 0.04 * s;
+        final scale = AppPerformance.usePageDepth ? 1.0 - 0.04 * s : 1.0;
         return FractionalTranslation(
           translation: Offset(dx, 0),
           child: Transform.scale(
@@ -421,7 +421,7 @@ class _FluidTransitionState extends State<_FluidTransition> {
         );
 
         Widget decorated = child!;
-        if (cornerRadius > 0.5) {
+        if (AppPerformance.usePageDepth && cornerRadius > 0.5) {
           decorated = ClipRRect(
             borderRadius: BorderRadius.horizontal(
               left: isRtl ? Radius.zero : Radius.circular(cornerRadius),
@@ -434,7 +434,7 @@ class _FluidTransitionState extends State<_FluidTransition> {
         return FractionalTranslation(
           translation: Offset(dx, 0),
           child: DecoratedBox(
-            decoration: shadowAlpha > 0.004
+            decoration: AppPerformance.usePageDepth && shadowAlpha > 0.004
                 ? BoxDecoration(
                     boxShadow: [
                       BoxShadow(
@@ -469,10 +469,19 @@ class MiuixFluidPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (AppMotion.reduced(context)) return child;
-    if (AppMotion.style == MotionStyle.simple) {
+    final linear = route.popGestureInProgress;
+    if (AppMotion.style == MotionStyle.simple && !linear) {
       return FadeTransition(opacity: animation, child: child);
     }
-    final linear = route.popGestureInProgress;
+    if (AppPerformance.effective == PerformanceMode.lite) {
+      return SlideTransition(
+        position: animation.drive(CurveTween(curve: linear ? Curves.linear : Curves.easeOutCubic)).drive(
+          Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero),
+        ),
+        textDirection: Directionality.of(context),
+        child: child,
+      );
+    }
     return _FluidTransition(
       animation: animation,
       secondaryAnimation: secondaryAnimation,

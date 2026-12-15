@@ -168,7 +168,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (AppMotion.reduced(context)) return child;
+    if (AppMotion.reduced(context)) return _custom ? _withBackGesture(context, child) : child;
     if (!_custom) {
       return super.buildTransitions(
         context,

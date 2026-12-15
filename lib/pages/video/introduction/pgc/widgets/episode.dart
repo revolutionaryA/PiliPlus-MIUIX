@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'dart:async' show StreamSubscription;
 
 import 'package:PiliPlus/common/assets.dart';
@@ -81,16 +83,17 @@ class _EpisodePanelState extends State<EpisodePanel> {
   }
 
   void _jumpToCurrent([_, bool anim = false]) {
+    if (!mounted || !_scrollController.hasClients || _index < 0 || _index >= _episodes.length) return;
     final position = _scrollController.position;
     final scrollOffset = calcPageItemOffset(
       index: _index,
       itemCount: _episodes.length,
       viewportDimension: position.viewportDimension,
     );
-    if (anim) {
+    if (anim && !AppMotion.reduced(context)) {
       position.animateTo(
         scrollOffset,
-        duration: const Duration(milliseconds: 500),
+        duration: AppMotion.duration(300),
         curve: Curves.easeInOut,
       );
     } else {
@@ -186,10 +189,10 @@ class _EpisodePanelState extends State<EpisodePanel> {
       height: 60,
       margin: index != _episodes.length - 1 ? const .only(right: 10) : null,
       child: Material(
-        color: colorScheme.onInverseSurface,
-        borderRadius: const .all(.circular(6)),
+        color: isCurr ? RevPalette.of(context).selected : RevPalette.of(context).surface,
+        borderRadius: RevTokens.coverCorners,
         child: InkWell(
-          borderRadius: const .all(.circular(6)),
+          borderRadius: RevTokens.coverCorners,
           onTap: () {
             if (isCurr) return;
             if (item.badge == '会员' && !_isVip) {

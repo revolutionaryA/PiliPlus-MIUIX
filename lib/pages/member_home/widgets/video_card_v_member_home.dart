@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -81,12 +83,10 @@ class VideoCardVMemberHome extends StatelessWidget {
       aid: videoItem.param,
       bvid: videoItem.bvid,
     );
-    return Card(
-      child: InkWell(
+    return RevMediaSurface(
         onTap: onPushDetail,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        borderRadius: const .all(.circular(12)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -97,7 +97,7 @@ class VideoCardVMemberHome extends StatelessWidget {
                   aspectRatio: Style.aspectRatio,
                   child: NetworkImgLayer.adaptive(
                     src: videoItem.cover,
-                    borderRadius: const .vertical(top: .circular(12)),
+                    borderRadius: RevTokens.coverCorners,
                   ),
                 ),
                 if (videoItem.duration > 0)
@@ -136,7 +136,6 @@ class VideoCardVMemberHome extends StatelessWidget {
             content(context),
           ],
         ),
-      ),
     );
   }
 
@@ -148,9 +147,7 @@ class VideoCardVMemberHome extends StatelessWidget {
           '${videoItem.title}\n',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            height: 1.38,
-          ),
+          style: RevMediaText.title(context),
         ),
       ),
     );
