@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -21,10 +23,7 @@ class PgcCardVPgcIndex extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shape: const RoundedRectangleBorder(borderRadius: Style.mdRadius),
-      child: InkWell(
-        borderRadius: Style.mdRadius,
+    return RevMediaSurface(
         onTap: () => PageUtils.viewPgc(seasonId: item.seasonId),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
@@ -38,7 +37,7 @@ class PgcCardVPgcIndex extends StatelessWidget {
                   aspectRatio: Style.aspectRatio3x4,
                   child: NetworkImgLayer.adaptive(
                     src: item.cover,
-                    borderRadius: Style.mdRadius,
+                    borderRadius: RevTokens.coverCorners,
                   ),
                 ),
                 PBadge(
@@ -61,7 +60,6 @@ class PgcCardVPgcIndex extends StatelessWidget {
             content(context),
           ],
         ),
-      ),
     );
   }
 
@@ -69,7 +67,7 @@ class PgcCardVPgcIndex extends StatelessWidget {
     final theme = Theme.of(context);
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 5, 0, 3),
+        padding: const EdgeInsets.fromLTRB(2, 5, 0, 3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -77,7 +75,8 @@ class PgcCardVPgcIndex extends StatelessWidget {
               item.title!,
               textAlign: TextAlign.start,
               style: const TextStyle(
-                letterSpacing: 0.3,
+                fontSize: RevTokens.videoTitleSize,
+                fontWeight: FontWeight.w400,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

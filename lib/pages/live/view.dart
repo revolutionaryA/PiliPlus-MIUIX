@@ -65,7 +65,7 @@ class _LivePageState extends State<LivePage>
           slivers: [
             Obx(() => _buildTop(controller.topState.value)),
             Obx(() => _buildBody(controller.loadingState.value)),
-            const SliverPadding(padding: .only(bottom: 100)),
+            const SliverPadding(padding: .only(bottom: 12)),
           ],
         ),
       ),

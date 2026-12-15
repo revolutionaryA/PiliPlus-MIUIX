@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -32,23 +34,23 @@ class LiveCardVApp extends StatelessWidget {
     );
     return Stack(
       children: [
-        Card(
-          child: InkWell(
+        RevMediaSurface(
             onTap: () => PageUtils.toLiveRoom(item.roomid),
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                Stack(
+                ClipRRect(
+                  borderRadius: RevTokens.coverCorners,
+                  child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     AspectRatio(
                       aspectRatio: Style.aspectRatio,
                       child: NetworkImgLayer.adaptive(
                         src: showFirstFrame ? item.systemCover : item.cover,
-                        borderRadius: const .vertical(top: .circular(12)),
+                        borderRadius: RevTokens.coverCorners,
                       ),
                     ),
                     Positioned(
@@ -58,11 +60,11 @@ class LiveCardVApp extends StatelessWidget {
                       child: videoStat(),
                     ),
                   ],
+                  ),
                 ),
                 liveContent(theme),
               ],
             ),
-          ),
         ),
         if (!item.feedback.isNullOrEmpty)
           Positioned(
@@ -153,18 +155,19 @@ class LiveCardVApp extends StatelessWidget {
   Widget liveContent(ThemeData theme) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 8, 5, 4),
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Text(
               item.title.toString(),
               textAlign: TextAlign.start,
-              style: const TextStyle(letterSpacing: 0.3),
+              style: const TextStyle(fontSize: RevTokens.videoTitleSize, height: RevTokens.videoTitleHeight, fontWeight: FontWeight.w400),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
+            const SizedBox(height: 4),
             Text(
               item.uname.toString(),
               textAlign: TextAlign.start,
