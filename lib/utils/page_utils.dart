@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/rev_motion.dart';
 import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/gallery_viewer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero_dialog_route.dart';
@@ -14,7 +15,6 @@ import 'package:PiliPlus/models_new/pgc/pgc_info_model/episode.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
-import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/contact/view.dart';
 import 'package:PiliPlus/pages/fav_panel/view.dart';
 import 'package:PiliPlus/pages/share/view.dart';
@@ -466,7 +466,10 @@ abstract final class PageUtils {
       return null;
     }
     return Get.key.currentState!.push(
-      PublishRoute(
+      RevSurfaceRoute<void>(
+        kind: RevSurfaceKind.playerPanel,
+        reduceMotion: RevMotionPolicy.of(context).reduceMotion,
+        scrim: const Color(0x80000000),
         pageBuilder: (_, _, _) => SafeArea(
           child: VideoSheetLayout(
             maxWidth: maxWidth,
@@ -474,21 +477,6 @@ abstract final class PageUtils {
             child: child,
           ),
         ),
-        transitionDuration: const Duration(milliseconds: 350),
-        transitionBuilder: (context, animation, secondaryAnimation, child) {
-          final begin = MediaQuery.isPortraitOf(context)
-              ? const Offset(0.0, 1.0)
-              : const Offset(1.0, 0.0);
-          return SlideTransition(
-            position: animation.drive(
-              Tween<Offset>(
-                begin: begin,
-                end: Offset.zero,
-              ).chain(CurveTween(curve: Curves.easeInOut)),
-            ),
-            child: child,
-          );
-        },
         settings: RouteSettings(arguments: Get.arguments),
       ),
     );

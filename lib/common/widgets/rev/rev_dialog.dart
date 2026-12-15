@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/press_feedback.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,7 +90,9 @@ class RevDialogPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return FilledButton(
+    return RevPressFeedback(
+      enabled: onPressed != null,
+      child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: isDestructive ? scheme.error : palette.text,
@@ -99,6 +102,7 @@ class RevDialogPrimaryButton extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       child: Text(text, textAlign: TextAlign.center),
+      ),
     );
   }
 }
@@ -119,7 +123,9 @@ class RevDialogSecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
-    return OutlinedButton(
+    return RevPressFeedback(
+      enabled: onPressed != null,
+      child: OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor: textColor ?? palette.text,
@@ -129,6 +135,7 @@ class RevDialogSecondaryButton extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       child: Text(text, textAlign: TextAlign.center),
+      ),
     );
   }
 }

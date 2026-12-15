@@ -1,5 +1,4 @@
 import 'package:flutter_miuix/miuix.dart' show miuixHapticsEnabled;
-import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -45,9 +44,6 @@ class _SliderDialogState extends State<SliderDialog> {
         .toPrecision(widget.precise)
         .clamp(widget.min, widget.max);
     if (next == _tempValue) return;
-    if (widget.qualityPresets && miuixHapticsEnabled()) {
-      HapticFeedback.selectionClick();
-    }
     setState(() => _tempValue = next);
   }
 
@@ -61,26 +57,12 @@ class _SliderDialogState extends State<SliderDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedSwitcher(
-              duration: AppMotion.duration(160),
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, .25),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: Text(
-                '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
-                key: ValueKey(_tempValue),
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.tertiary,
-                ),
+            Text(
+              '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: scheme.tertiary,
               ),
             ),
             const SizedBox(height: 16),
@@ -102,7 +84,12 @@ class _SliderDialogState extends State<SliderDialog> {
                     100: '高清',
                   }.entries)
                     TextButton(
-                      onPressed: () => _change(entry.key.toDouble()),
+                      onPressed: () {
+                        if (_tempValue != entry.key && miuixHapticsEnabled()) {
+                          HapticFeedback.selectionClick();
+                        }
+                        _change(entry.key.toDouble());
+                      },
                       style: TextButton.styleFrom(
                         foregroundColor: _tempValue == entry.key
                             ? scheme.tertiary

@@ -67,6 +67,9 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
       }
       setState(() => _entrySettled = true);
     });
+    // Status may change outside an active ticker (e.g. a direct jump).
+    // Registering a post-frame callback alone does not schedule a frame.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _restart() {

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/rev_motion.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
@@ -980,8 +981,10 @@ Future<void> showMiuixActionSheet({
 }) {
   final miuixTheme = MiuixTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<void>(
-    MiuixSpringSheetRoute<void>(
-      builder: (sheetContext) {
+    RevSurfaceRoute<void>(
+      kind: RevSurfaceKind.actionSheet,
+      reduceMotion: RevMotionPolicy.of(context).reduceMotion,
+      pageBuilder: (sheetContext, _, _) {
         return MiuixTheme(
           data: miuixTheme,
           child: _MiuixActionSheetBody(

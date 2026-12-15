@@ -31,6 +31,7 @@ abstract final class RevMotionTokens {
   static const hero = RevSpringSpec(response: .36, dampingRatio: .95);
   static const navigation = RevSpringSpec(response: .28, dampingRatio: .88);
   static const sheet = RevSpringSpec(response: .32, dampingRatio: .92);
+  static const dialog = RevSpringSpec(response: .26, dampingRatio: .98);
   static const micro = RevSpringSpec(response: .18, dampingRatio: .85);
 
   static const tabContentDuration = Duration(milliseconds: 160);

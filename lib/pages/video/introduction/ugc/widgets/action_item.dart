@@ -1,5 +1,5 @@
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
+import 'package:PiliPlus/common/motion/rev_motion.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/triple_widget.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -49,13 +49,18 @@ class ActionItem extends StatelessWidget {
       semanticLabel: semanticsLabel,
     );
 
-    if (selectIcon != null && !AppMotion.reduced(context)) {
+    final policy = RevMotionPolicy.of(context);
+    if (selectIcon != null && !policy.reduceMotion) {
       child = AnimatedSwitcher(
-        duration: AppMotion.duration(280),
-        switchInCurve: AppMotion.curve(MiuixSpringCurve.bouncy),
-        transitionBuilder: (icon, animation) => ScaleTransition(
-          scale: Tween<double>(begin: .72, end: 1).animate(animation),
-          child: icon,
+        duration: const Duration(milliseconds: 140),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (icon, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: .94, end: 1).animate(animation),
+            child: icon,
+          ),
         ),
         child: KeyedSubtree(key: ValueKey(selectStatus), child: child),
       );
@@ -91,15 +96,18 @@ class ActionItem extends StatelessWidget {
         child: expand
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [child, _buildText(theme, AppMotion.reduced(context))],
+                children: [child, _buildText(theme)],
               )
             : child,
       ),
     );
+    if (!_isThumbsUp && (onTap != null || onLongPress != null)) {
+      child = RevPressFeedback(child: child);
+    }
     return expand ? Expanded(child: child) : child;
   }
 
-  Widget _buildText(ThemeData theme, bool reduced) {
+  Widget _buildText(ThemeData theme) {
     final hasText = text != null;
     final child = Text(
       hasText ? text! : '-',
@@ -111,22 +119,6 @@ class ActionItem extends StatelessWidget {
         fontSize: theme.textTheme.labelSmall!.fontSize,
       ),
     );
-    if (hasText && !reduced) {
-      return AnimatedSwitcher(
-        duration: AppMotion.duration(220),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, .28),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        ),
-        child: child,
-      );
-    }
     return child;
   }
 }
