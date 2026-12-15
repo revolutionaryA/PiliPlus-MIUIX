@@ -173,7 +173,7 @@ jobs:
             - name: Reject overwriting the published beta1
               if: ${{ env.RELEASE_TAG == 'beta1' }}
               run: |
-                  echo "::error::beta1 belongs to the legacy build. Choose a new release tag for PiliRev."
+                  echo "::error::beta1 is retired. Choose a new release tag for PiliRev."
                   exit 1
 
             - name: Publish release

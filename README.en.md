@@ -3,7 +3,7 @@
   <h1>PiliRev</h1>
   <p>A modern, configurable Bilibili client for Android</p>
 
-  <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="Development" src="https://img.shields.io/badge/Status-development-666666" /></a>
   <img alt="Android" src="https://img.shields.io/badge/Platform-Android-34A853?logo=android&logoColor=white" />
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter" />
   <a href="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml/badge.svg?branch=main" /></a>
@@ -15,11 +15,11 @@
 
 PiliRev is an Android-focused video client based on [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). Its new visual direction uses neutral colors, rounded outline icons, pill controls and restrained blur while retaining a video-first layout and the existing playback features.
 
-**The existing beta1 APKs are a prerelease under the former name.** The PiliRev UI migration is in preparation; source branding and the design foundations do not mean a new APK has been released. See the [UI refactor roadmap](docs/pilirev-ui-refactor.md).
+**The legacy beta1 release is being retired.** The PiliRev UI migration is in preparation; no new public APK is available yet. See the [UI refactor roadmap](docs/pilirev-ui-refactor.md).
 
 ## Download
 
-Visit [Releases](https://github.com/revolutionaryA/PiliRev/releases) for the beta1 prerelease and APKs. If it is not available yet, check [Actions](https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml).
+Visit [Releases](https://github.com/revolutionaryA/PiliRev/releases) for future releases. During development, check [Actions](https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml).
 
 | Architecture | Device |
 | --- | --- |
@@ -29,7 +29,7 @@ Visit [Releases](https://github.com/revolutionaryA/PiliRev/releases) for the bet
 
 Verify APKs using the release's `SHA256SUMS.txt`. The package ID is `io.piliplus.miuix`, allowing coexistence with upstream. Updating an existing installation also requires matching signatures. Back up settings before testing.
 
-## Existing beta1 features (retained during migration)
+## Existing features (retained during migration)
 
 - **Liquid glass:** GPU rim highlights, frosted floating navigation, dialogs and continuous corners.
 - **Spring motion:** elastic transitions, interactive edge-swipe back, liquid tabs and video cover transitions.
@@ -71,7 +71,7 @@ flutter test --no-pub
 flutter build apk --release --split-per-abi --no-pub
 ```
 
-See the [Build workflow](.github/workflows/build.yml) for Linux test dependencies and release metadata generation. Pull requests and main pushes run validation. The source version is `2.2.1-beta1`; the release tag is `beta1`.
+See the [Build workflow](.github/workflows/build.yml) for Linux test dependencies and release metadata generation. Pull requests and main pushes run validation. The source retains the historical version `2.2.1-beta1`, which does not indicate an available release.
 
 ## Credits
 
