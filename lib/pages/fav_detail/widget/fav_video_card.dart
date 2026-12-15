@@ -179,7 +179,7 @@ class FavVideoCardH extends StatelessWidget {
                     color: colorScheme.outline,
                   ),
                 ),
-              const Spacer(),
+              const SizedBox(height: 5),
               Text(
                 '${DateFormatUtils.dateFormat(item.favTime)} ${item.upper?.name}',
                 maxLines: 1,

@@ -350,7 +350,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                         overflow: .ellipsis,
                                       ),
                                     ),
-                                    BiliUtils.levelPicture(
+                                    if (controller.isLogin && hasLevel) BiliUtils.levelPicture(
                                       levelInfo?.currentLevel ?? 0,
                                       isSeniorMember:
                                           userInfo.isSeniorMember == 1,
@@ -378,7 +378,9 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   ],
                                 ),
                                 const SizedBox(height: 6),
-                                Text.rich(
+                                if (!controller.isLogin)
+                                  Text('登录后同步收藏与观看记录', style: TextStyle(color: RevPalette.of(context).muted, fontSize: 12))
+                                else Text.rich(
                                   TextSpan(
                                     children: [
                                       TextSpan(
@@ -407,7 +409,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   ),
                                 ),
                                 const SizedBox(height: 5),
-                                ConstrainedBox(
+                                if (controller.isLogin && hasLevel) ConstrainedBox(
                                   constraints: const BoxConstraints(
                                     maxWidth: 210,
                                   ),

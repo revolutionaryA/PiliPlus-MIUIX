@@ -86,7 +86,7 @@ class FavVideoItem extends StatelessWidget {
               color: color,
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: 5),
           Text(
             BiliUtils.isPublicFavText(item.attr),
             style: TextStyle(

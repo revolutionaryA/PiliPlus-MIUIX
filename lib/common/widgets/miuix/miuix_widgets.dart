@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
@@ -680,115 +681,47 @@ class MiuixDialogShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = MiuixTheme.of(context);
-    final colors = theme.colors;
-    final isDark = theme.brightness == Brightness.dark;
-
-    return MiuixSpringDialogEntrance(
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(30)),
-              ),
-              shadows: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.08),
-                  blurRadius: 32,
-                  spreadRadius: -4,
-                  offset: const Offset(0, 14),
-                ),
+    final palette = RevPalette.of(context);
+    return Dialog(
+      backgroundColor: palette.surface,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(28)),
+        side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                Text(title!, textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: palette.text))
+              else if (titleWidget != null)
+                DefaultTextStyle.merge(textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: palette.text),
+                  child: titleWidget!),
+              if (summary != null) ...[
+                const SizedBox(height: 8),
+                Text(summary!, textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, height: 1.4, color: palette.muted)),
               ],
-            ),
-            child: MiuixLiquidRimOverlay(
-              cornerRadius: 30,
-              intensity: 0.12,
-              child: ClipPath(
-                clipper: const ShapeBorderClipper(
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(30)),
-                  ),
-                ),
-                child: BackdropFilter(
-                  enabled: AppPerformance.useBlur,
-                  filter: ImageFilter.blur(
-                    sigmaX: AppPerformance.blur(14),
-                    sigmaY: AppPerformance.blur(14),
-                  ),
-                  child: Material(
-                    color: AppPerformance.tint(colors.background.withValues(
-                      alpha: isDark ? 0.86 : 0.92,
-                    )),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (title != null)
-                            Text(
-                              title!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                                color: colors.onBackground,
-                              ),
-                            )
-                          else if (titleWidget != null)
-                            DefaultTextStyle.merge(
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                                color: colors.onBackground,
-                              ),
-                              child: titleWidget!,
-                            ),
-                          if (summary != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              summary!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                color: colors.onSurfaceVariantSummary,
-                                height: 1.45,
-                              ),
-                            ),
-                          ],
-                          if (content != null)
-                            Flexible(
-                              child: Padding(
-                                padding: contentPadding,
-                                child: content,
-                              ),
-                            ),
-                          if (actions != null && actions!.isNotEmpty) ...[
-                            const SizedBox(height: 18),
-                            Row(
-                              children: [
-                                for (int i = 0; i < actions!.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 10),
-                                  Expanded(child: actions![i]),
-                                ],
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+              if (content != null)
+                Flexible(child: Padding(padding: contentPadding, child: content)),
+              if (actions != null && actions!.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Row(children: [
+                  for (var i = 0; i < actions!.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: actions![i]),
+                  ],
+                ]),
+              ],
+            ],
           ),
         ),
       ),
@@ -811,26 +744,18 @@ class MiuixDialogPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    final colors = isDestructive
-        ? MiuixButtonColors(
-            color: miuix.error,
-            disabledColor: miuix.error.withValues(alpha: 0.4),
-            contentColor: miuix.onError,
-            disabledContentColor: miuix.onError.withValues(alpha: 0.6),
-          )
-        : MiuixButtonDefaults.buttonColorsPrimary(context);
-    return MiuixTextButton(
-      text,
+    final palette = RevPalette.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return FilledButton(
       onPressed: onPressed,
-      colors: colors,
-      cornerRadius: 14,
-      minHeight: 44,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      textStyle: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
+      style: FilledButton.styleFrom(
+        backgroundColor: isDestructive ? scheme.error : palette.text,
+        foregroundColor: isDestructive ? scheme.onError : palette.background,
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        shape: const StadiumBorder(),
       ),
+      child: Text(text, textAlign: TextAlign.center),
     );
   }
 }
@@ -850,26 +775,17 @@ class MiuixDialogSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaults = MiuixButtonDefaults.buttonColors(context);
-    final colors = textColor == null
-        ? defaults
-        : MiuixButtonColors(
-            color: defaults.color,
-            disabledColor: defaults.disabledColor,
-            contentColor: textColor!,
-            disabledContentColor: defaults.disabledContentColor,
-          );
-    return MiuixTextButton(
-      text,
+    final palette = RevPalette.of(context);
+    return OutlinedButton(
       onPressed: onPressed,
-      colors: colors,
-      cornerRadius: 14,
-      minHeight: 44,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      textStyle: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: textColor ?? palette.text,
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        side: BorderSide(color: palette.outline),
+        shape: const StadiumBorder(),
       ),
+      child: Text(text, textAlign: TextAlign.center),
     );
   }
 }

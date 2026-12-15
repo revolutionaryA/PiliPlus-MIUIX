@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/dial_prefix.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -152,7 +154,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Text(
                   url,
                   style: theme.textTheme.labelSmall!.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    color: RevPalette.of(context).muted,
                   ),
                 ),
               ),
@@ -164,7 +166,7 @@ class _LoginPageState extends State<LoginPage> {
           child: Text(
             '请务必在 ${Constants.appName} 开源仓库等可信渠道下载安装。',
             style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              color: RevPalette.of(context).muted,
             ),
           ),
         ),
@@ -198,7 +200,7 @@ class _LoginPageState extends State<LoginPage> {
             inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.cookie_outlined),
-              border: const UnderlineInputBorder(),
+              border: const OutlineInputBorder(borderRadius: RevTokens.surfaceCorners, borderSide: BorderSide.none),
               labelText: 'Cookie',
               suffixIcon: IconButton(
                 onPressed: _loginPageCtr.cookieTextController.clear,
@@ -207,7 +209,8 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-        OutlinedButton.icon(
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: RevPalette.of(context).text, foregroundColor: RevPalette.of(context).background, minimumSize: const Size(140, 48), shape: const StadiumBorder()),
           onPressed: _loginPageCtr.loginByCookie,
           icon: const Icon(Icons.login),
           label: const Text('登录'),
@@ -239,7 +242,7 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.account_box),
-                    border: const UnderlineInputBorder(),
+                    border: const OutlineInputBorder(borderRadius: RevTokens.surfaceCorners, borderSide: BorderSide.none),
                     labelText: '账号',
                     hintText: '邮箱/手机号',
                     suffixIcon: IconButton(
@@ -258,7 +261,7 @@ class _LoginPageState extends State<LoginPage> {
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.password),
-                    border: const UnderlineInputBorder(),
+                    border: const OutlineInputBorder(borderRadius: RevTokens.surfaceCorners, borderSide: BorderSide.none),
                     labelText: '密码',
                     suffixIcon: IconButton(
                       onPressed: _loginPageCtr.passwordTextController.clear,
@@ -342,7 +345,8 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(width: 20),
           ],
         ),
-        OutlinedButton.icon(
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: RevPalette.of(context).text, foregroundColor: RevPalette.of(context).background, minimumSize: const Size(140, 48), shape: const StadiumBorder()),
           onPressed: _loginPageCtr.loginByPassword,
           icon: const Icon(Icons.login),
           label: const Text('登录'),
@@ -357,7 +361,7 @@ class _LoginPageState extends State<LoginPage> {
             '请务必在 ${Constants.appName} 开源仓库等可信渠道下载安装。',
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              color: RevPalette.of(context).muted,
             ),
           ),
         ),
@@ -374,10 +378,9 @@ class _LoginPageState extends State<LoginPage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: DecoratedBox(
-            decoration: UnderlineTabIndicator(
-              borderSide: BorderSide(
-                color: theme.colorScheme.outline.withValues(alpha: 0.4),
-              ),
+            decoration: BoxDecoration(
+              color: RevPalette.of(context).surface,
+              borderRadius: RevTokens.surfaceCorners,
             ),
             child: Row(
               children: [
@@ -438,7 +441,10 @@ class _LoginPageState extends State<LoginPage> {
                       FilteringTextInputFormatter.digitsOnly,
                     ],
                     decoration: InputDecoration(
+                      filled: false,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       labelText: '手机号',
                       suffixIcon: IconButton(
                         onPressed: _loginPageCtr.telTextController.clear,
@@ -454,10 +460,9 @@ class _LoginPageState extends State<LoginPage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: DecoratedBox(
-            decoration: UnderlineTabIndicator(
-              borderSide: BorderSide(
-                color: theme.colorScheme.outline.withValues(alpha: 0.4),
-              ),
+            decoration: BoxDecoration(
+              color: RevPalette.of(context).surface,
+              borderRadius: RevTokens.surfaceCorners,
             ),
             child: Row(
               children: [
@@ -466,7 +471,10 @@ class _LoginPageState extends State<LoginPage> {
                     controller: _loginPageCtr.smsCodeTextController,
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.sms_outlined),
+                      filled: false,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       labelText: '验证码',
                     ),
                     keyboardType: TextInputType.number,
@@ -493,7 +501,8 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
         const SizedBox(height: 20),
-        OutlinedButton.icon(
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: RevPalette.of(context).text, foregroundColor: RevPalette.of(context).background, minimumSize: const Size(140, 48), shape: const StadiumBorder()),
           onPressed: _loginPageCtr.loginBySmsCode,
           icon: const Icon(Icons.login),
           label: const Text('登录'),
@@ -507,7 +516,7 @@ class _LoginPageState extends State<LoginPage> {
             '请务必在 ${Constants.appName} 开源仓库等可信渠道下载安装。',
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              color: RevPalette.of(context).muted,
             ),
           ),
         ),
@@ -519,10 +528,9 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: '关闭',
-          icon: const Icon(Icons.close_outlined),
-          onPressed: Get.back,
+        leading: Padding(
+          padding: const EdgeInsets.all(4),
+          child: RevIconButton(icon: Icons.close_rounded, label: '关闭', onPressed: Get.back),
         ),
         title: Row(
           children: [
@@ -532,6 +540,10 @@ class _LoginPageState extends State<LoginPage> {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: TabBar(
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                    indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
+                    dividerColor: Colors.transparent,
                     isScrollable: true,
                     dividerHeight: 0,
                     tabs: const [
@@ -574,6 +586,10 @@ class _LoginPageState extends State<LoginPage> {
         children: [
           if (isPortrait)
             TabBar(
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                    indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
+                    dividerColor: Colors.transparent,
               tabs: const [
                 Tab(icon: Icon(Icons.password), text: '密码'),
                 Tab(icon: Icon(Icons.sms_outlined), text: '短信'),

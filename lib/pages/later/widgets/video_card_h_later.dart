@@ -117,11 +117,11 @@ class VideoCardHLater extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 5),
                     stat,
                   ]
                 : [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         videoItem.title!,
                         style: TextStyle(

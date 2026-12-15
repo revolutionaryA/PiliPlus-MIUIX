@@ -84,17 +84,12 @@ class _SliderDialogState extends State<SliderDialog> {
               ),
             ),
             const SizedBox(height: 16),
-            MiuixSlider(
+            Slider(
               value: _tempValue,
-              hapticEffect: widget.qualityPresets
-                  ? MiuixSliderHapticEffect.none
-                  : MiuixSliderDefaults.defaultHapticEffect,
               min: widget.min,
               max: widget.max,
-              steps: widget.divisions != null && widget.divisions! > 1
-                  ? widget.divisions! - 1
-                  : 0,
-              onValueChanged: _change,
+              divisions: widget.divisions != null && widget.divisions! > 1 ? widget.divisions! : null,
+              onChanged: _change,
             ),
             if (widget.qualityPresets) ...[
               const SizedBox(height: 12),

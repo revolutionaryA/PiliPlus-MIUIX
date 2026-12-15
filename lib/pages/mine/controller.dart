@@ -50,45 +50,12 @@ class MineController extends GetxController with AccountMixin {
       (Accounts.account.isNotEmpty && !Accounts.heartbeat.isLogin).obs;
 
   late final list = <MineAction>[
-    (
-      icon: Icons.bookmark_border_rounded,
-      title: '我的收藏',
-      onTap: () {
-        if (isLogin) Get.toNamed('/fav');
-      },
-    ),
-    (
-      icon: Icons.download_outlined,
-      title: '离线缓存',
-      onTap: () => Get.toNamed('/download'),
-    ),
-    (
-      icon: Icons.history_rounded,
-      title: '观看记录',
-      onTap: () {
-        if (isLogin) {
-          Get.toNamed('/history');
-        }
-      },
-    ),
-    (
-      icon: Icons.subscriptions_outlined,
-      title: '我的订阅',
-      onTap: () {
-        if (isLogin) {
-          Get.toNamed('/subscription');
-        }
-      },
-    ),
-    (
-      icon: Icons.watch_later_outlined,
-      title: '稍后再看',
-      onTap: () {
-        if (isLogin) {
-          Get.toNamed('/later');
-        }
-      },
-    ),
+    (icon: Icons.history_rounded, title: '观看记录', onTap: () { if (isLogin) Get.toNamed('/history'); else onLogin(); }),
+    (icon: Icons.bookmark_border_rounded, title: '我的收藏', onTap: () { if (isLogin) Get.toNamed('/fav'); else onLogin(); }),
+    (icon: Icons.watch_later_outlined, title: '稍后再看', onTap: () { if (isLogin) Get.toNamed('/later'); else onLogin(); }),
+    (icon: Icons.download_outlined, title: '离线缓存', onTap: () => Get.toNamed('/download')),
+    (icon: Icons.people_outline_rounded, title: '我的关注', onTap: () { if (isLogin) push('follow'); else onLogin(); }),
+    (icon: Icons.subscriptions_outlined, title: '我的订阅', onTap: () { if (isLogin) Get.toNamed('/subscription'); else onLogin(); }),
   ];
 
   late final Set<MineTabType> mineTabs;

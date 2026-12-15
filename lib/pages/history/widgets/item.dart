@@ -190,7 +190,7 @@ class HistoryItem extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-          const Spacer(),
+          const SizedBox(height: 5),
           if (item.authorName?.isNotEmpty == true)
             Text(
               item.authorName!,

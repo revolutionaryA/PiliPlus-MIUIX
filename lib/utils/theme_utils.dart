@@ -189,12 +189,12 @@ abstract final class ThemeUtils {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        elevation: 8,
-        color: miuix.background,
+        elevation: 1,
+        color: miuix.surfaceContainer,
         shadowColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
         surfaceTintColor: Colors.transparent,
         shape: RoundedSuperellipseBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(24)),
           side: BorderSide(
             color: miuix.dividerLine.withValues(alpha: isDark ? 0.55 : 0.4),
             width: 0.5,
@@ -233,9 +233,9 @@ abstract final class ThemeUtils {
       dialogTheme: DialogThemeData(
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: miuix.background,
+        backgroundColor: miuix.surfaceContainer,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(26)),
+          borderRadius: BorderRadius.all(Radius.circular(28)),
         ),
         titleTextStyle: TextStyle(
           fontSize: 17,
@@ -255,8 +255,8 @@ abstract final class ThemeUtils {
       bottomSheetTheme: BottomSheetThemeData(
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: miuix.background,
-        modalBackgroundColor: miuix.background,
+        backgroundColor: miuix.surfaceContainer,
+        modalBackgroundColor: miuix.surfaceContainer,
         dragHandleColor: miuix.onSurfaceVariantSummary.withValues(alpha: 0.28),
         dragHandleSize: const Size(40, 4),
         shape: const RoundedSuperellipseBorder(
@@ -268,7 +268,7 @@ abstract final class ThemeUtils {
         year2023: false,
         activeTrackColor: miuix.primary,
         inactiveTrackColor: miuix.sliderBackground,
-        thumbColor: miuix.onPrimary,
+        thumbColor: miuix.primary,
         overlayColor: miuix.primary.withValues(alpha: 0.12),
       ),
       tooltipTheme: TooltipThemeData(
@@ -444,11 +444,11 @@ abstract final class ThemeUtils {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        elevation: 4,
-        highlightElevation: 2,
-        backgroundColor: miuix.primary,
-        foregroundColor: miuix.onPrimary,
-        shape: const StadiumBorder(),
+        elevation: 0,
+        highlightElevation: 0,
+        backgroundColor: miuix.surfaceContainer,
+        foregroundColor: miuix.onSurface,
+        shape: StadiumBorder(side: BorderSide(color: miuix.dividerLine)),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {

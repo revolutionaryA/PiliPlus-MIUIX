@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/style.dart';
@@ -128,6 +130,7 @@ class _MemberPageState extends State<MemberPage> {
     }
     return [
       SliverAppBar(
+        leading: const RevBackButton(),
         pinned: true,
         actions: _actions(),
         title: GestureDetector(
@@ -169,9 +172,10 @@ class _MemberPageState extends State<MemberPage> {
                               controller: _userController.tabController,
                               tabs: _userController.tabs,
                               onTap: _userController.onTapTab,
-                              dividerColor: colorScheme.outline.withValues(
-                                alpha: 0.2,
-                              ),
+                              dividerColor: Colors.transparent,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              indicatorPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                              indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
                             ),
                           ),
                         Expanded(child: _buildBody),
