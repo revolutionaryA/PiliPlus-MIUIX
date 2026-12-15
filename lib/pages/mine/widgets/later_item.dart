@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/later/list.dart';
 import 'package:PiliPlus/pages/later/widgets/video_card_h_later.dart'
@@ -29,6 +31,7 @@ class MineLaterItem extends StatelessWidget {
                 src: item.pic,
                 width: 180,
                 height: 110,
+                borderRadius: RevTokens.coverCorners,
               ),
               ?item.label,
               ...item.progressIndicator(ColorScheme.of(context)),
@@ -36,10 +39,10 @@ class MineLaterItem extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            ' ${item.title}',
+            item.title,
             maxLines: 2,
             overflow: .ellipsis,
-            style: const TextStyle(height: 1.42, letterSpacing: 0.3),
+            style: RevMediaText.title(context),
           ),
         ],
       ),

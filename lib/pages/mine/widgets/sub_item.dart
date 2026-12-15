@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/sub/sub/list.dart';
@@ -34,6 +36,7 @@ class MineSubItem extends StatelessWidget {
                   src: item.cover,
                   width: 180,
                   height: 110,
+                borderRadius: RevTokens.coverCorners,
                 ),
               ),
               PBadge(right: 6, top: 6, text: label),
@@ -41,10 +44,10 @@ class MineSubItem extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            ' ${item.title}',
+            item.title,
             maxLines: 2,
             overflow: .ellipsis,
-            style: const TextStyle(height: 1.42, letterSpacing: 0.3),
+            style: RevMediaText.title(context),
           ),
         ],
       ),

@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -52,12 +51,19 @@ class MineController extends GetxController with AccountMixin {
 
   late final list = <MineAction>[
     (
-      icon: CustomIcons.folderDownloadOutline,
+      icon: Icons.bookmark_border_rounded,
+      title: '我的收藏',
+      onTap: () {
+        if (isLogin) Get.toNamed('/fav');
+      },
+    ),
+    (
+      icon: Icons.download_outlined,
       title: '离线缓存',
       onTap: () => Get.toNamed('/download'),
     ),
     (
-      icon: CustomIcons.history,
+      icon: Icons.history_rounded,
       title: '观看记录',
       onTap: () {
         if (isLogin) {
@@ -66,7 +72,7 @@ class MineController extends GetxController with AccountMixin {
       },
     ),
     (
-      icon: CustomIcons.subscriptions_outlined,
+      icon: Icons.subscriptions_outlined,
       title: '我的订阅',
       onTap: () {
         if (isLogin) {
@@ -75,7 +81,7 @@ class MineController extends GetxController with AccountMixin {
       },
     ),
     (
-      icon: CustomIcons.watch_later_outlined,
+      icon: Icons.watch_later_outlined,
       title: '稍后再看',
       onTap: () {
         if (isLogin) {
