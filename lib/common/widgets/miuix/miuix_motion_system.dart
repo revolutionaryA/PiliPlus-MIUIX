@@ -293,114 +293,149 @@ class _LiquidRimPainter extends CustomPainter {
 ///   corner morphing during travel, and a soft ambient left edge shadow.
 /// - Background page recedes with -26% parallax, subtle 0.968 depth scale, and
 ///   a soft darkening veil — while keeping 1:1 interactive swipe-back gestures.
-Widget _buildFluidTransition({
-  required BuildContext context,
-  required Animation<double> animation,
-  required Animation<double> secondaryAnimation,
-  required Widget child,
-  bool linearTransition = false,
-}) {
-  final isRtl = Directionality.of(context) == TextDirection.rtl;
-  final primaryCurve = linearTransition
-      ? Curves.linear
-      : AppMotion.curve(MiuixSpringCurve.page);
-  final secondaryCurve = linearTransition
-      ? Curves.linear
-      : AppMotion.curve(MiuixSpringCurve.page);
+class _FluidTransition extends StatefulWidget {
+  const _FluidTransition({
+    required this.animation,
+    required this.secondaryAnimation,
+    required this.child,
+    required this.curve,
+    required this.reverseCurve,
+  });
 
-  final primary = CurvedAnimation(
-    parent: animation,
-    curve: primaryCurve,
-    reverseCurve: linearTransition ? Curves.linear : Curves.easeOutCubic,
-  );
-  final secondary = CurvedAnimation(
-    parent: secondaryAnimation,
-    curve: secondaryCurve,
-    reverseCurve: linearTransition ? Curves.linear : Curves.easeOutCubic,
-  );
+  final Animation<double> animation;
+  final Animation<double> secondaryAnimation;
+  final Widget child;
+  final Curve curve;
+  final Curve reverseCurve;
 
-  // Secondary exit (underlying page parallax + subtle depth scale + scrim).
-  Widget page = AnimatedBuilder(
-    animation: secondary,
-    builder: (context, child) {
-      final s = secondary.value.clamp(0.0, 1.0);
-      if (s <= 0.0005) return child!;
-      final dx = (isRtl ? 0.26 : -0.26) * s;
-      final scale = 1.0 - 0.04 * s;
-      return FractionalTranslation(
-        translation: Offset(dx, 0),
-        child: Transform.scale(
-          scale: scale,
-          filterQuality: FilterQuality.low,
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              child!,
-              IgnorePointer(
-                child: ColoredBox(
-                  color: Colors.black.withValues(alpha: 0.16 * s),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-    child: child,
+  @override
+  State<_FluidTransition> createState() => _FluidTransitionState();
+}
+
+class _FluidTransitionState extends State<_FluidTransition> {
+  late CurvedAnimation primary;
+  late CurvedAnimation secondary;
+
+  CurvedAnimation _curved(Animation<double> parent) => CurvedAnimation(
+    parent: parent,
+    curve: widget.curve,
+    reverseCurve: widget.reverseCurve,
   );
 
-  // Primary entrance (foreground spring slide + dynamic rounded corner + edge shadow).
-  return AnimatedBuilder(
-    animation: primary,
-    builder: (context, child) {
-      final p = primary.value;
-      if (p >= 1.0) {
-        if (p == 1.0) return child!;
+  @override
+  void initState() {
+    super.initState();
+    primary = _curved(widget.animation);
+    secondary = _curved(widget.secondaryAnimation);
+  }
+
+  @override
+  void didUpdateWidget(covariant _FluidTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation ||
+        oldWidget.secondaryAnimation != widget.secondaryAnimation ||
+        oldWidget.curve != widget.curve ||
+        oldWidget.reverseCurve != widget.reverseCurve) {
+      primary.dispose();
+      secondary.dispose();
+      primary = _curved(widget.animation);
+      secondary = _curved(widget.secondaryAnimation);
+    }
+  }
+
+  @override
+  void dispose() {
+    primary.dispose();
+    secondary.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    // Secondary exit (underlying page parallax + subtle depth scale + scrim).
+    Widget page = AnimatedBuilder(
+      animation: secondary,
+      builder: (context, child) {
+        final s = secondary.value.clamp(0.0, 1.0);
+        if (s <= 0.0005) return child!;
+        final dx = (isRtl ? 0.26 : -0.26) * s;
+        final scale = 1.0 - 0.04 * s;
         return FractionalTranslation(
-          translation: Offset((isRtl ? 1 : -1) * (p - 1) * .2, 0),
-          child: child,
-        );
-      }
-      final remain = (1.0 - p).clamp(0.0, 1.0);
-      final dx = (isRtl ? -1.0 : 1.0) * remain;
-      final cornerRadius = 24.0 * math.sin(remain * math.pi).clamp(0.0, 1.0);
-      final shadowAlpha = (0.18 * math.sin(p.clamp(0.0, 1.0) * math.pi)).clamp(
-        0.0,
-        0.20,
-      );
-
-      Widget decorated = child!;
-      if (cornerRadius > 0.5) {
-        decorated = ClipRRect(
-          borderRadius: BorderRadius.horizontal(
-            left: isRtl ? Radius.zero : Radius.circular(cornerRadius),
-            right: isRtl ? Radius.circular(cornerRadius) : Radius.zero,
+          translation: Offset(dx, 0),
+          child: Transform.scale(
+            scale: scale,
+            filterQuality: FilterQuality.low,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                child!,
+                IgnorePointer(
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: 0.16 * s),
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: decorated,
         );
-      }
+      },
+      child: widget.child,
+    );
 
-      return FractionalTranslation(
-        translation: Offset(dx, 0),
-        child: DecoratedBox(
-          decoration: shadowAlpha > 0.004
-              ? BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: shadowAlpha),
-                      blurRadius: 28,
-                      spreadRadius: 2,
-                      offset: Offset(isRtl ? 6 : -6, 0),
-                    ),
-                  ],
-                )
-              : const BoxDecoration(),
-          child: decorated,
-        ),
-      );
-    },
-    child: page,
-  );
+    // Primary entrance (foreground spring slide + dynamic rounded corner + edge shadow).
+    return AnimatedBuilder(
+      animation: primary,
+      builder: (context, child) {
+        final p = primary.value;
+        if (p >= 1.0) {
+          if (p == 1.0) return child!;
+          return FractionalTranslation(
+            translation: Offset((isRtl ? 1 : -1) * (p - 1) * .2, 0),
+            child: child,
+          );
+        }
+        final remain = (1.0 - p).clamp(0.0, 1.0);
+        final dx = (isRtl ? -1.0 : 1.0) * remain;
+        final cornerRadius = 24.0 * math.sin(remain * math.pi).clamp(0.0, 1.0);
+        final shadowAlpha = (0.18 * math.sin(p.clamp(0.0, 1.0) * math.pi)).clamp(
+          0.0,
+          0.20,
+        );
+
+        Widget decorated = child!;
+        if (cornerRadius > 0.5) {
+          decorated = ClipRRect(
+            borderRadius: BorderRadius.horizontal(
+              left: isRtl ? Radius.zero : Radius.circular(cornerRadius),
+              right: isRtl ? Radius.circular(cornerRadius) : Radius.zero,
+            ),
+            child: decorated,
+          );
+        }
+
+        return FractionalTranslation(
+          translation: Offset(dx, 0),
+          child: DecoratedBox(
+            decoration: shadowAlpha > 0.004
+                ? BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: shadowAlpha),
+                        blurRadius: 28,
+                        spreadRadius: 2,
+                        offset: Offset(isRtl ? 6 : -6, 0),
+                      ),
+                    ],
+                  )
+                : const BoxDecoration(),
+            child: decorated,
+          ),
+        );
+      },
+      child: page,
+    );
+  }
 }
 
 /// ThemeData [PageTransitionsBuilder] powering Material/Navigator routes with
@@ -421,11 +456,11 @@ class MiuixFluidPageTransitionsBuilder extends PageTransitionsBuilder {
       return FadeTransition(opacity: animation, child: child);
     }
     final linear = route.popGestureInProgress;
-    return _buildFluidTransition(
-      context: context,
+    return _FluidTransition(
       animation: animation,
       secondaryAnimation: secondaryAnimation,
-      linearTransition: linear,
+      curve: linear ? Curves.linear : AppMotion.curve(MiuixSpringCurve.page),
+      reverseCurve: linear ? Curves.linear : Curves.easeOutCubic,
       child: child,
     );
   }

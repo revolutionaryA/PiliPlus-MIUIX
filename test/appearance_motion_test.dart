@@ -253,4 +253,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
   });
+
+  testWidgets('edge swipe rechecks PopScope before committing', (tester) async {
+    final allowPop = ValueNotifier<bool>(true);
+    addTearDown(allowPop.dispose);
+    MotionRoute.swipeEnabled = () => true;
+    addTearDown(() => MotionRoute.swipeEnabled = () => false);
+    await tester.pumpWidget(
+      MotionApp(
+        defaultTransition: Transition.native,
+        initialRoute: '/',
+        getPages: [
+          GetPage(name: '/', page: () => const Scaffold(body: Text('home'))),
+          GetPage(
+            name: '/protected',
+            page: () => ValueListenableBuilder<bool>(
+              valueListenable: allowPop,
+              builder: (context, value, child) => PopScope(
+                canPop: value,
+                child: child!,
+              ),
+              child: const Scaffold(body: Text('protected')),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    Get.toNamed('/protected');
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(const Offset(5, 280));
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(450, 0));
+    await tester.pump();
+    allowPop.value = false;
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('protected'), findsOneWidget);
+    allowPop.value = true;
+    await tester.pump();
+    Get.back();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
 }

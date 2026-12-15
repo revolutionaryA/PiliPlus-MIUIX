@@ -1,42 +1,14 @@
 name: Build
 
 on:
-    # pull_request:
-    #     types:
-    #         - opened
-    #         - synchronize
-    #         - reopened
-    #         - ready_for_review
-    #     paths-ignore:
-    #         - "**.md"
+    pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
+        paths-ignore:
+            - "**.md"
     workflow_dispatch:
         inputs:
             build_android:
                 description: "Build Android"
-                required: false
-                default: true
-                type: boolean
-
-            build_ios:
-                description: "Build iOS"
-                required: false
-                default: true
-                type: boolean
-
-            build_mac:
-                description: "Build Mac"
-                required: false
-                default: true
-                type: boolean
-
-            build_win_x64:
-                description: "Build Win-x64"
-                required: false
-                default: true
-                type: boolean
-
-            build_linux_x64:
-                description: "Build Linux-x64"
                 required: false
                 default: true
                 type: boolean
@@ -48,11 +20,33 @@ on:
                 type: string
 
 jobs:
+    validate:
+        name: Analyze and test
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+            - uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  flutter-version-file: pubspec.yaml
+                  cache: true
+            - name: Apply Patch
+              shell: pwsh
+              run: lib/scripts/patch.ps1 android
+            - name: Analyze
+              run: flutter analyze --no-pub
+            - name: Test
+              run: flutter test --no-pub
+
     android:
-        if: ${{ (github.event_name == 'pull_request' && github.repository == 'bggRGjQaUbCoE/PiliPlus') || github.event.inputs.build_android == 'true' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_android == 'true' }}
         name: Release Android
         runs-on: ubuntu-latest
-        permissions: write-all
+        needs: validate
+        permissions:
+            contents: write
 
         steps:
             - name: 代码迁出
