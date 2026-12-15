@@ -4,11 +4,10 @@ import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
-import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
-import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
@@ -18,7 +17,6 @@ import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarView, platformAlwaysClampingPhysics, platformClampingPhysics;
 import 'package:PiliPlus/common/widgets/simple_app_bar.dart';
-import 'package:PiliPlus/common/widgets/svg/play_icon.dart';
 import 'package:PiliPlus/models/common/episode_panel_type.dart';
 import 'package:PiliPlus/models/common/pgc_episode_type.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
@@ -92,7 +90,6 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 
-const _kIconShaows = [Shadow(blurRadius: 1.5, color: Colors.black)];
 
 class VideoDetailPageV extends StatefulWidget {
   const VideoDetailPageV({super.key});
@@ -1024,64 +1021,20 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             left: 0,
             right: 0,
             height: kToolbarHeight,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 42,
-                  height: 34,
-                  child: IconButton(
-                    tooltip: '返回',
-                    icon: const Icon(
-                      FontAwesomeIcons.arrowLeft,
-                      size: 15,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 1.5,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                    onPressed: Get.back,
-                  ),
-                ),
-                SizedBox(
-                  width: 42,
-                  height: 34,
-                  child: IconButton(
-                    tooltip: '返回主页',
-                    icon: const Icon(
-                      FontAwesomeIcons.house,
-                      size: 15,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 1.5,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                    onPressed:
-                        videoDetailController.plPlayerController.onCloseAll,
-                  ),
-                ),
-                const Spacer(),
-                _moreBtn(
-                  Colors.white,
-                  shadows: const [
-                    Shadow(
-                      blurRadius: 1.5,
-                      color: Colors.black,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: _manualToolbar(),
           ),
           Positioned(
             right: 12,
             top: height - 70,
-            child: const PlayIcon(),
+            child: const SizedBox.square(
+          dimension: 60,
+          child: Center(
+            child: RevPlayerPill(
+              padding: EdgeInsets.all(8),
+              child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32, semanticLabel: '播放'),
+            ),
+          ),
+        ),
           ),
         ],
       );
@@ -1089,13 +1042,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return const SizedBox.shrink();
   });
 
-  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => IconButton(
+  Widget _moreBtn(Color color) => IconButton(
     tooltip: '更多操作',
     icon: Icon(
       size: 22,
       Icons.more_horiz_rounded,
       color: color,
-      shadows: shadows,
     ),
     onPressed: () {
       showMiuixActionSheet(
@@ -1516,6 +1468,30 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
+  Widget _manualToolbar() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    child: Row(
+      children: [
+        RevPlayerPill(
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              tooltip: '返回',
+              icon: const Icon(Icons.arrow_back_rounded, size: 21, color: Colors.white),
+              onPressed: Get.back,
+            ),
+            IconButton(
+              tooltip: '返回主页',
+              icon: const Icon(Icons.home_outlined, size: 21, color: Colors.white),
+              onPressed: videoDetailController.plPlayerController.onCloseAll,
+            ),
+          ]),
+        ),
+        const Spacer(),
+        RevPlayerPill(child: _moreBtn(Colors.white)),
+      ],
+    ),
+  );
+
   Widget _buildManualPlay() {
     if (!videoDetailController.autoPlay) {
       return VideoCoverLayout(
@@ -1525,50 +1501,18 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             // The shared destination cover already supplies this image.
             return const SizedBox.expand();
           }
-          return NetworkImgLayer.adaptive(
-            quality: 60,
-            type: .emote,
-            isCacheWidth: true,
-            fit: isPortrait ? .cover : .contain,
-            src: cover,
-            placeHolder: () => Image.asset(Assets.loading),
-          );
+          return CoverFlight.poster(cover, fit: isPortrait ? .cover : .contain);
         }),
-        playIcon: const PlayIcon(),
-        toolbar: Row(
-          children: [
-            SizedBox(
-              width: 42,
-              height: 34,
-              child: IconButton(
-                tooltip: '返回',
-                icon: const Icon(
-                  FontAwesomeIcons.arrowLeft,
-                  size: 15,
-                  color: Colors.white,
-                  shadows: _kIconShaows,
-                ),
-                onPressed: Get.back,
-              ),
+        playIcon: const SizedBox.square(
+          dimension: 60,
+          child: Center(
+            child: RevPlayerPill(
+              padding: EdgeInsets.all(8),
+              child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32, semanticLabel: '播放'),
             ),
-            SizedBox(
-              width: 42,
-              height: 34,
-              child: IconButton(
-                tooltip: '返回主页',
-                icon: const Icon(
-                  FontAwesomeIcons.house,
-                  size: 15,
-                  color: Colors.white,
-                  shadows: _kIconShaows,
-                ),
-                onPressed: videoDetailController.plPlayerController.onCloseAll,
-              ),
-            ),
-            const Spacer(),
-            _moreBtn(Colors.white, shadows: _kIconShaows),
-          ],
+          ),
         ),
+        toolbar: _manualToolbar(),
         onPlay: handlePlay,
       );
     }

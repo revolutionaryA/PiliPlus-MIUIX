@@ -39,8 +39,8 @@ abstract final class RevBackDecision {
 abstract final class RevMotionTokens {
   static const page = RevSpringSpec(response: .34, dampingRatio: .94);
   static const back = RevSpringSpec(response: .30, dampingRatio: .98);
-  static const hero = RevSpringSpec(response: .38, dampingRatio: .96);
-  static const navigation = RevSpringSpec(response: .30, dampingRatio: .86);
+  static const hero = RevSpringSpec(response: .32, dampingRatio: 1);
+  static const navigation = RevSpringSpec(response: .30, dampingRatio: 1);
   static const sheet = RevSpringSpec(response: .34, dampingRatio: .92);
   static const dialog = RevSpringSpec(response: .25, dampingRatio: .96);
   static const micro = RevSpringSpec(response: .16, dampingRatio: .82);

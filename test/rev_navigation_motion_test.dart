@@ -72,6 +72,7 @@ void main() {
       },
     ))));
     await tester.enterText(find.byType(TextField), '保留状态');
+    final origin = tester.getTopLeft(find.byKey(key));
     update(() => index = 2);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -80,6 +81,7 @@ void main() {
     ).first;
     final mid = tester.widget<Opacity>(opacity).opacity;
     expect(mid, lessThan(1));
+    expect(tester.getTopLeft(find.byKey(key)), origin);
     update(() => index = 1);
     await tester.pump();
     expect(tester.widget<Opacity>(opacity).opacity, closeTo(mid, .001));

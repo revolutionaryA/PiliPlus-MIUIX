@@ -256,7 +256,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 final count = controller.count.value;
                 return count != -1
                     ? Text(
-                        '相关回复共${NumUtils.numFormat(count)}条',
+                        '回复 ${NumUtils.numFormat(count)}',
                         style: const TextStyle(fontSize: 13),
                       )
                     : const SizedBox.shrink();
@@ -305,17 +305,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
               color: colorScheme.outline,
               tooltip: '线程化展示',
             ),
-            Expanded(
-              child: Obx(
-                () => LinearProgressIndicator(
-                  // ignore: deprecated_member_use
-                  year2023: true,
-                  borderRadius: const .all(.circular(4)),
-                  value: controller.progress.value,
-                  stopIndicatorColor: Colors.transparent,
-                ),
-              ),
-            ),
+            const Spacer(),
             TextButton.icon(
               style: TextButton.styleFrom(
                 backgroundColor: RevPalette.of(context).surface,

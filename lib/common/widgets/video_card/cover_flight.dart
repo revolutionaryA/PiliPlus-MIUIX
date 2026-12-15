@@ -1,6 +1,5 @@
 import 'package:PiliPlus/common/motion/cover_handoff.dart';
 import 'package:PiliPlus/common/motion/motion_policy.dart';
-import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
@@ -40,63 +39,22 @@ final class CoverFlight {
     return rect.overlaps(Offset.zero & MediaQuery.sizeOf(context));
   }
 
-  Size? _thumbnailSize;
+  // The source stays mounted and painted when a video page covers it.
+  static Widget source(CoverFlight? flight, Widget child) => child;
 
-  Widget _thumbnail({bool shuttle = false}) {
-    final image = NetworkImgLayer.adaptive(
-      src: url, borderRadius: BorderRadius.zero, fadeInDuration: Duration.zero,
-      // Never paint a loading tile over a ready poster or a playing frame.
-      placeHolder: shuttle ? () => const SizedBox.expand() : null,
-    );
-    final size = _thumbnailSize;
-    if (size == null || size.isEmpty || !size.isFinite) return image;
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox.fromSize(size: size, child: image),
+  static Widget poster(String? url, {BoxFit fit = BoxFit.cover}) {
+    final bounded = url != null && url.contains('.hdslb.com/') &&
+        !url.contains('@') && !url.contains('?') ? '$url@960w.webp' : url;
+    return NetworkImgLayer.adaptive(
+      key: ValueKey(bounded),
+      src: bounded,
+      quality: 60,
+      fit: fit,
+      isCacheWidth: false,
+      borderRadius: BorderRadius.zero,
+      fadeInDuration: Duration.zero,
     );
   }
-
-  Widget wrap(Widget child) => Hero(
-    tag: this,
-    transitionOnUserGestures: true,
-    placeholderBuilder: (_, size, _) => SizedBox.fromSize(size: size),
-    createRectTween: (begin, end) => RectTween(begin: begin, end: end),
-    flightShuttleBuilder: (_, animation, direction, from, to) {
-      // Resolve the source size once. The shuttle scales the same decoded
-      // thumbnail instead of changing its cache width on every flight frame.
-      final source = direction == HeroFlightDirection.push ? from : to;
-      final box = source.findRenderObject();
-      final size = box is RenderBox && box.hasSize ? box.size : null;
-      if (size != null && size.isFinite && !size.isEmpty) {
-        _thumbnailSize = size;
-      }
-      return AnimatedBuilder(
-        animation: animation,
-        child: _thumbnail(shuttle: true),
-        builder: (context, child) {
-          // A matched flight owns its image until HeroController ends it.
-          // Offstage source routes are normal during pop; rechecking their
-          // live visibility here could erase the shuttle mid-animation.
-          final t = animation.value.clamp(0.0, 1.0);
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(RevTokens.thumbnailRadius * (1 - t)),
-            child: child,
-          );
-        },
-      );
-    },
-    child: child,
-  );
-
-  static Widget source(CoverFlight? flight, Widget child) =>
-      flight == null ? child : flight.wrap(LayoutBuilder(
-        builder: (_, constraints) {
-          final size = constraints.biggest;
-          if (size.isFinite && !size.isEmpty) flight._thumbnailSize = size;
-          return child;
-        },
-      ));
 }
 
 /// One destination cover for both manual playback and first-frame handoff.
@@ -116,27 +74,12 @@ class PlayerCover extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: HeroMode(
-      enabled: active && RevMotionPolicy.of(context).heroFlight,
-      child: RevCoverHandoff(
-        key: ObjectKey(flight),
-        active: active,
-        autoplay: autoplay,
-        firstFrame: firstFrame,
-        routeAnimation: ModalRoute.of(context)?.animation,
-        // Only the empty geometry anchor participates in Hero reparenting.
-        // The real poster keeps its image stream and handoff opacity on pop.
-        wrap: flight.wrap,
-        image: SizedBox.expand(
-          child: NetworkImgLayer.adaptive(
-            src: flight.url,
-            placeHolder: () => flight._thumbnail(),
-            borderRadius: BorderRadius.zero,
-            fadeInDuration: Duration.zero,
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => RevCoverHandoff(
+    key: ObjectKey(flight),
+    active: active,
+    autoplay: autoplay,
+    firstFrame: firstFrame,
+    routeAnimation: ModalRoute.of(context)?.animation,
+    image: SizedBox.expand(child: CoverFlight.poster(flight.url)),
   );
 }

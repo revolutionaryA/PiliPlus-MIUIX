@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Always-dark controls drawn over video, independent of the surrounding theme.
 abstract final class RevPlayerStyle {
-  static const Color menu = Color(0xFF262626);
-  static const Color control = Color(0x66000000);
-  static const Color outline = Color(0xFF555555);
+  static const Color menu = Color(0xF21C1C1E);
+  static const Color control = Color(0x800E0E10);
+  static const Color outline = Color(0x24FFFFFF);
   static const ShapeBorder menuShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(20)),
     side: BorderSide(color: outline, width: 0.8),
@@ -21,7 +21,7 @@ class RevPlayerPill extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const ShapeDecoration(
       color: RevPlayerStyle.control,
-      shape: StadiumBorder(),
+      shape: StadiumBorder(side: BorderSide(color: RevPlayerStyle.outline, width: .6)),
     ),
     child: Padding(padding: padding, child: child),
   );

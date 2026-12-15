@@ -295,6 +295,9 @@ class _RevBottomBarState extends State<RevBottomBar>
         : 0.0;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final bar = Material(
+      elevation: floating ? 3 : 0,
+      shadowColor: const Color(0x24000000),
+      surfaceTintColor: Colors.transparent,
       color: floating ? palette.surface : palette.background,
       shape: floating
           ? StadiumBorder(side: BorderSide(
@@ -303,13 +306,13 @@ class _RevBottomBarState extends State<RevBottomBar>
               color: palette.outline, width: RevTokens.borderWidth)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: showLabels ? 60 : 52,
+        height: floating ? (showLabels ? 68 : 60) : (showLabels ? 60 : 52),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final slotWidth = constraints.maxWidth / items.length;
-            final indicatorWidth = (showLabels ? 42.0 : 38.0)
+            final indicatorWidth = (floating ? (showLabels ? 48.0 : 46.0) : (showLabels ? 42.0 : 38.0))
                 .clamp(0.0, slotWidth).toDouble();
-            final indicatorHeight = showLabels ? 28.0 : 38.0;
+            final indicatorHeight = floating ? (showLabels ? 36.0 : 46.0) : (showLabels ? 28.0 : 38.0);
             return AnimatedBuilder(
               animation: _motion,
               builder: (context, _) {
@@ -367,7 +370,7 @@ class _RevBottomBarState extends State<RevBottomBar>
                                                 data: IconThemeData(
                                                   color: Color.lerp(palette.muted,
                                                       palette.text, _emphasis(position, i)),
-                                                  size: 23,
+                                                  size: floating ? 26 : 23,
                                                 ),
                                                 child: Transform.scale(
                                                   scale: _policy.reduceMotion ? 1.0 :
@@ -420,7 +423,7 @@ class _RevBottomBarState extends State<RevBottomBar>
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: floating ? 420 : double.infinity),
+          constraints: BoxConstraints(maxWidth: floating ? 460 : double.infinity),
           child: bar,
         ),
       ),

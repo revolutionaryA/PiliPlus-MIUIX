@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -24,16 +23,7 @@ class RcmdPage extends StatefulWidget {
 class _RcmdPageState extends State<RcmdPage>
     with AutomaticKeepAliveClientMixin {
   final controller = Get.put(RcmdController());
-  final _revealed = <int>{};
 
-  Widget _entrance(int index, Widget card) {
-    if (index >= 6) return card;
-    return MotionReveal(
-      order: index,
-      animate: _revealed.add(index),
-      child: card,
-    );
-  }
 
   @override
   bool get wantKeepAlive => true;
@@ -50,6 +40,7 @@ class _RcmdPageState extends State<RcmdPage>
         key: controller.refreshKey,
         onRefresh: controller.onRefresh,
         child: CustomScrollView(
+          scrollCacheExtent: const ScrollCacheExtent.viewport(1.0),
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -130,9 +121,7 @@ class _RcmdPageState extends State<RcmdPage>
                     final actualIndex = index > controller.lastRefreshAt!
                         ? index - 1
                         : index;
-                    return _entrance(
-                      index,
-                      VideoCardV(
+                    return VideoCardV(
                         videoItem: response[actualIndex],
                         onRemove: () {
                           if (controller.lastRefreshAt != null &&
@@ -144,17 +133,13 @@ class _RcmdPageState extends State<RcmdPage>
                             ..value.data!.removeAt(actualIndex)
                             ..refresh();
                         },
-                      ),
                     );
                   } else {
-                    return _entrance(
-                      index,
-                      VideoCardV(
+                    return VideoCardV(
                         videoItem: response[index],
                         onRemove: () => controller.loadingState
                           ..value.data!.removeAt(index)
                           ..refresh(),
-                      ),
                     );
                   }
                 },

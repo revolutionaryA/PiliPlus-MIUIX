@@ -3,7 +3,7 @@ import 'package:PiliPlus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/view/view.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:get/get.dart';
@@ -68,10 +68,7 @@ class BottomControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    final primary = colorScheme.isLight
-        ? colorScheme.inversePrimary
-        : colorScheme.primary;
+    const primary = Colors.white;
     final thumbGlowColor = primary.withAlpha(48);
     const bufferedBarColor = Color(0x80FFFFFF);
 
@@ -107,7 +104,7 @@ class BottomControl extends StatelessWidget {
                         bufferedBarColor: bufferedBarColor,
                         thumbColor: Colors.white,
                         thumbGlowColor: thumbGlowColor,
-                        barHeight: 3.0,
+                        barHeight: 3.5,
                         thumbRadius: 5.0,
                         thumbGlowRadius: 16,
                         onDragStart: onDragStart,
@@ -147,7 +144,10 @@ class BottomControl extends StatelessWidget {
                 ),
             ),
           ),
-          buildBottomControl(),
+          RevPlayerPill(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: buildBottomControl(),
+          ),
         ],
       ),
     );

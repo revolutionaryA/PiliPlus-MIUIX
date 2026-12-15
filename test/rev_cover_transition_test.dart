@@ -32,22 +32,7 @@ void main() {
         const Duration(milliseconds: 100));
   });
 
-  test('cover retracts monotonically without stranding a bottom strip', () {
-    const size = Size(390, 844);
-    Rect clip(double t) => RevCoverRevealClipper(t, topInset: 40, ratio: 2.75)
-        .getClip(size);
-    var previous = clip(0);
-    for (var i = 1; i <= 100; i++) {
-      final next = clip(i / 100);
-      expect(next.top, lessThanOrEqualTo(previous.top));
-      expect(next.bottom, greaterThanOrEqualTo(previous.bottom));
-      previous = next;
-    }
-    expect(clip(.5).bottom, lessThan(size.height / 2));
-    expect(clip(1), Offset.zero & size);
-  });
-
-  testWidgets('opaque reveal has no full-page opacity or blank intermediate stage', (tester) async {
+  testWidgets('video page slides as one intact surface even on interruption', (tester) async {
     final controller = AnimationController(vsync: const TestVSync());
     addTearDown(controller.dispose);
     final marker = GlobalKey();
@@ -58,29 +43,21 @@ void main() {
         child: SizedBox.expand(key: marker),
       ),
     )));
-    final reveal = find.byKey(const ValueKey('rev-cover-opaque-reveal'));
     final original = marker.currentContext;
-    for (final progress in [0.0, .1, .2, .38, .42, .6, 1.0, .8, .42, .2, 0.0, .3, 1.0]) {
-      controller.value = progress;
+    final size = tester.getSize(find.byKey(marker));
+    for (final t in [0.0, .1, .45, 1.0, .7, .3, .65, 1.0]) {
+      controller.value = t;
       await tester.pump();
-      final clip = tester.widget<ClipRect>(reveal);
-      final size = tester.getSize(reveal);
-      final rect = clip.clipper!.getClip(size);
-      if (progress == 0) expect(rect.isEmpty, isTrue);
-      if (progress == 1) expect(rect, Offset.zero & size);
-      if (progress > 0 && progress < 1) {
-        expect(rect.height, greaterThan(0));
-        expect(rect.bottom, lessThan(size.height));
-      }
-      expect(rect.width, size.width);
-      expect(clip.clipBehavior, Clip.hardEdge);
-      expect(find.descendant(of: reveal, matching: find.byType(Opacity)), findsNothing);
+      final rect = tester.getRect(find.byKey(marker));
+      expect(rect.size, size);
+      expect(rect.top, 0);
+      expect(rect.left, closeTo(size.width * (1 - t), .51));
       expect(marker.currentContext, same(original));
     }
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('early first frame waits until the Hero entry completes', (tester) async {
+  testWidgets('early first frame waits until the page entry completes', (tester) async {
     final route = AnimationController(vsync: const TestVSync());
     addTearDown(route.dispose);
     final frame = Completer<void>();

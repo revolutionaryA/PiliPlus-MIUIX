@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
@@ -1754,7 +1755,7 @@ class HeaderControlState extends State<HeaderControl>
   late final isFileSource = videoDetailCtr.isFileSource;
 
   static const btnWidth = 42.0;
-  static const btnHeight = 34.0;
+  static const btnHeight = 38.0;
   static const btnStyle = ButtonStyle(padding: WidgetStatePropertyAll(.zero));
 
   Widget _titleBuilder() {
@@ -2070,10 +2071,10 @@ class HeaderControlState extends State<HeaderControl>
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: HeaderLayout(
-        leading: _buildLeading(),
+        leading: RevPlayerPill(child: _buildLeading()),
         title: title,
         subtitle: subtitle,
-        actions: _buildActions(),
+        actions: RevPlayerPill(child: _buildActions()),
         subactions: showFSActionItem ? _buildSubactions() : null,
       ),
     );

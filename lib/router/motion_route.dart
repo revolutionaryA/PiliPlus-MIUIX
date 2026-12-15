@@ -212,7 +212,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
 
   @override
   Duration get transitionDuration => _custom
-      ? AppMotion.duration(_cover ? 450 : 380)
+      ? AppMotion.duration(380)
       : super.transitionDuration;
   @override
   Duration get reverseTransitionDuration =>
@@ -220,8 +220,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
 
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
-    // Keep the source card or search field stationary during a shared flight.
-    // HeroController still owns the overlay and matches its unique tag.
+    // The previous page stays stationary under the incoming surface.
     if (nextRoute is MotionRoute && nextRoute._custom &&
         (nextRoute._cover || nextRoute.settings.name?.split('?').first == '/search') &&
         AppMotion.style != MotionStyle.simple) {
@@ -248,8 +247,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
       );
     }
     if (_cover && AppMotion.style != MotionStyle.simple) {
-      // A single opaque paint boundary replaces the old two-stage fade.
-      // It also works when no matching source Hero remains on the stack.
+      // The poster moves with the player, including on interrupted pops.
       return _withBackGesture(
         context,
         RevCoverRouteTransition(

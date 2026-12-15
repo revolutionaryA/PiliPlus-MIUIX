@@ -26,7 +26,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MainController extends GetxController
-    with GetSingleTickerProviderStateMixin, AccountMixin {
+    with AccountMixin {
   @override
   final AccountService accountService = Get.find<AccountService>();
 
@@ -37,7 +37,7 @@ class MainController extends GetxController
   late final bool hideBottomBar;
   late final barHideType = Pref.barHideType;
   bool useBottomNav = false;
-  late dynamic controller;
+  late final PageController controller;
   final RxInt selectedIndex = 0.obs;
 
   final RxInt dynCount = 0.obs;
@@ -78,14 +78,10 @@ class MainController extends GetxController
 
     setNavBarConfig();
 
-    controller = mainTabBarView
-        ? TabController(
-            vsync: this,
-            initialIndex: selectedIndex.value,
-            animationDuration: Duration.zero,
-            length: navigationBars.length,
-          )
-        : PageController(initialPage: selectedIndex.value);
+    controller = PageController(
+      initialPage: selectedIndex.value,
+      keepPage: false,
+    );
 
     hideBottomBar =
         !useSideBar && navigationBars.length > 1 && Pref.hideBottomBar;
@@ -295,11 +291,7 @@ class MainController extends GetxController
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
       selectedIndex.value = value;
-      if (mainTabBarView) {
-        controller.animateTo(value, duration: Duration.zero);
-      } else {
-        controller.jumpToPage(value);
-      }
+      controller.jumpToPage(value);
       if (currentNav == NavigationBarType.home) {
         checkDefaultSearch();
         checkUnread();

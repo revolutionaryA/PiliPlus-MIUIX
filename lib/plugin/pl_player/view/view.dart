@@ -56,7 +56,6 @@ import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
@@ -729,9 +728,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       value: speed,
                       onTap: () => plPlayerController.setPlaybackSpeed(speed),
                       child: Text(
-                        "${speed}X",
+                        "${speed}×",
                         style: TextStyle(
-                          color: speed == plPlayerController.playbackSpeed ? const Color(0xFF75B4FF) : Colors.white,
+                          color: speed == plPlayerController.playbackSpeed ? Colors.white : Colors.white70,
                           fontSize: 13,
                           fontWeight: speed == plPlayerController.playbackSpeed ? FontWeight.w600 : FontWeight.w400,
                         ),
@@ -744,7 +743,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
-                "${plPlayerController.playbackSpeed}X",
+                "${plPlayerController.playbackSpeed}×",
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -809,7 +808,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: Text(
                       item.newDesc ?? item.quality.toString(),
                       style: enabled
-                          ? TextStyle(color: currentVideoQa.code == item.quality ? const Color(0xFF75B4FF) : Colors.white, fontSize: 13)
+                          ? TextStyle(
+                              color: currentVideoQa.code == item.quality ? Colors.white : Colors.white70,
+                              fontWeight: currentVideoQa.code == item.quality ? FontWeight.w600 : FontWeight.w400,
+                              fontSize: 13,
+                            )
                           : const TextStyle(
                               color: Color(0x62FFFFFF),
                               fontSize: 13,
@@ -1328,9 +1331,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   @override
   Widget build(BuildContext context) {
     final isFullScreen = this.isFullScreen;
-    final primary = isFullScreen && colorScheme.isLight
-        ? colorScheme.inversePrimary
-        : colorScheme.primary;
+    const primary = Colors.white;
     late final thumbGlowColor = primary.withAlpha(80);
     late final bufferedBarColor = primary.withValues(alpha: 0.4);
     const TextStyle textStyle = TextStyle(

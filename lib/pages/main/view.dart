@@ -230,7 +230,7 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget _buildLayout(BuildContext context, RevSelectionMotion motion) {
     Widget child;
     if (_mainController.mainTabBarView) {
-      final pages = TabBarView(
+      final pages = PageView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
         scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,

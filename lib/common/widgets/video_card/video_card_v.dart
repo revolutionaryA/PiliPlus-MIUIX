@@ -5,7 +5,6 @@ import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
-import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/home/rcmd/result.dart';
@@ -123,13 +122,7 @@ class VideoCardV extends StatelessWidget {
             children: [
               AspectRatio(
                 aspectRatio: Style.aspectRatio,
-                child: CoverFlight.source(
-                  flight,
-                  NetworkImgLayer.adaptive(
-                    src: videoItem.cover,
-                    borderRadius: RevTokens.coverCorners,
-                  ),
-                ),
+                child: CoverFlight.poster(videoItem.cover),
               ),
               if (showScrim)
                 Positioned(
