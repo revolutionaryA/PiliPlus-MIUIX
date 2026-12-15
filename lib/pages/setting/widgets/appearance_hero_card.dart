@@ -12,10 +12,8 @@ import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// iOS Display & Brightness inspired interactive appearance hero card.
-/// Provides direct visual switching between Light / Dark / System modes plus
-/// one-tap curated accent color swatches right at the top of Appearance
-/// settings, eliminating nested modal dialogs for everyday look customization.
+/// Compact iOS Display & Brightness style visual appearance switcher with
+/// direct Light / Dark / System screen previews and one-tap accent swatches.
 class AppearanceHeroCard extends StatefulWidget {
   const AppearanceHeroCard({super.key});
 
@@ -60,105 +58,84 @@ class _AppearanceHeroCardState extends State<AppearanceHeroCard> {
       alpha: isDark ? 0.55 : 0.72,
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const MiuixSectionHeader(
-          '外观预览',
-          padding: EdgeInsets.fromLTRB(28, 10, 20, 7),
-        ),
-        MiuixGroupedCard(
-          showDividers: false,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          children: [
-            Row(
-              spacing: 12,
-              children: [
-                _AppearanceOptionTile(
-                  label: '浅色',
-                  mode: ThemeType.light,
-                  selected: _themeType == ThemeType.light,
-                  accent: miuix.primary,
-                  onTap: () => _selectTheme(ThemeType.light),
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: MiuixGroupedCard(
+        showDividers: false,
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 11),
+        children: [
+          Row(
+            spacing: 10,
+            children: [
+              _AppearanceOptionTile(
+                label: '浅色',
+                mode: ThemeType.light,
+                selected: _themeType == ThemeType.light,
+                accent: miuix.primary,
+                onTap: () => _selectTheme(ThemeType.light),
+              ),
+              _AppearanceOptionTile(
+                label: '深色',
+                mode: ThemeType.dark,
+                selected: _themeType == ThemeType.dark,
+                accent: miuix.primary,
+                onTap: () => _selectTheme(ThemeType.dark),
+              ),
+              _AppearanceOptionTile(
+                label: '自动',
+                mode: ThemeType.system,
+                selected: _themeType == ThemeType.system,
+                accent: miuix.primary,
+                onTap: () => _selectTheme(ThemeType.system),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          MiuixHorizontalDivider(thickness: 0.5, color: dividerColor),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                '强调色',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
+                  color: miuix.onSurfaceContainer,
                 ),
-                _AppearanceOptionTile(
-                  label: '深色',
-                  mode: ThemeType.dark,
-                  selected: _themeType == ThemeType.dark,
-                  accent: miuix.primary,
-                  onTap: () => _selectTheme(ThemeType.dark),
-                ),
-                _AppearanceOptionTile(
-                  label: '跟随系统',
-                  mode: ThemeType.system,
-                  selected: _themeType == ThemeType.system,
-                  accent: miuix.primary,
-                  onTap: () => _selectTheme(ThemeType.system),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            MiuixHorizontalDivider(thickness: 0.5, color: dividerColor),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Text(
-                  '主题色',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w500,
-                    color: miuix.onSurfaceContainer,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  spacing: 8,
-                  children: [
-                    for (final idx in _quickSwatchIndices)
-                      _ColorSwatchDot(
-                        color: colorThemeTypes[idx].color,
-                        selected: !_dynamicColor && _customColor == idx,
-                        onTap: () => _selectSwatch(idx),
-                      ),
-                    GestureDetector(
-                      onTap: () async {
-                        await Get.toNamed('/colorSetting');
-                        if (mounted) {
-                          setState(() {
-                            _dynamicColor = Pref.dynamicColor;
-                            _customColor = Pref.customColor;
-                            _themeType = Pref.themeType;
-                          });
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: ShapeDecoration(
-                          color: miuix.secondaryContainer,
-                          shape: const StadiumBorder(),
-                        ),
-                        child: Text(
-                          _dynamicColor ? '动态色 ›' : '更多 ›',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: miuix.onSurfaceVariantSummary,
-                          ),
-                        ),
-                      ),
+              ),
+              const Spacer(),
+              Row(
+                spacing: 8,
+                children: [
+                  for (final idx in _quickSwatchIndices)
+                    _ColorSwatchDot(
+                      color: colorThemeTypes[idx].color,
+                      selected: !_dynamicColor && _customColor == idx,
+                      onTap: () => _selectSwatch(idx),
                     ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-        const MiuixSectionFooter('轻点上方预览卡片即时切换外观与主题色，点击「更多」可开启壁纸动态取色。'),
-      ],
+                  GestureDetector(
+                    onTap: () async {
+                      await Get.toNamed('/colorSetting');
+                      if (mounted) {
+                        setState(() {
+                          _dynamicColor = Pref.dynamicColor;
+                          _customColor = Pref.customColor;
+                          _themeType = Pref.themeType;
+                        });
+                      }
+                    },
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: miuix.onSurfaceVariantActions,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -184,42 +161,42 @@ class _AppearanceOptionTile extends StatelessWidget {
     final bar = dark ? const Color(0xFF3A3A3C) : const Color(0xFFD1D1D6);
     return Container(
       color: bg,
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            height: 6,
-            width: 24,
+            height: 5,
+            width: 20,
             decoration: BoxDecoration(
               color: accent,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(2.5),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: card,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(5),
               ),
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.all(4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    height: 4,
+                    height: 3.5,
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: bar,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3.5),
                   Container(
-                    height: 4,
-                    width: 22,
+                    height: 3.5,
+                    width: 18,
                     decoration: BoxDecoration(
                       color: bar.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(2),
@@ -243,28 +220,28 @@ class _AppearanceOptionTile extends StatelessWidget {
         feedbackType: MiuixPressFeedbackType.sink,
         sinkAmount: 0.96,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              height: 66,
+              height: 52,
               decoration: ShapeDecoration(
                 shape: RoundedSuperellipseBorder(
-                  borderRadius: const BorderRadius.all(Radius.circular(13)),
+                  borderRadius: const BorderRadius.all(Radius.circular(11)),
                   side: BorderSide(
                     color: selected
                         ? accent
                         : miuix.dividerLine.withValues(alpha: 0.8),
-                    width: selected ? 2.0 : 0.8,
+                    width: selected ? 2.0 : 0.7,
                   ),
                 ),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(11.5),
+                borderRadius: BorderRadius.circular(9.5),
                 child: switch (mode) {
                   ThemeType.light => _buildMiniHalf(dark: false),
                   ThemeType.dark => _buildMiniHalf(dark: true),
@@ -277,12 +254,12 @@ class _AppearanceOptionTile extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 5),
             Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 color: selected ? accent : miuix.onSurfaceVariantSummary,
               ),
             ),
@@ -309,14 +286,14 @@ class _ColorSwatchDot extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
-        width: 22,
-        height: 22,
-        padding: EdgeInsets.all(selected ? 2.5 : 0),
+        width: 20,
+        height: 20,
+        padding: EdgeInsets.all(selected ? 2.2 : 0),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: selected ? Border.all(color: color, width: 1.8) : null,
+          border: selected ? Border.all(color: color, width: 1.6) : null,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(

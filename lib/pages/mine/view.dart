@@ -88,7 +88,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     return Column(
       children: [
         Padding(
-          padding: const .symmetric(vertical: 8),
+          padding: const .symmetric(vertical: 4),
           child: _buildHeaderActions,
         ),
         Expanded(
@@ -104,7 +104,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                   ),
                   children: [
                     _buildUserInfo(),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
@@ -126,10 +126,10 @@ class _MediaPageState extends CommonPageState<MinePage>
 
   Widget _buildActions() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: MiuixCard(
-        cornerRadius: 16,
-        insideMargin: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        cornerRadius: 14,
+        insideMargin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: MineItemLayout(
           children: controller.list.map(_buildAction).toList(),
         ),
@@ -144,24 +144,24 @@ class _MediaPageState extends CommonPageState<MinePage>
       feedbackType: MiuixPressFeedbackType.sink,
       sinkAmount: 0.96,
       shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: BorderRadius.all(Radius.circular(10)),
       ),
       child: Column(
-        spacing: 6,
+        spacing: 5,
         mainAxisSize: .min,
         mainAxisAlignment: .center,
         children: [
           MiuixIconBadge(
             icon: Icon(action.icon),
-            size: 36,
-            iconSize: 19,
-            cornerRadius: 10,
+            size: 32,
+            iconSize: 17,
+            cornerRadius: 9,
             color: miuix.primary,
           ),
           Text(
             action.title,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: FontWeight.w500,
               color: miuix.onSurfaceContainer,
             ),
@@ -176,18 +176,15 @@ class _MediaPageState extends CommonPageState<MinePage>
     final anonymity = MineController.anonymity.value;
     showMiuixActionSheet(
       context: context,
-      title: controller.userInfo.value.uname ?? '账号与显示',
       actions: [
         MiuixActionSheetItem(
-          title: anonymity ? '退出无痕浏览' : '开启无痕浏览',
-          subtitle: anonymity ? '当前处于无痕模式，不记录历史' : '开启后观看视频不留历史记录',
+          title: anonymity ? '退出无痕浏览' : '无痕浏览',
           icon: anonymity ? MdiIcons.incognitoOff : MdiIcons.incognito,
           selected: anonymity,
           onTap: MineController.onChangeAnonymity,
         ),
         MiuixActionSheetItem(
-          title: '切换外观主题',
-          subtitle: '当前：${controller.themeType.value.label}',
+          title: '外观：${controller.themeType.value.label}',
           icon: Icons.brightness_6_outlined,
           onTap: controller.onChangeTheme,
         ),
@@ -205,7 +202,7 @@ class _MediaPageState extends CommonPageState<MinePage>
       ],
       secondaryActions: [
         MiuixActionSheetItem(
-          title: '账号登录管理',
+          title: '登录管理',
           icon: Icons.manage_accounts_outlined,
           onTap: () => controller.onLogin(true),
         ),
@@ -223,17 +220,18 @@ class _MediaPageState extends CommonPageState<MinePage>
               child: BackButton(),
             )
           : Padding(
-              padding: const EdgeInsets.only(left: 20),
+              padding: const EdgeInsets.only(left: 18),
               child: Text(
                 '我的',
-                style: miuix.textStyles.title2.copyWith(
+                style: TextStyle(
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: miuix.colors.onSurface,
                 ),
               ),
             ),
       right: Row(
-        spacing: 6,
+        spacing: 2,
         mainAxisSize: .min,
         children: [
           if (!_mainController.hasHome) ...[
@@ -246,10 +244,6 @@ class _MediaPageState extends CommonPageState<MinePage>
           GestureDetector(
             onLongPress: _showAccountModeSheet,
             child: MiuixIconButton(
-              minWidth: 36,
-              minHeight: 36,
-              cornerRadius: 18,
-              backgroundColor: miuix.colors.secondaryContainer,
               onPressed: () =>
                   Get.toNamed('/setting', preventDuplicates: false),
               child: Icon(
@@ -259,7 +253,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
         ],
       ),
     );
@@ -294,10 +288,10 @@ class _MediaPageState extends CommonPageState<MinePage>
           ? (levelInfo.currentExp! / levelInfo.nextExp!).clamp(0.0, 1.0)
           : 0.0;
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         child: MiuixCard(
-          cornerRadius: 18,
-          insideMargin: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+          cornerRadius: 16,
+          insideMargin: const EdgeInsets.fromLTRB(14, 14, 14, 11),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -317,8 +311,8 @@ class _MediaPageState extends CommonPageState<MinePage>
                               NetworkImgLayer(
                                 src: userInfo.face,
                                 type: .avatar,
-                                width: 58,
-                                height: 58,
+                                width: 52,
+                                height: 52,
                               ),
                               if (isVip)
                                 Positioned(
@@ -326,7 +320,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   bottom: -2,
                                   child: SvgPicture.asset(
                                     Assets.vipIcon,
-                                    height: 19,
+                                    height: 17,
                                     semanticsLabel: "大会员",
                                   ),
                                 ),
@@ -334,14 +328,14 @@ class _MediaPageState extends CommonPageState<MinePage>
                           )
                         : ClipOval(
                             child: Image.asset(
-                              width: 58,
-                              height: 58,
-                              cacheHeight: 58.cacheSize(context),
+                              width: 52,
+                              height: 52,
+                              cacheHeight: 52.cacheSize(context),
                               Assets.avatarPlaceHolder,
                               semanticLabel: "默认头像",
                             ),
                           ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         mainAxisSize: .min,
@@ -374,7 +368,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 6,
-                                    vertical: 2,
+                                    vertical: 1.5,
                                   ),
                                   decoration: ShapeDecoration(
                                     color: miuix.tertiaryContainer,
@@ -383,7 +377,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   child: Text(
                                     '无痕',
                                     style: TextStyle(
-                                      fontSize: 10.5,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w600,
                                       color: miuix.primary,
                                     ),
@@ -391,7 +385,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text.rich(
                             TextSpan(
                               children: [
@@ -404,7 +398,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   style: coinValStyle,
                                 ),
                                 TextSpan(
-                                  text: "    经验 ",
+                                  text: "   经验 ",
                                   style: coinLabelStyle,
                                 ),
                                 TextSpan(
@@ -419,38 +413,31 @@ class _MediaPageState extends CommonPageState<MinePage>
                               ],
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 225),
+                            constraints: const BoxConstraints(maxWidth: 210),
                             child: MiuixLinearProgressIndicator(
                               progress: expProgress,
-                              height: 4,
+                              height: 3.5,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    MiuixIconButton(
-                      minWidth: 32,
-                      minHeight: 32,
-                      cornerRadius: 16,
-                      backgroundColor: miuix.secondaryContainer,
-                      onPressed: _showAccountModeSheet,
-                      child: Icon(
-                        Icons.more_horiz_rounded,
-                        size: 18,
-                        color: miuix.onSurfaceVariantSummary,
-                      ),
+                    MiuixIcon(
+                      vector: MiuixIcons.basic.arrowRight,
+                      size: 15,
+                      tint: miuix.onSurfaceVariantActions,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               MiuixHorizontalDivider(
-                thickness: 0.6,
-                color: miuix.dividerLine.withValues(alpha: 0.65),
+                thickness: 0.5,
+                color: miuix.dividerLine.withValues(alpha: 0.6),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 9),
               Row(
                 mainAxisAlignment: .spaceEvenly,
                 children: [

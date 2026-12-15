@@ -49,7 +49,6 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -467,14 +466,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   }
 
   Widget actionGrid(bool isLoading, VideoStat? stat) {
-    final miuix = MiuixTheme.of(context).colors;
-    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
-
     void showExtraActions() {
       HapticFeedback.mediumImpact();
       showMiuixActionSheet(
         context: context,
-        title: '视频快捷操作',
         actions: [
           MiuixActionSheetItem(
             title: '离线缓存',
@@ -490,13 +485,13 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           if (!videoDetailCtr.isFileSource)
             MiuixActionSheetItem(
-              title: '听音频模式',
+              title: '听音频',
               icon: Icons.headphones_rounded,
               onTap: videoDetailCtr.toAudioPage,
             ),
           if (videoDetailCtr.cover.value.isNotEmpty)
             MiuixActionSheetItem(
-              title: '保存视频封面',
+              title: '保存封面',
               icon: Icons.image_outlined,
               onTap: () => ImageUtils.downloadImg([videoDetailCtr.cover.value]),
             ),
@@ -520,75 +515,58 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: miuix.surfaceContainer,
-          shape: RoundedSuperellipseBorder(
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            side: isDark
-                ? BorderSide(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    width: 0.5,
-                  )
-                : BorderSide.none,
+    return SizedBox(
+      height: 46,
+      child: Row(
+        crossAxisAlignment: .center,
+        children: [
+          Obx(
+            () => ActionItem(
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.thumbsUp),
+              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              selectStatus: introController.hasLike.value,
+              semanticsLabel: '点赞',
+              text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
+              onStartTriple: introController.onStartTriple,
+              onCancelTriple: introController.onCancelTriple,
+            ),
           ),
-        ),
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            crossAxisAlignment: .center,
-            children: [
-              Obx(
-                () => ActionItem(
-                  animation: introController.tripleAnimation,
-                  icon: const Icon(FontAwesomeIcons.thumbsUp),
-                  selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
-                  selectStatus: introController.hasLike.value,
-                  semanticsLabel: '点赞',
-                  text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
-                  onStartTriple: introController.onStartTriple,
-                  onCancelTriple: introController.onCancelTriple,
-                ),
-              ),
-              Obx(
-                () => ActionItem(
-                  animation: introController.tripleAnimation,
-                  icon: const Icon(FontAwesomeIcons.b),
-                  selectIcon: const Icon(FontAwesomeIcons.b),
-                  onTap: introController.actionCoinVideo,
-                  selectStatus: introController.hasCoin,
-                  semanticsLabel: '投币',
-                  text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
-                ),
-              ),
-              Obx(
-                () => ActionItem(
-                  animation: introController.tripleAnimation,
-                  icon: const Icon(FontAwesomeIcons.star),
-                  selectIcon: const Icon(FontAwesomeIcons.solidStar),
-                  onTap: () => introController.showFavBottomSheet(context),
-                  onLongPress: () => introController.showFavBottomSheet(
-                    context,
-                    isLongPress: true,
-                  ),
-                  selectStatus: introController.hasFav.value,
-                  semanticsLabel: '收藏',
-                  text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
-                ),
-              ),
-              ActionItem(
-                icon: const Icon(FontAwesomeIcons.shareFromSquare),
-                onTap: () => introController.actionShareVideo(context),
-                onLongPress: showExtraActions,
-                selectStatus: false,
-                semanticsLabel: '分享（长按更多操作）',
-                text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
-              ),
-            ],
+          Obx(
+            () => ActionItem(
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.b),
+              selectIcon: const Icon(FontAwesomeIcons.b),
+              onTap: introController.actionCoinVideo,
+              selectStatus: introController.hasCoin,
+              semanticsLabel: '投币',
+              text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
+            ),
           ),
-        ),
+          Obx(
+            () => ActionItem(
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.star),
+              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              onTap: () => introController.showFavBottomSheet(context),
+              onLongPress: () => introController.showFavBottomSheet(
+                context,
+                isLongPress: true,
+              ),
+              selectStatus: introController.hasFav.value,
+              semanticsLabel: '收藏',
+              text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
+            ),
+          ),
+          ActionItem(
+            icon: const Icon(FontAwesomeIcons.shareFromSquare),
+            onTap: () => introController.actionShareVideo(context),
+            onLongPress: showExtraActions,
+            selectStatus: false,
+            semanticsLabel: '分享',
+            text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
+          ),
+        ],
       ),
     );
   }

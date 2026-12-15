@@ -31,8 +31,11 @@ class MiuixBasicComponentColors {
 class MiuixBasicComponentDefaults {
   MiuixBasicComponentDefaults._();
 
-  /// 组件四周默认内边距，均为 16 逻辑像素。
-  static const EdgeInsets insideMargin = EdgeInsets.all(16);
+  /// 组件默认内边距，贴近 iOS 紧凑分组行比例。
+  static const EdgeInsets insideMargin = EdgeInsets.symmetric(
+    horizontal: 15,
+    vertical: 10,
+  );
 
   /// 标题默认颜色。
   static MiuixBasicComponentColors titleColor(BuildContext context) {
@@ -118,15 +121,15 @@ class MiuixBasicComponent extends StatelessWidget {
           if (title != null)
             MiuixText(
               title!,
-              fontSize: 15.5,
+              fontSize: 15,
               fontWeight: FontWeight.w500,
               color: resolvedTitleColor.resolve(enabled),
             ),
           if (summary != null) ...[
-            if (title != null) const SizedBox(height: 2.5),
+            if (title != null) const SizedBox(height: 2),
             MiuixText(
               summary!,
-              fontSize: 12.5,
+              fontSize: 12,
               color: resolvedSummaryColor.resolve(enabled),
             ),
           ],
@@ -176,14 +179,14 @@ class MiuixBasicComponent extends StatelessWidget {
       children: [
         mainContent,
         if (bottomAction != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           bottomAction!,
         ],
       ],
     );
     body = Padding(padding: insideMargin, child: body);
     body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 50),
+      constraints: const BoxConstraints(minHeight: 44),
       child: body,
     );
 

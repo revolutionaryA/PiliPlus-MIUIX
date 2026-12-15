@@ -2,7 +2,6 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
-import 'package:PiliPlus/common/widgets/stat/stat.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/home/rcmd/result.dart';
@@ -13,6 +12,7 @@ import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/dimension_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
+import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -20,7 +20,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-// 视频卡片 - 垂直布局
+// 视频卡片 - 极简垂直布局（封面底角融入播放量/时长，卡片下方仅留标题与作者）
 class VideoCardV extends StatelessWidget {
   final BaseRcmdVideoItemModel videoItem;
   final VoidCallback? onRemove;
@@ -65,7 +65,6 @@ class VideoCardV extends StatelessWidget {
           );
         }
         break;
-      // 动态
       case 'picture':
         try {
           PiliScheme.routePushFromUrl(videoItem.uri!);
@@ -79,6 +78,9 @@ class VideoCardV extends StatelessWidget {
         }
     }
   }
+
+  static final shortFormat = DateFormat('M-d');
+  static final longFormat = DateFormat('yy-M-d');
 
   @override
   Widget build(BuildContext context) {
@@ -98,8 +100,12 @@ class VideoCardV extends StatelessWidget {
       }
     }
 
+    final viewCount = videoItem.stat.view;
+    final hasDuration = videoItem.duration > 0;
+    final showScrim = (viewCount != null && viewCount > 0) || hasDuration;
+
     Widget card = MiuixCard(
-      cornerRadius: 15,
+      cornerRadius: 14,
       onPressed: onPushDetail,
       onLongPress: onLongPress,
       feedbackType: MiuixPressFeedbackType.sink,
@@ -107,23 +113,62 @@ class VideoCardV extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           Stack(
-            clipBehavior: Clip.none,
             children: [
               AspectRatio(
                 aspectRatio: Style.aspectRatio,
                 child: NetworkImgLayer.adaptive(
                   src: videoItem.cover,
-                  borderRadius: const .vertical(top: .circular(15)),
+                  borderRadius: const .vertical(top: .circular(14)),
                 ),
               ),
-              if (videoItem.duration > 0)
-                PBadge(
-                  bottom: 6,
-                  right: 7,
-                  size: .small,
-                  type: .gray,
-                  text: DurationUtils.formatDuration(
-                    videoItem.duration,
+              if (showScrim)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Color(0x99000000)],
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(7, 14, 7, 5),
+                      child: Row(
+                        children: [
+                          if (viewCount != null && viewCount > 0) ...[
+                            const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              NumUtils.numFormat(viewCount),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                                height: 1,
+                              ),
+                            ),
+                          ],
+                          const Spacer(),
+                          if (hasDuration)
+                            Text(
+                              DurationUtils.formatDuration(videoItem.duration),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                                height: 1,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -139,11 +184,21 @@ class VideoCardV extends StatelessWidget {
   }
 
   Widget content(BuildContext context) {
-    final theme = Theme.of(context);
     final miuix = MiuixTheme.of(context).colors;
+    final dateText = videoItem is RcmdVideoItemModel
+        ? DateFormatUtils.dateFormat(
+            videoItem.pubdate,
+            short: shortFormat,
+            long: longFormat,
+          )
+        : '';
+    final ownerText = dateText.isNotEmpty
+        ? '${videoItem.owner.name} · $dateText'
+        : videoItem.owner.name.toString();
+
     return Expanded(
       child: Padding(
-        padding: const .fromLTRB(8, 6, 8, 6),
+        padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -153,15 +208,16 @@ class VideoCardV extends StatelessWidget {
                 maxLines: 2,
                 overflow: .ellipsis,
                 style: TextStyle(
-                  height: 1.35,
+                  fontSize: 13.5,
+                  height: 1.3,
                   fontWeight: FontWeight.w500,
                   color: miuix.onSurfaceContainer,
                 ),
               ),
             ),
-            videoStat(theme),
+            const SizedBox(height: 4),
             Row(
-              spacing: 3,
+              spacing: 4,
               children: [
                 if (videoItem.goto == 'bangumi')
                   PBadge(
@@ -170,23 +226,16 @@ class VideoCardV extends StatelessWidget {
                     size: .small,
                     type: .line_primary,
                     fontSize: 9,
-                  ),
-                if (videoItem.rcmdReason != null)
-                  PBadge(
-                    text: videoItem.rcmdReason,
-                    isStack: false,
-                    size: .small,
-                    type: .secondary,
-                  ),
-                if (videoItem.goto == 'picture')
+                  )
+                else if (videoItem.goto == 'picture')
                   const PBadge(
                     text: '动态',
                     isStack: false,
                     size: .small,
                     type: .line_primary,
                     fontSize: 9,
-                  ),
-                if (videoItem.isFollowed)
+                  )
+                else if (videoItem.isFollowed)
                   const PBadge(
                     text: '已关注',
                     isStack: false,
@@ -194,15 +243,14 @@ class VideoCardV extends StatelessWidget {
                     type: .secondary,
                   ),
                 Expanded(
-                  flex: 1,
                   child: Text(
-                    videoItem.owner.name.toString(),
+                    ownerText,
                     maxLines: 1,
                     overflow: .ellipsis,
                     semanticsLabel: 'UP：${videoItem.owner.name}',
                     style: TextStyle(
-                      height: 1.45,
-                      fontSize: theme.textTheme.labelMedium!.fontSize,
+                      fontSize: 11.5,
+                      height: 1.2,
                       color: miuix.onSurfaceVariantSummary,
                     ),
                   ),
@@ -212,45 +260,6 @@ class VideoCardV extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  static final shortFormat = DateFormat('M-d');
-  static final longFormat = DateFormat('yy-M-d');
-
-  Widget videoStat(ThemeData theme) {
-    return Row(
-      children: [
-        StatWidget(
-          type: .play,
-          value: videoItem.stat.view,
-        ),
-        if (videoItem.goto != 'picture') ...[
-          const SizedBox(width: 4),
-          StatWidget(
-            type: .danmaku,
-            value: videoItem.stat.danmu,
-          ),
-        ],
-        if (videoItem is RcmdVideoItemModel) ...[
-          const Spacer(),
-          Text.rich(
-            maxLines: 1,
-            TextSpan(
-              style: TextStyle(
-                fontSize: theme.textTheme.labelSmall!.fontSize,
-                color: theme.colorScheme.outline.withValues(alpha: 0.8),
-              ),
-              text: DateFormatUtils.dateFormat(
-                videoItem.pubdate,
-                short: shortFormat,
-                long: longFormat,
-              ),
-            ),
-          ),
-          const SizedBox(width: 2),
-        ],
-      ],
     );
   }
 }

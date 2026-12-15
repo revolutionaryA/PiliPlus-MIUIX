@@ -21,13 +21,11 @@ import 'package:material_ui/material_ui.dart' hide ListTile;
 
 class _SettingsModel {
   final SettingType type;
-  final String? subtitle;
   final Icon icon;
   final Color accent;
 
   const _SettingsModel({
     required this.type,
-    this.subtitle,
     required this.icon,
     required this.accent,
   });
@@ -48,19 +46,16 @@ class _SettingPageState extends State<SettingPage> {
   static const List<_SettingsModel> _coreItems = [
     _SettingsModel(
       type: .appearance,
-      subtitle: '主题、字号、首页与导航栏',
       icon: Icon(Icons.palette_outlined),
       accent: Color(0xFF007AFF),
     ),
     _SettingsModel(
       type: .playback,
-      subtitle: '画质、音质、手势、后台与解码',
       icon: Icon(Icons.play_circle_outline_rounded),
       accent: Color(0xFF5856D6),
     ),
     _SettingsModel(
       type: .interaction,
-      subtitle: '弹幕、评论排序与动态展示',
       icon: Icon(CustomIcons.dm_settings),
       accent: Color(0xFF30B0C7),
     ),
@@ -69,13 +64,11 @@ class _SettingPageState extends State<SettingPage> {
   static const List<_SettingsModel> _contentSystemItems = [
     _SettingsModel(
       type: .contentFilter,
-      subtitle: '推荐流、空降跳过与关键词屏蔽',
       icon: Icon(Icons.tune_rounded),
       accent: Color(0xFF34C759),
     ),
     _SettingsModel(
       type: .general,
-      subtitle: '交互习惯、搜索、存储与网络',
       icon: Icon(Icons.settings_outlined),
       accent: Color(0xFF8E8E93),
     ),
@@ -83,7 +76,6 @@ class _SettingPageState extends State<SettingPage> {
 
   static const _SettingsModel _webdavItem = _SettingsModel(
     type: .webdavSetting,
-    subtitle: '云端同步与恢复',
     icon: Icon(MdiIcons.cloudSyncOutline),
     accent: Color(0xFF5AC8FA),
   );
@@ -184,14 +176,13 @@ class _SettingPageState extends State<SettingPage> {
     final miuix = MiuixTheme.of(context).colors;
     final pref = MiuixArrowPreference(
       title: item.type.title,
-      summary: item.subtitle,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 9.5),
       startAction: MiuixIconBadge(
         icon: item.icon,
         color: item.accent,
-        size: 30,
-        iconSize: 17,
-        cornerRadius: 8.5,
+        size: 28,
+        iconSize: 16,
+        cornerRadius: 7.5,
       ),
       onClick: () => _toPage(item.type),
     );
@@ -205,37 +196,34 @@ class _SettingPageState extends State<SettingPage> {
   List<Widget> _buildGroupedSections() {
     final miuix = MiuixTheme.of(context).colors;
     return [
-      const MiuixSectionHeader(
-        '核心体验',
-        padding: EdgeInsets.fromLTRB(28, 12, 20, 7),
-      ),
+      const SizedBox(height: 10),
       MiuixGroupedCard(
-        dividerIndent: 58,
+        dividerIndent: 54,
         children: _coreItems.map(_buildPreferenceItem).toList(),
       ),
-      const MiuixSectionHeader('内容与系统'),
+      const SizedBox(height: 14),
       MiuixGroupedCard(
-        dividerIndent: 58,
+        dividerIndent: 54,
         children: _contentSystemItems.map(_buildPreferenceItem).toList(),
       ),
-      const MiuixSectionHeader('同步与账号'),
+      const SizedBox(height: 14),
       Obx(
         () => MiuixGroupedCard(
-          dividerIndent: 58,
+          dividerIndent: 54,
           children: [
             _buildPreferenceItem(_webdavItem),
             MiuixArrowPreference(
               title: '切换账号',
               insideMargin: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
+                horizontal: 14,
+                vertical: 9.5,
               ),
               startAction: const MiuixIconBadge(
                 icon: Icon(Icons.switch_account_outlined),
                 color: Color(0xFF007AFF),
-                size: 30,
-                iconSize: 17,
-                cornerRadius: 8.5,
+                size: 28,
+                iconSize: 16,
+                cornerRadius: 7.5,
               ),
               onClick: () => LoginPageController.switchAccountDialog(context),
             ),
@@ -243,8 +231,8 @@ class _SettingPageState extends State<SettingPage> {
               MiuixArrowPreference(
                 title: '退出登录',
                 insideMargin: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                  horizontal: 14,
+                  vertical: 9.5,
                 ),
                 titleColor: MiuixBasicComponentColors(
                   color: miuix.error,
@@ -253,9 +241,9 @@ class _SettingPageState extends State<SettingPage> {
                 startAction: MiuixIconBadge(
                   icon: const Icon(Icons.logout_rounded),
                   color: miuix.error,
-                  size: 30,
-                  iconSize: 17,
-                  cornerRadius: 8.5,
+                  size: 28,
+                  iconSize: 16,
+                  cornerRadius: 7.5,
                 ),
                 onClick: () => _logoutDialog(context),
               ),
@@ -263,7 +251,7 @@ class _SettingPageState extends State<SettingPage> {
           ],
         ),
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 20),
     ];
   }
 
@@ -347,33 +335,33 @@ class _SettingPageState extends State<SettingPage> {
   Widget _buildSearchItem() {
     final miuix = MiuixTheme.of(context).colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 2),
       child: MiuixPressable(
         onPressed: () => Get.toNamed('/settingsSearch'),
         feedbackType: MiuixPressFeedbackType.sink,
         sinkAmount: 0.985,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: BorderRadius.all(Radius.circular(11)),
         ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: miuix.secondaryContainer,
             shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
+              borderRadius: BorderRadius.all(Radius.circular(11)),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             child: Row(
               children: [
                 MiuixIcon(
                   vector: MiuixIcons.basic.search,
-                  size: 17,
+                  size: 16,
                   tint: miuix.onSurfaceVariantSummary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 7),
                 Text(
-                  '搜索设置（画质、弹幕、导航栏、屏蔽…）',
+                  '搜索',
                   style: TextStyle(
                     fontSize: 14.5,
                     color: miuix.onSurfaceVariantSummary,

@@ -48,77 +48,49 @@ class _CommonSettingState extends State<CommonSetting> {
   }) {
     return [
       for (int i = 0; i < sections.length; i++) ...[
-        MiuixSectionHeader(
-          sections[i].title,
-          padding: EdgeInsets.fromLTRB(
-            28,
-            (i == 0 && !hasTopHero) ? 10 : 20,
-            20,
-            7,
-          ),
-        ),
+        if (sections[i].title case final title?)
+          MiuixSectionHeader(
+            title,
+            padding: EdgeInsets.fromLTRB(
+              22,
+              (i == 0 && !hasTopHero) ? 10 : 14,
+              18,
+              5,
+            ),
+          )
+        else
+          SizedBox(height: (i == 0 && !hasTopHero) ? 10 : 14),
         MiuixGroupedCard(
-          dividerIndent: 16,
+          dividerIndent: 15,
           children: [
             for (final item in sections[i].items) item.widget,
           ],
         ),
-        if (sections[i].footer case final footer?) MiuixSectionFooter(footer),
       ],
     ];
   }
 
-  Widget _buildSubPagesCard(
-    BuildContext context,
-    List<SettingSubPageGroup> subPages,
-  ) {
-    final miuix = MiuixTheme.of(context).colors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const MiuixSectionHeader(
-          '进阶自定义',
-          padding: EdgeInsets.fromLTRB(28, 22, 20, 7),
-        ),
-        MiuixGroupedCard(
-          dividerIndent: 56,
-          children: [
-            for (final group in subPages)
-              MiuixArrowPreference(
-                title: group.title,
-                summary: group.subtitle,
-                startAction: MiuixIconBadge(
-                  icon: Icon(group.icon),
-                  color: group.accent,
-                  size: 28,
-                  iconSize: 16,
-                  cornerRadius: 8,
-                ),
-                endActions: [
-                  Text(
-                    '${group.itemCount}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: miuix.onSurfaceVariantSummary,
-                    ),
-                  ),
-                ],
-                insideMargin: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                onClick: () => Get.to(
-                  () => SettingSubPage(group: group),
-                ),
+  Widget _buildSubPagesCard(List<SettingSubPageGroup> subPages) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: MiuixGroupedCard(
+        dividerIndent: 15,
+        children: [
+          for (final group in subPages)
+            MiuixArrowPreference(
+              title: group.title,
+              insideMargin: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 10,
               ),
-          ],
-        ),
-      ],
+              onClick: () => Get.to(() => SettingSubPage(group: group)),
+            ),
+        ],
+      ),
     );
   }
 
-  List<Widget> _buildSlivers(BuildContext context, bool showAppBar) {
+  List<Widget> _buildSlivers(bool showAppBar) {
     final hasHero = widget.settingType == .appearance;
     return [
       ViewSliverSafeArea.bottom(
@@ -129,8 +101,8 @@ class _CommonSettingState extends State<CommonSetting> {
             if (hasHero) const AppearanceHeroCard(),
             ..._buildSections(_bundle.primarySections, hasTopHero: hasHero),
             if (_bundle.subPages.isNotEmpty)
-              _buildSubPagesCard(context, _bundle.subPages),
-            const SizedBox(height: 28),
+              _buildSubPagesCard(_bundle.subPages),
+            const SizedBox(height: 22),
           ],
         ),
       ),
@@ -150,7 +122,7 @@ class _CommonSettingState extends State<CommonSetting> {
             physics: const BouncingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
-            slivers: _buildSlivers(context, false),
+            slivers: _buildSlivers(false),
           ),
         ),
       );
@@ -160,16 +132,15 @@ class _CommonSettingState extends State<CommonSetting> {
       hideLeadingIcons: true,
       child: MiuixSliverPage(
         title: widget.settingType.title,
+        largeTitle: false,
         onBack: Get.back,
-        slivers: _buildSlivers(context, true),
+        slivers: _buildSlivers(true),
       ),
     );
   }
 }
 
-/// Dedicated secondary settings page used for deeper customization groups,
-/// keeping top-level module pages clean and scannable while preserving full
-/// configurability.
+/// Compact iOS secondary settings page (44dp centered nav bar, zero dead air).
 class SettingSubPage extends StatelessWidget {
   const SettingSubPage({
     super.key,
@@ -184,36 +155,33 @@ class SettingSubPage extends StatelessWidget {
       hideLeadingIcons: true,
       child: MiuixSliverPage(
         title: group.title,
+        largeTitle: false,
         onBack: Get.back,
         slivers: [
           ViewSliverSafeArea.bottom(
             sliver: SliverList.list(
               children: [
-                if (group.headerNote case final note?)
-                  MiuixSectionFooter(
-                    note,
-                    padding: const EdgeInsets.fromLTRB(26, 8, 26, 4),
-                  ),
                 for (int i = 0; i < group.sections.length; i++) ...[
-                  MiuixSectionHeader(
-                    group.sections[i].title,
-                    padding: EdgeInsets.fromLTRB(
-                      28,
-                      i == 0 ? 10 : 20,
-                      20,
-                      7,
-                    ),
-                  ),
+                  if (group.sections[i].title case final title?)
+                    MiuixSectionHeader(
+                      title,
+                      padding: EdgeInsets.fromLTRB(
+                        22,
+                        i == 0 ? 10 : 14,
+                        18,
+                        5,
+                      ),
+                    )
+                  else
+                    SizedBox(height: i == 0 ? 10 : 14),
                   MiuixGroupedCard(
-                    dividerIndent: 16,
+                    dividerIndent: 15,
                     children: [
                       for (final item in group.sections[i].items) item.widget,
                     ],
                   ),
-                  if (group.sections[i].footer case final footer?)
-                    MiuixSectionFooter(footer),
                 ],
-                const SizedBox(height: 28),
+                const SizedBox(height: 22),
               ],
             ),
           ),

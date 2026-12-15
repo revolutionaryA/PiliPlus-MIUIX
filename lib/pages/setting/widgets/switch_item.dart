@@ -82,6 +82,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   Widget build(BuildContext context) {
     final miuix = MiuixTheme.of(context).colors;
     final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
+    final compactIos = MinimalistSettingScope.isCompactIos(context);
     final enabled = widget.onTap == null ? true : val;
     final startAction = (hideIcon || widget.leading == null)
         ? null
@@ -96,7 +97,8 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
           );
     final insideMargin =
         widget.contentPadding ??
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 13);
+        EdgeInsets.symmetric(horizontal: 15, vertical: compactIos ? 9 : 12);
+    final resolvedSummary = compactIos ? null : widget.subtitle;
 
     final switchBtn = MiuixSwitch(
       value: val,
@@ -109,7 +111,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
           Expanded(
             child: MiuixBasicComponent(
               title: widget.title,
-              summary: widget.subtitle,
+              summary: resolvedSummary,
               startAction: startAction,
               enabled: enabled,
               insideMargin: insideMargin,
@@ -119,14 +121,14 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
             ),
           ),
           SizedBox(
-            height: 24,
+            height: 22,
             child: MiuixVerticalDivider(
               thickness: 0.75,
               color: miuix.dividerLine,
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 12, right: 16),
+            padding: const EdgeInsets.only(left: 12, right: 15),
             child: switchBtn,
           ),
         ],
@@ -135,7 +137,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
 
     return MiuixBasicComponent(
       title: widget.title,
-      summary: widget.subtitle,
+      summary: resolvedSummary,
       startAction: startAction,
       enabled: enabled,
       insideMargin: insideMargin,

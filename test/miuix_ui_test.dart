@@ -250,9 +250,9 @@ void main() {
     );
 
     // On Frame 1 (no extra post-frame pumps!), '搜索设置' must already sit
-    // cleanly below the 96px large-title sliver navigation bar.
+    // cleanly below the 78px compact large-title sliver navigation bar.
     final searchTop = tester.getTopLeft(find.text('搜索设置')).dy;
-    expect(searchTop, greaterThanOrEqualTo(96));
+    expect(searchTop, greaterThanOrEqualTo(78));
     expect(find.text('高级自定义'), findsOneWidget);
     expect(find.text('MPV 缓冲参数'), findsNothing);
 
@@ -261,7 +261,7 @@ void main() {
     expect(find.text('MPV 缓冲参数'), findsOneWidget);
   });
 
-  test('SettingRegistry organizes all 5 modules cleanly with zero duplicates', () async {
+  test('SettingRegistry curates all 5 modules cleanly with zero duplicates', () async {
     final tempDir = await Directory.systemTemp.createTemp('piliplus_test_');
     appSupportDirPath = tempDir.path;
     Hive.init(tempDir.path);
@@ -287,11 +287,10 @@ void main() {
     for (final type in coreTypes) {
       final bundle = SettingRegistry.bundleFor(type);
       expect(bundle.primarySections, isNotEmpty);
-      expect(bundle.subPages, isNotEmpty);
       for (final subPage in bundle.subPages) {
         expect(
           subPage.itemCount,
-          lessThanOrEqualTo(20),
+          lessThanOrEqualTo(12),
           reason: 'Sub-page "${subPage.title}" is too bloated (${subPage.itemCount} items)',
         );
       }
@@ -304,6 +303,7 @@ void main() {
         );
       }
     }
+    expect(seenTitles.length, lessThanOrEqualTo(75));
     expect(seenTitles.contains('B站定向流量支持'), isFalse);
     expect(seenTitles.contains('Wi-Fi 默认画质'), isTrue);
     expect(seenTitles.contains('默认播放倍速'), isTrue);
@@ -312,13 +312,11 @@ void main() {
     expect(SettingRegistry.allSearchableSettings.length, seenTitles.length);
   });
 
-  testWidgets('SettingSubPage renders secondary customization groups below header on frame 1', (
+  testWidgets('SettingSubPage renders secondary customization groups below compact bar on frame 1', (
     tester,
   ) async {
     const group = SettingSubPageGroup(
-      title: '解码、CDN 与缓冲',
-      subtitle: '硬件加速与底层参数',
-      headerNote: '普通用户保持默认即可。',
+      title: '解码与线路',
       sections: [
         SettingSection(
           title: '解码器',
@@ -328,7 +326,6 @@ void main() {
               subtitle: '以较低功耗播放视频',
             ),
           ],
-          footer: '开启硬解可显著降低播放发热。',
         ),
       ],
     );
@@ -339,13 +336,13 @@ void main() {
       ),
     );
 
-    expect(find.text('解码、CDN 与缓冲'), findsWidgets);
-    expect(find.text('普通用户保持默认即可。'), findsOneWidget);
+    expect(find.text('解码与线路'), findsOneWidget);
     expect(find.text('解码器'), findsOneWidget);
     expect(find.text('硬件加速解码'), findsOneWidget);
-    expect(find.text('开启硬解可显著降低播放发热。'), findsOneWidget);
-    final noteTop = tester.getTopLeft(find.text('普通用户保持默认即可。')).dy;
-    expect(noteTop, greaterThanOrEqualTo(96));
+    // In compact iOS row mode, static explanatory subtitles stay hidden.
+    expect(find.text('以较低功耗播放视频'), findsNothing);
+    final headerTop = tester.getTopLeft(find.text('解码器')).dy;
+    expect(headerTop, greaterThanOrEqualTo(44));
   });
 
   testWidgets('MiuixGlassSurface, MiuixSlidingSegmentedControl & showMiuixActionSheet work smoothly', (
