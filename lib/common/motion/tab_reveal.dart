@@ -71,8 +71,8 @@ class _RevTabRevealState extends State<RevTabReveal>
       final shared = widget.motion;
       final t = _policy.reduceMotion ? 1.0 :
           shared?.reveal ?? Curves.easeOutCubic.transform(_controller.value);
-      final distance = shared == null ? 4.0 : 6.0;
-      final startOpacity = shared == null ? .86 : .78;
+      final distance = shared == null ? 2.0 : 3.0;
+      final startOpacity = shared == null ? .97 : .95;
       return Opacity(
         opacity: startOpacity + (1 - startOpacity) * t,
         child: Transform.translate(

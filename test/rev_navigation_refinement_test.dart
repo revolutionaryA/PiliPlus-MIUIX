@@ -46,7 +46,8 @@ void main() {
     expect(shared.position, greaterThan(0));
     expect(tester.getCenter(indicator).dx, closeTo(start + 100 * shared.position, .1));
     final mid = tester.widget<Opacity>(opacity).opacity;
-    expect(mid, closeTo(.78 + .22 * shared.reveal, .001));
+    expect(mid, greaterThanOrEqualTo(.95));
+    expect(mid, closeTo(.95 + .05 * shared.reveal, .001));
     update(() => index = 1);
     await tester.pump();
     expect(tester.widget<Opacity>(opacity).opacity, closeTo(mid, .001));

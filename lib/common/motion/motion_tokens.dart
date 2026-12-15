@@ -24,15 +24,26 @@ class RevSpringSpec {
   }
 }
 
+/// Project 120ms of motion in logical screen widths, with a decisive
+/// reverse fling taking precedence even near the commit threshold.
+abstract final class RevBackDecision {
+  static bool commit(double remaining, double speed, double width) {
+    if (width <= 0 || !speed.isFinite) return false;
+    final velocity = speed / width;
+    if (velocity.abs() >= 1.6) return velocity > 0;
+    return 1 - remaining + velocity * .12 >= .34;
+  }
+}
+
 /// iOS Fluid (B), natural speed. Shared by subsequent motion migrations.
 abstract final class RevMotionTokens {
-  static const page = RevSpringSpec(response: .32, dampingRatio: .95);
-  static const back = RevSpringSpec(response: .30, dampingRatio: 1);
-  static const hero = RevSpringSpec(response: .36, dampingRatio: .95);
-  static const navigation = RevSpringSpec(response: .28, dampingRatio: .88);
-  static const sheet = RevSpringSpec(response: .32, dampingRatio: .92);
-  static const dialog = RevSpringSpec(response: .26, dampingRatio: .98);
-  static const micro = RevSpringSpec(response: .18, dampingRatio: .85);
+  static const page = RevSpringSpec(response: .34, dampingRatio: .94);
+  static const back = RevSpringSpec(response: .30, dampingRatio: .98);
+  static const hero = RevSpringSpec(response: .38, dampingRatio: .96);
+  static const navigation = RevSpringSpec(response: .30, dampingRatio: .86);
+  static const sheet = RevSpringSpec(response: .34, dampingRatio: .92);
+  static const dialog = RevSpringSpec(response: .25, dampingRatio: .96);
+  static const micro = RevSpringSpec(response: .16, dampingRatio: .82);
 
   static const tabContentDuration = Duration(milliseconds: 160);
   static const playerChromeDuration = Duration(milliseconds: 180);

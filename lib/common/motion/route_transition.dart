@@ -29,11 +29,11 @@ class RevRouteTransition extends StatelessWidget {
           final background = secondaryAnimation.value.clamp(0.0, 1.0).toDouble();
           return FractionalTranslation(
             translation: Offset(
-              direction * (1 - foreground - (policy.pageParallax ? .12 * background : 0)),
+              direction * (1 - foreground - (policy.pageParallax ? .17 * background : 0)),
               0,
             ),
             child: Transform.scale(
-              scale: 1 - (policy.pageDepth ? .015 * background : 0),
+              scale: 1 - (policy.pageDepth ? .02 * background : 0),
               child: child,
             ),
           );

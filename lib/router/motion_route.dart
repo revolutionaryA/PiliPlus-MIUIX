@@ -137,7 +137,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
             start: 0,
             top: 0,
             bottom: 0,
-            width: 20,
+            width: 24,
             child: GestureDetector(
               excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
@@ -162,7 +162,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
               onHorizontalDragEnd: (details) {
                 final speed = (details.primaryVelocity ?? 0) * direction;
                 _finishDrag(
-                  speed.abs() > 600 ? speed > 0 : animation!.value < .62,
+                  RevBackDecision.commit(animation!.value, speed, width),
                   velocity: width > 0 ? (-speed / width).clamp(-8.0, 8.0).toDouble() : 0,
                 );
               },

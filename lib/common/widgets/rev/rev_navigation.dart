@@ -136,12 +136,13 @@ class _RevChannelBarState extends State<RevChannelBar> {
               final t = position - a;
               final left = offsets[a] + (offsets[b] - offsets[a]) * t;
               final width = widths[a] + (widths[b] - widths[a]) * t;
+              final extraWidth = 8 * t * (1 - t);
               return Stack(
                 children: [
                   PositionedDirectional(
-                    start: left,
+                    start: left - extraWidth,
                     top: (barHeight - height) / 2,
-                    width: width,
+                    width: width + 2 * extraWidth,
                     height: height,
                     child: IgnorePointer(
                       child: DecoratedBox(
@@ -314,6 +315,9 @@ class _RevBottomBarState extends State<RevBottomBar>
               builder: (context, _) {
                 final position = _motion.position
                     .clamp(0.0, (items.length - 1).toDouble()).toDouble();
+                final reveal = _motion.reveal;
+                final stretch = _policy.reduceMotion ? 0.0 :
+                    indicatorWidth * .12 * 4 * reveal * (1 - reveal);
                 final center = (rtl ? items.length - position - .5 : position + .5)
                     * slotWidth;
                 return Stack(
@@ -323,10 +327,10 @@ class _RevBottomBarState extends State<RevBottomBar>
                       child: Align(
                         alignment: Alignment.topLeft,
                         child: Transform.translate(
-                          offset: Offset(center - indicatorWidth / 2, 7),
+                          offset: Offset(center - (indicatorWidth + stretch) / 2, 7),
                           child: SizedBox(
                             key: const ValueKey('rev-nav-indicator'),
-                            width: indicatorWidth,
+                            width: indicatorWidth + stretch,
                             height: indicatorHeight,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
@@ -365,9 +369,13 @@ class _RevBottomBarState extends State<RevBottomBar>
                                                       palette.text, _emphasis(position, i)),
                                                   size: 23,
                                                 ),
-                                                child: _emphasis(position, i) >= .5
-                                                    ? items[i].selectedIcon
-                                                    : items[i].icon,
+                                                child: Transform.scale(
+                                                  scale: _policy.reduceMotion ? 1.0 :
+                                                      1 + .055 * _emphasis(position, i),
+                                                  child: _emphasis(position, i) >= .5
+                                                      ? items[i].selectedIcon
+                                                      : items[i].icon,
+                                                ),
                                               ),
                                             ),
                                           ),

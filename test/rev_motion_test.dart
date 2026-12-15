@@ -5,13 +5,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('projected back gesture respects reversals and display width', () {
+    expect(RevBackDecision.commit(.68, 0, 400), isFalse);
+    expect(RevBackDecision.commit(.68, 120, 400), isTrue);
+    expect(RevBackDecision.commit(.68, 240, 800), isTrue);
+    expect(RevBackDecision.commit(.2, -800, 400), isFalse);
+    expect(RevBackDecision.commit(.98, 800, 400), isTrue);
+    expect(RevBackDecision.commit(.2, 10, 0), isFalse);
+  });
+
   test('Fluid B tokens retain the chosen response and damping', () {
-    expect(RevMotionTokens.page.response, .32);
-    expect(RevMotionTokens.page.dampingRatio, .95);
-    expect(RevMotionTokens.navigation.dampingRatio, .88);
-    expect(RevMotionTokens.hero.response, .36);
+    expect(RevMotionTokens.page.response, .34);
+    expect(RevMotionTokens.page.dampingRatio, .94);
+    expect(RevMotionTokens.navigation.dampingRatio, .86);
+    expect(RevMotionTokens.hero.response, .38);
     expect(RevMotionTokens.sheet.dampingRatio, .92);
-    expect(RevMotionTokens.micro.response, .18);
+    expect(RevMotionTokens.micro.response, .16);
     expect(RevMotionTokens.pressedScale, .97);
     expect(RevMotionTokens.page.description.stiffness, greaterThan(0));
   });
