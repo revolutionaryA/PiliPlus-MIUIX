@@ -247,8 +247,8 @@ class MotionRoute<T> extends GetPageRoute<T> {
       );
     }
     if (_cover && AppMotion.style != MotionStyle.simple) {
-      // The old feed is occluded before detail content appears. If the
-      // original card is no longer mounted, this also works without a Hero.
+      // A single opaque paint boundary replaces the old two-stage fade.
+      // It also works when no matching source Hero remains on the stack.
       return _withBackGesture(
         context,
         RevCoverRouteTransition(

@@ -6,26 +6,88 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('cover surface occludes old page before details appear in either direction', (tester) async {
+  testWidgets('opaque reveal has no full-page opacity or blank intermediate stage', (tester) async {
     final controller = AnimationController(vsync: const TestVSync());
     addTearDown(controller.dispose);
+    final marker = GlobalKey();
     await tester.pumpWidget(MaterialApp(home: Scaffold(
       body: RevCoverRouteTransition(
         animation: controller,
-        surface: Colors.black,
-        child: const Text('detail'),
+        surface: Colors.white,
+        child: SizedBox.expand(key: marker),
       ),
     )));
-    final backdrop = find.byKey(const ValueKey('rev-cover-backdrop'));
-    final detail = find.byKey(const ValueKey('rev-cover-detail-opacity'));
-    for (final progress in [0.0, .2, .38, .42, .6, 1.0, .8, .42, .2, 0.0]) {
+    final reveal = find.byKey(const ValueKey('rev-cover-opaque-reveal'));
+    final original = marker.currentContext;
+    for (final progress in [0.0, .1, .2, .38, .42, .6, 1.0, .8, .42, .2, 0.0, .3, 1.0]) {
       controller.value = progress;
       await tester.pump();
-      final alpha = tester.widget<ColoredBox>(backdrop).color.a;
-      final opacity = tester.widget<Opacity>(detail).opacity;
-      if (opacity > 0) expect(alpha, 1);
-      if (alpha < 1) expect(opacity, 0);
+      final clip = tester.widget<ClipRect>(reveal);
+      final size = tester.getSize(reveal);
+      final rect = clip.clipper!.getClip(size);
+      expect(rect.height, closeTo(size.height * progress, .001));
+      expect(rect.bottom, size.height);
+      expect(rect.width, size.width);
+      expect(clip.clipBehavior, Clip.hardEdge);
+      expect(find.descendant(of: reveal, matching: find.byType(Opacity)), findsNothing);
+      expect(marker.currentContext, same(original));
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('early first frame waits until the Hero entry completes', (tester) async {
+    final route = AnimationController(vsync: const TestVSync());
+    addTearDown(route.dispose);
+    final frame = Completer<void>();
+    await tester.pumpWidget(MaterialApp(home: Scaffold(
+      body: RevCoverHandoff(
+        image: const Text('poster'),
+        autoplay: true,
+        firstFrame: frame.future,
+        routeAnimation: route,
+      ),
+    )));
+    final opacity = find.byKey(const ValueKey('rev-cover-handoff-opacity'));
+    route.value = .4;
+    frame.complete();
+    await tester.pump();
+    expect(tester.widget<AnimatedOpacity>(opacity).opacity, 1);
+    route.value = .7;
+    await tester.pump();
+    expect(tester.widget<AnimatedOpacity>(opacity).opacity, 1);
+    route.value = 1;
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(tester.widget<AnimatedOpacity>(opacity).opacity, 0);
+    // Returning after successful playback must not resurrect the poster
+    // outside Navigator's own Hero shuttle.
+    route.value = .5;
+    await tester.pump();
+    expect(tester.widget<AnimatedOpacity>(opacity).opacity, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('temporary placeholder removal retains frame readiness', (tester) async {
+    final frame = Completer<void>();
+    var placeholder = true;
+    late StateSetter update;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(
+      body: StatefulBuilder(builder: (context, setState) {
+        update = setState;
+        return RevCoverHandoff(
+          image: const Text('poster'),
+          autoplay: true,
+          firstFrame: frame.future,
+          wrap: (child) => placeholder ? const SizedBox.expand() : child,
+        );
+      }),
+    )));
+    frame.complete();
+    await tester.pump();
+    update(() => placeholder = false);
+    await tester.pumpAndSettle();
+    final opacity = find.byKey(const ValueKey('rev-cover-handoff-opacity'));
+    expect(tester.widget<AnimatedOpacity>(opacity).opacity, 0);
     expect(tester.takeException(), isNull);
   });
 

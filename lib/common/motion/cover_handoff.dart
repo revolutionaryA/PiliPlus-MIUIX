@@ -13,6 +13,8 @@ class RevCoverHandoff extends StatefulWidget {
     required this.autoplay,
     required this.firstFrame,
     this.active = true,
+    this.routeAnimation,
+    this.wrap,
     this.timeout = const Duration(seconds: 10),
   });
 
@@ -20,6 +22,10 @@ class RevCoverHandoff extends StatefulWidget {
   final bool autoplay;
   final Future<void>? firstFrame;
   final bool active;
+  final Animation<double>? routeAnimation;
+
+  /// Keep readiness state outside the Hero's temporary placeholder subtree.
+  final Widget Function(Widget child)? wrap;
   final Duration timeout;
 
   @override
@@ -32,11 +38,35 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
   int _generation = 0;
   bool _ready = false;
   bool _expired = false;
+  bool _entrySettled = true;
 
   @override
   void initState() {
     super.initState();
+    _attachRoute();
     _restart();
+  }
+
+  void _attachRoute() {
+    final animation = widget.routeAnimation;
+    _entrySettled = animation == null ||
+        animation.status == AnimationStatus.completed;
+    animation?.addStatusListener(_routeStatusChanged);
+  }
+
+  void _routeStatusChanged(AnimationStatus status) {
+    if (_entrySettled || status != AnimationStatus.completed) return;
+    final animation = widget.routeAnimation;
+    // Release the poster only after the completion frame, so a very fast
+    // decoder cannot remove it while Navigator is handing off the Hero.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _entrySettled ||
+          !identical(animation, widget.routeAnimation) ||
+          animation?.status != AnimationStatus.completed) {
+        return;
+      }
+      setState(() => _entrySettled = true);
+    });
   }
 
   void _restart() {
@@ -73,6 +103,10 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
   @override
   void didUpdateWidget(covariant RevCoverHandoff oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.routeAnimation, widget.routeAnimation)) {
+      oldWidget.routeAnimation?.removeStatusListener(_routeStatusChanged);
+      _attachRoute();
+    }
     if (widget.autoplay != oldWidget.autoplay) {
       _restart();
     } else if (widget.autoplay && !_ready && !_expired) {
@@ -83,23 +117,24 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
   @override
   void dispose() {
     _generation++;
+    widget.routeAnimation?.removeStatusListener(_routeStatusChanged);
     _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final show = widget.active && (!widget.autoplay || (!_ready && !_expired));
-    return IgnorePointer(
-      child: AnimatedOpacity(
-        key: const ValueKey('rev-cover-handoff-opacity'),
-        opacity: show ? 1 : 0,
-        // Appear immediately when a manual cover is required; only fade out.
-        duration: show ? Duration.zero :
-            RevMotionPolicy.of(context).duration(const Duration(milliseconds: 140)),
-        curve: Curves.easeOutCubic,
-        child: widget.image,
-      ),
+    final show = widget.active &&
+        (!widget.autoplay || !_entrySettled || (!_ready && !_expired));
+    final cover = AnimatedOpacity(
+      key: const ValueKey('rev-cover-handoff-opacity'),
+      opacity: show ? 1 : 0,
+      // A stale poster must not fade over another episode or fullscreen.
+      duration: show || !widget.active ? Duration.zero :
+          RevMotionPolicy.of(context).duration(const Duration(milliseconds: 140)),
+      curve: Curves.easeOutCubic,
+      child: widget.image,
     );
+    return IgnorePointer(child: widget.wrap?.call(cover) ?? cover);
   }
 }

@@ -50,18 +50,31 @@ final class CoverFlight {
       child: destination ? const ColoredBox(color: Colors.black) : null,
     ),
     createRectTween: (begin, end) => RectTween(begin: begin, end: end),
-    flightShuttleBuilder: (_, animation, direction, _, _) {
+    flightShuttleBuilder: (_, animation, direction, from, to) {
+      // Resolve the source size once. The shuttle scales the same decoded
+      // thumbnail instead of changing its cache width on every flight frame.
+      final source = direction == HeroFlightDirection.push ? from : to;
+      final box = source.findRenderObject();
+      final size = box is RenderBox && box.hasSize ? box.size : null;
+      final image = NetworkImgLayer.adaptive(
+        src: url,
+        borderRadius: BorderRadius.zero,
+        fadeInDuration: Duration.zero,
+      );
       return AnimatedBuilder(
         animation: animation,
-        child: NetworkImgLayer.adaptive(
-          src: url,
-          borderRadius: BorderRadius.zero,
-          fadeInDuration: Duration.zero,
-        ),
+        child: size != null && !size.isEmpty &&
+                size.width.isFinite && size.height.isFinite
+            ? FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox.fromSize(size: size, child: image),
+              )
+            : image,
         builder: (context, child) {
-          if (direction == HeroFlightDirection.pop && !visible) {
-            return const SizedBox.shrink();
-          }
+          // A matched flight owns its image until HeroController ends it.
+          // Offstage source routes are normal during pop; rechecking their
+          // live visibility here could erase the shuttle mid-animation.
           final t = animation.value.clamp(0.0, 1.0);
           return ClipRRect(
             borderRadius: BorderRadius.circular(RevTokens.thumbnailRadius * (1 - t)),
@@ -97,21 +110,22 @@ class PlayerCover extends StatelessWidget {
   Widget build(BuildContext context) => IgnorePointer(
     child: HeroMode(
       enabled: active && RevMotionPolicy.of(context).heroFlight,
-      child: flight.wrap(
-        RevCoverHandoff(
-          key: ObjectKey(flight),
-          active: active,
-          autoplay: autoplay,
-          firstFrame: firstFrame,
-          image: SizedBox.expand(
-            child: NetworkImgLayer.adaptive(
-              src: flight.url,
-              borderRadius: BorderRadius.zero,
-              fadeInDuration: Duration.zero,
-            ),
+      child: RevCoverHandoff(
+        key: ObjectKey(flight),
+        active: active,
+        autoplay: autoplay,
+        firstFrame: firstFrame,
+        routeAnimation: ModalRoute.of(context)?.animation,
+        // The state lives above Hero, so the placeholder cannot reset a
+        // successful frame future or restart the ten-second watchdog.
+        wrap: (child) => flight.wrap(child, destination: true),
+        image: SizedBox.expand(
+          child: NetworkImgLayer.adaptive(
+            src: flight.url,
+            borderRadius: BorderRadius.zero,
+            fadeInDuration: Duration.zero,
           ),
         ),
-        destination: true,
       ),
     ),
   );
