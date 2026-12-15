@@ -124,7 +124,10 @@ class _FavTopicPageState extends State<FavTopicPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _controller.onReload),
+            : const HttpError(
+                emptyLabel: '暂无收藏内容',
+                emptyIcon: Icons.bookmark_border_rounded,
+              ),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: _controller.onReload,

@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/router/motion_route.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/login.dart';
@@ -22,12 +23,10 @@ import 'package:material_ui/material_ui.dart' hide ListTile;
 class _SettingsModel {
   final SettingType type;
   final Icon icon;
-  final Color accent;
 
   const _SettingsModel({
     required this.type,
     required this.icon,
-    required this.accent,
   });
 }
 
@@ -47,17 +46,14 @@ class _SettingPageState extends State<SettingPage> {
     _SettingsModel(
       type: .appearance,
       icon: Icon(Icons.palette_outlined),
-      accent: Color(0xFF007AFF),
     ),
     _SettingsModel(
       type: .playback,
       icon: Icon(Icons.play_circle_outline_rounded),
-      accent: Color(0xFF5856D6),
     ),
     _SettingsModel(
       type: .interaction,
       icon: Icon(CustomIcons.dm_settings),
-      accent: Color(0xFF30B0C7),
     ),
   ];
 
@@ -65,25 +61,21 @@ class _SettingPageState extends State<SettingPage> {
     _SettingsModel(
       type: .contentFilter,
       icon: Icon(Icons.tune_rounded),
-      accent: Color(0xFF34C759),
     ),
     _SettingsModel(
       type: .general,
       icon: Icon(Icons.settings_outlined),
-      accent: Color(0xFF8E8E93),
     ),
   ];
 
   static const _SettingsModel _webdavItem = _SettingsModel(
     type: .webdavSetting,
     icon: Icon(MdiIcons.cloudSyncOutline),
-    accent: Color(0xFF5AC8FA),
   );
 
   static const _SettingsModel _aboutItem = _SettingsModel(
     type: .about,
     icon: Icon(Icons.info_outline_rounded),
-    accent: Color(0xFF8E8E93),
   );
 
   @override
@@ -158,12 +150,14 @@ class _SettingPageState extends State<SettingPage> {
 
   void _toPage(SettingType type) {
     if (_isPortrait) {
-      Get.to(
-        () => switch (type) {
-          .webdavSetting => const WebDavSettingPage(),
-          .about => const AboutPage(),
-          _ => CommonSetting(settingType: type),
-        },
+      Navigator.of(context).push(
+        MotionRoute<void>(
+          page: () => switch (type) {
+            .webdavSetting => const WebDavSettingPage(),
+            .about => const AboutPage(),
+            _ => CommonSetting(settingType: type),
+          },
+        ),
       );
     } else {
       _type = type;
@@ -179,7 +173,7 @@ class _SettingPageState extends State<SettingPage> {
       insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 9.5),
       startAction: MiuixIconBadge(
         icon: item.icon,
-        color: item.accent,
+        color: miuix.primaryVariant,
         size: 28,
         iconSize: 16,
         cornerRadius: 7.5,
@@ -207,49 +201,57 @@ class _SettingPageState extends State<SettingPage> {
         children: _contentSystemItems.map(_buildPreferenceItem).toList(),
       ),
       const SizedBox(height: 14),
-      Obx(
-        () => MiuixGroupedCard(
-          dividerIndent: 54,
-          children: [
-            _buildPreferenceItem(_webdavItem),
-            MiuixArrowPreference(
-              title: '切换账号',
-              insideMargin: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 9.5,
-              ),
-              startAction: const MiuixIconBadge(
-                icon: Icon(Icons.switch_account_outlined),
-                color: Color(0xFF007AFF),
-                size: 28,
-                iconSize: 16,
-                cornerRadius: 7.5,
-              ),
-              onClick: () => LoginPageController.switchAccountDialog(context),
+      MiuixGroupedCard(
+        dividerIndent: 54,
+        children: [
+          _buildPreferenceItem(_webdavItem),
+          MiuixArrowPreference(
+            title: '切换账号',
+            insideMargin: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 9.5,
             ),
-            if (!_noAccount.value)
-              MiuixArrowPreference(
-                title: '退出登录',
-                insideMargin: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 9.5,
+            startAction: MiuixIconBadge(
+              icon: const Icon(Icons.switch_account_outlined),
+              color: miuix.primaryVariant,
+              size: 28,
+              iconSize: 16,
+              cornerRadius: 7.5,
+            ),
+            onClick: () => LoginPageController.switchAccountDialog(context),
+          ),
+          _buildPreferenceItem(_aboutItem),
+        ],
+      ),
+      Obx(
+        () => _noAccount.value
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: MiuixGroupedCard(
+                  children: [
+                    MiuixArrowPreference(
+                      title: '退出登录',
+                      insideMargin: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9.5,
+                      ),
+                      titleColor: MiuixBasicComponentColors(
+                        color: miuix.error,
+                        disabledColor: miuix.error.withValues(alpha: 0.4),
+                      ),
+                      startAction: MiuixIconBadge(
+                        icon: const Icon(Icons.logout_rounded),
+                        color: miuix.error,
+                        size: 28,
+                        iconSize: 16,
+                        cornerRadius: 7.5,
+                      ),
+                      onClick: () => _logoutDialog(context),
+                    ),
+                  ],
                 ),
-                titleColor: MiuixBasicComponentColors(
-                  color: miuix.error,
-                  disabledColor: miuix.error.withValues(alpha: 0.4),
-                ),
-                startAction: MiuixIconBadge(
-                  icon: const Icon(Icons.logout_rounded),
-                  color: miuix.error,
-                  size: 28,
-                  iconSize: 16,
-                  cornerRadius: 7.5,
-                ),
-                onClick: () => _logoutDialog(context),
               ),
-            _buildPreferenceItem(_aboutItem),
-          ],
-        ),
       ),
       const SizedBox(height: 20),
     ];
@@ -289,8 +291,7 @@ class _SettingPageState extends State<SettingPage> {
         final miuix = MiuixTheme.of(context).colors;
         return MiuixDialogShell(
           title: '退出登录',
-          summary:
-              "确认要退出以下账号登录吗？\n\n${result.map((i) => i.mid).join('\n')}",
+          summary: "确认要退出以下账号登录吗？\n\n${result.map((i) => i.mid).join('\n')}",
           actions: [
             MiuixDialogSecondaryButton(
               text: '取消',
@@ -335,19 +336,19 @@ class _SettingPageState extends State<SettingPage> {
   Widget _buildSearchItem() {
     final miuix = MiuixTheme.of(context).colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 2),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
       child: MiuixPressable(
         onPressed: () => Get.toNamed('/settingsSearch'),
         feedbackType: MiuixPressFeedbackType.sink,
         sinkAmount: 0.985,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(11)),
+          borderRadius: BorderRadius.all(Radius.circular(22)),
         ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: miuix.secondaryContainer,
             shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(11)),
+              borderRadius: BorderRadius.all(Radius.circular(22)),
             ),
           ),
           child: Padding(

@@ -1,8 +1,6 @@
-import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:flutter_miuix/miuix.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HttpError extends StatelessWidget {
@@ -10,6 +8,8 @@ class HttpError extends StatelessWidget {
     super.key,
     this.isSliver = true,
     this.errMsg,
+    this.emptyLabel = '暂无内容',
+    this.emptyIcon = Icons.inbox_outlined,
     this.onReload,
     this.btnText,
     this.safeArea = true,
@@ -17,6 +17,8 @@ class HttpError extends StatelessWidget {
 
   final bool isSliver;
   final String? errMsg;
+  final String emptyLabel;
+  final IconData emptyIcon;
   final VoidCallback? onReload;
   final String? btnText;
   final bool safeArea;
@@ -29,13 +31,17 @@ class HttpError extends StatelessWidget {
       mainAxisAlignment: .center,
       crossAxisAlignment: .center,
       children: [
-        const SizedBox(height: 40),
-        SvgPicture.asset(Assets.error, height: 190),
-        const SizedBox(height: 24),
+        const SizedBox(height: 84),
+        Icon(
+          errMsg == null ? emptyIcon : Icons.cloud_off_outlined,
+          size: 42,
+          color: miuix.onSurfaceVariantSummary.withValues(alpha: .68),
+        ),
+        const SizedBox(height: 14),
         Padding(
           padding: const .symmetric(horizontal: 20, vertical: 6),
           child: SelectionText(
-            errMsg ?? '没有数据',
+            errMsg ?? emptyLabel,
             textAlign: .center,
             style: TextStyle(
               fontSize: 15,
@@ -43,7 +49,7 @@ class HttpError extends StatelessWidget {
             ),
           ),
         ),
-        if (onReload != null) ...[
+        if (onReload != null && (errMsg != null || btnText != null)) ...[
           const SizedBox(height: 10),
           MiuixTextButton(
             btnText ?? '点击重试',

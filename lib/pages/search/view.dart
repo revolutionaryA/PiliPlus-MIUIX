@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
+
 import 'dart:convert';
 
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
@@ -116,71 +118,67 @@ class _SearchPageState extends State<SearchPage> {
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w600,
-                  color: miuix.primary,
+                  color: miuix.primaryVariant,
                 ),
               ),
             ),
           ),
         ),
       ],
-      title: SizedBox(
-        height: 40,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: miuix.surfaceContainer,
-            shape: MiuixSquircleBorder(
-              cornerRadius: 20,
-              side: BorderSide(
-                color: miuix.dividerLine.withValues(alpha: 0.45),
-                width: 0.75,
-              ),
+      title: SearchFieldFlight(
+        child: SizedBox(
+          height: 40,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: miuix.secondaryContainer,
+              shape: const StadiumBorder(),
             ),
-          ),
-          child: Row(
-            children: [
-              const SizedBox(width: 12),
-              MiuixIcon(
-                vector: MiuixIcons.basic.search,
-                size: 17,
-                tint: miuix.onSurfaceVariantActions,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  autofocus: true,
-                  focusNode: _searchController.searchFocusNode,
-                  controller: _searchController.controller,
-                  textInputAction: TextInputAction.search,
-                  onChanged: _searchController.onChange,
-                  style: TextStyle(fontSize: 15, color: miuix.onSurface),
-                  decoration: InputDecoration(
-                    filled: false,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                    hintText: _searchController.hintText ?? '搜索',
-                    hintStyle: TextStyle(
-                      fontSize: 15,
-                      color: miuix.onSurfaceVariantSummary,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                MiuixIcon(
+                  vector: MiuixIcons.basic.search,
+                  size: 17,
+                  tint: miuix.onSurfaceVariantActions,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    autofocus: true,
+                    focusNode: _searchController.searchFocusNode,
+                    controller: _searchController.controller,
+                    textInputAction: TextInputAction.search,
+                    onChanged: _searchController.onChange,
+                    style: TextStyle(fontSize: 15, color: miuix.onSurface),
+                    decoration: InputDecoration(
+                      filled: false,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      hintText: _searchController.hintText ?? '搜索',
+                      hintStyle: TextStyle(
+                        fontSize: 15,
+                        color: miuix.onSurfaceVariantSummary,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
+                    onSubmitted: (value) => _searchController.submit(),
                   ),
-                  onSubmitted: (value) => _searchController.submit(),
                 ),
-              ),
-              MiuixIconButton(
-                minWidth: 32,
-                minHeight: 32,
-                onPressed: _searchController.onClear,
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: miuix.onSurfaceVariantActions,
+                MiuixIconButton(
+                  minWidth: 32,
+                  minHeight: 32,
+                  onPressed: _searchController.onClear,
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: miuix.onSurfaceVariantActions,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-            ],
+                const SizedBox(width: 4),
+              ],
+            ),
           ),
         ),
       ),
@@ -196,29 +194,32 @@ class _SearchPageState extends State<SearchPage> {
           ? SliverList.list(
               children: list
                   .map(
-                    (item) => InkWell(
-                      borderRadius: const .all(.circular(4)),
-                      onTap: () => _searchController.onClickKeyword(
-                        item.term!,
-                        clearSuggest: false,
-                      ),
-                      child: Padding(
-                        padding: const .only(left: 20, top: 9, bottom: 9),
-                        child: Text.rich(
-                          TextSpan(
-                            children: Em.regTitle(item.textRich)
-                                .map(
-                                  (e) => TextSpan(
-                                    text: e.text,
-                                    style: e.isEm
-                                        ? TextStyle(
-                                            fontWeight: .bold,
-                                            color: theme.colorScheme.primary,
-                                          )
-                                        : null,
-                                  ),
-                                )
-                                .toList(),
+                    (item) => MotionReveal(
+                      key: ValueKey(item.term),
+                      child: InkWell(
+                        borderRadius: const .all(.circular(4)),
+                        onTap: () => _searchController.onClickKeyword(
+                          item.term!,
+                          clearSuggest: false,
+                        ),
+                        child: Padding(
+                          padding: const .only(left: 20, top: 9, bottom: 9),
+                          child: Text.rich(
+                            TextSpan(
+                              children: Em.regTitle(item.textRich)
+                                  .map(
+                                    (e) => TextSpan(
+                                      text: e.text,
+                                      style: e.isEm
+                                          ? TextStyle(
+                                              fontWeight: .bold,
+                                              color: theme.colorScheme.primary,
+                                            )
+                                          : null,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
                           ),
                         ),
                       ),
@@ -410,15 +411,19 @@ class _SearchPageState extends State<SearchPage> {
                   addAutomaticKeepAlives: false,
                   addRepaintBoundaries: false,
                   childCount: list.length,
-                  (context, index) => SearchText(
-                    text: list[index],
-                    onTap: _searchController.onClickKeyword,
-                    onLongPress: _searchController.onLongSelect,
-                    height: 1,
-                    maxLines: 1,
-                    fontSize: 14,
-                    overflow: .ellipsis,
-                    padding: const .fromLTRB(11, 8, 11, 0),
+                  (context, index) => AnimatedSwitcher(
+                    duration: AppMotion.duration(180),
+                    child: SearchText(
+                      key: ValueKey(list[index]),
+                      text: list[index],
+                      onTap: _searchController.onClickKeyword,
+                      onLongPress: _searchController.onLongSelect,
+                      height: 1,
+                      maxLines: 1,
+                      fontSize: 14,
+                      overflow: .ellipsis,
+                      padding: const .fromLTRB(11, 8, 11, 0),
+                    ),
                   ),
                 ),
               ),

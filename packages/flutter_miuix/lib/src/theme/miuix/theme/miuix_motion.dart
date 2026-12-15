@@ -6,6 +6,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/animation.dart';
 
+/// Tunable by the host without importing application settings into widgets.
+enum MiuixMotionStyle { simple, natural, elastic }
+
+/// A host can honor its own feedback preference alongside system settings.
+bool Function() miuixHapticsEnabled = () => true;
+
+MiuixMotionStyle miuixMotionStyle = MiuixMotionStyle.elastic;
+
+SpringDescription controlSpring({required double damping,required double response}) =>
+    switch (miuixMotionStyle) {
+      MiuixMotionStyle.simple => folmeSpring(damping: 1,response:response * .48),
+      MiuixMotionStyle.natural => folmeSpring(damping: .96,response:response * .86),
+      MiuixMotionStyle.elastic => folmeSpring(damping:damping,response:response),
+    };
+
 /// 由阻尼比 [damping] 与响应时间 [response]（秒）构造一个 SpringDescription。
 ///
 /// 对应 Kotlin 端的 `folmeSpring`：stiffness = (2π/response)²。

@@ -435,7 +435,7 @@ abstract final class ThemeUtils {
       ),
       textButtonTheme: TextButtonThemeData(
         style: ButtonStyle(
-          foregroundColor: WidgetStatePropertyAll(miuix.primary),
+          foregroundColor: WidgetStatePropertyAll(miuix.primaryVariant),
           shape: const WidgetStatePropertyAll(
             RoundedSuperellipseBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),

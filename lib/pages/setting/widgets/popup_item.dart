@@ -138,17 +138,20 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
         endActions: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 130),
-            child: Text(
-              descStr,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style:
-                  (widget.descStyle ?? textStyles.body2).copyWith(
-                    color: widget.enabled
-                        ? miuix.onSurfaceVariantSummary
-                        : miuix.disabledOnSecondaryVariant,
-                  ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Text(
+                descStr,
+                key: ValueKey(descStr),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: (widget.descStyle ?? textStyles.body2).copyWith(
+                  color: widget.enabled
+                      ? miuix.onSurfaceVariantSummary
+                      : miuix.disabledOnSecondaryVariant,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 6),

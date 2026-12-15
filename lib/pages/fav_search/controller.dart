@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/fav_order_type.dart';
@@ -58,19 +59,21 @@ class FavSearchController
 
   @override
   // TODO: dimension
-  void onViewFav(FavDetailItemModel item, int? index) => PageUtils.toVideoPage(
-    bvid: item.bvid,
-    cid: item.ugc!.firstCid!,
-    cover: item.cover,
-    title: item.title,
-    extraArguments: {
-      'sourceType': SourceType.fav,
-      'mediaId': mediaId,
-      'oid': item.id,
-      'favTitle': title,
-      'count': count,
-      'desc': true,
-      'isContinuePlaying': true,
-    },
-  );
+  void onViewFav(FavDetailItemModel item, int? index, {CoverFlight? flight}) =>
+      PageUtils.toVideoPage(
+        coverFlight: flight,
+        bvid: item.bvid,
+        cid: item.ugc!.firstCid!,
+        cover: item.cover,
+        title: item.title,
+        extraArguments: {
+          'sourceType': SourceType.fav,
+          'mediaId': mediaId,
+          'oid': item.id,
+          'favTitle': title,
+          'count': count,
+          'desc': true,
+          'isContinuePlaying': true,
+        },
+      );
 }

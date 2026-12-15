@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
@@ -30,6 +31,7 @@ class HistoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flight = CoverFlight.forCard(context, item.cover);
     final theme = Theme.of(context);
     final hasDuration = item.hasDuration;
     final business = item.history.business;
@@ -46,7 +48,7 @@ class HistoryItem extends StatelessWidget {
       child: InkWell(
         onTap: enableMultiSelect
             ? () => ctr.onSelect(item)
-            : () => onPushHistory(item),
+            : () => onPushHistory(item, flight: flight),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Stack(
@@ -63,12 +65,15 @@ class HistoryItem extends StatelessWidget {
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      NetworkImgLayer(
-                        width: 160,
-                        height: 100,
-                        src: item.cover?.isNotEmpty == true
-                            ? item.cover
-                            : item.covers?.firstOrNull ?? '',
+                      CoverFlight.source(
+                        flight,
+                        NetworkImgLayer(
+                          width: 160,
+                          height: 100,
+                          src: item.cover?.isNotEmpty == true
+                              ? item.cover
+                              : item.covers?.firstOrNull ?? '',
+                        ),
                       ),
                       ?item.label,
                       if (hasDuration)
@@ -208,7 +213,7 @@ class HistoryItem extends StatelessWidget {
   }
 }
 
-Future<void> onPushHistory(HistoryItemModel item) async {
+Future<void> onPushHistory(HistoryItemModel item, {CoverFlight? flight}) async {
   final business = item.history.business;
   if (business?.contains('article') == true) {
     ArticlePage.toArticlePage(
@@ -255,6 +260,7 @@ Future<void> onPushHistory(HistoryItemModel item) async {
     if (cid != null) {
       // TODO: dimension
       PageUtils.toVideoPage(
+        coverFlight: flight,
         aid: aid,
         bvid: bvid,
         cid: cid,

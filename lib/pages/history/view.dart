@@ -222,7 +222,10 @@ class _HistoryPageState extends State<HistoryPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _historyController.onReload),
+            : const HttpError(
+                emptyLabel: '暂无观看记录',
+                emptyIcon: Icons.history_rounded,
+              ),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: _historyController.onReload,

@@ -211,6 +211,10 @@ class _MiuixPressableState extends State<MiuixPressable>
 
   void _animateSink() {
     final pressed = _isPressed || widget.heldDown;
+    if (MediaQuery.maybeDisableAnimationsOf(context) == true) {
+      _sinkController?.value = 1;
+      return;
+    }
     final target = pressed ? widget.sinkAmount : 1.0;
     final created = _sinkController == null;
     if (created && target == 1.0) return;
@@ -219,7 +223,7 @@ class _MiuixPressableState extends State<MiuixPressable>
     // 按下利落、松手带轻盈弹性回弹，消除生硬卡顿感。
     final spring = pressed
         ? folmeSpring(damping: 0.90, response: 0.16)
-        : folmeSpring(damping: 0.72, response: 0.30);
+        : controlSpring(damping: 0.64, response: 0.28);
     ctrl.animateWith(
       SpringSimulation(spring, ctrl.value, target, ctrl.velocity),
     );

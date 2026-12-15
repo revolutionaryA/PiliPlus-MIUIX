@@ -324,7 +324,10 @@ class _DownloadPageState extends State<DownloadPage>
                   if (downloadService.waitDownloadQueue.isNotEmpty) {
                     return const SliverToBoxAdapter();
                   }
-                  return const HttpError();
+                  return const HttpError(
+                    emptyLabel: '暂无缓存视频',
+                    emptyIcon: Icons.file_download_outlined,
+                  );
                 }),
                 const ViewSliverSafeArea.bottom(),
               ],

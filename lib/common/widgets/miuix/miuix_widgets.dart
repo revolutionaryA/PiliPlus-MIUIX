@@ -147,9 +147,7 @@ class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
     final compactOpacity = largeTitle
         ? ((rawT - 0.5) / 0.42).clamp(0.0, 1.0)
         : 1.0;
-    final largeOpacity = largeTitle
-        ? (1.0 - rawT * 2.15).clamp(0.0, 1.0)
-        : 0.0;
+    final largeOpacity = largeTitle ? (1.0 - rawT * 2.15).clamp(0.0, 1.0) : 0.0;
     final glassProgress = largeTitle
         ? ((rawT - 0.65) / 0.35).clamp(0.0, 1.0)
         : (overlapsContent ? 1.0 : 0.0);
@@ -255,8 +253,8 @@ class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
         child: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(
-              sigmaX: 24 * glassProgress,
-              sigmaY: 24 * glassProgress,
+              sigmaX: 12 * glassProgress,
+              sigmaY: 12 * glassProgress,
             ),
             child: barContent,
           ),
@@ -377,9 +375,9 @@ class MiuixGroupedCard extends StatelessWidget {
   const MiuixGroupedCard({
     super.key,
     required this.children,
-    this.margin = const EdgeInsets.symmetric(horizontal: 14),
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
     this.padding = EdgeInsets.zero,
-    this.cornerRadius = 14,
+    this.cornerRadius = 22,
     this.showDividers = true,
     this.dividerIndent = 15,
   });
@@ -397,7 +395,7 @@ class MiuixGroupedCard extends StatelessWidget {
     final miuix = MiuixTheme.of(context).colors;
     final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
     final dividerColor = miuix.dividerLine.withValues(
-      alpha: isDark ? 0.55 : 0.72,
+      alpha: isDark ? 0.36 : 0.54,
     );
     return Padding(
       padding: margin,
@@ -406,12 +404,6 @@ class MiuixGroupedCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedSuperellipseBorder(
           borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
-          side: isDark
-              ? BorderSide(
-                  color: Colors.white.withValues(alpha: 0.045),
-                  width: 0.5,
-                )
-              : BorderSide.none,
         ),
         child: Padding(
           padding: padding,
@@ -598,9 +590,7 @@ class MiuixIconBadge extends StatelessWidget {
     final fg = filled ? Colors.white : accent;
     final bg =
         backgroundColor ??
-        (filled
-            ? accent
-            : accent.withValues(alpha: isDark ? 0.16 : 0.10));
+        (filled ? accent : accent.withValues(alpha: isDark ? 0.16 : 0.10));
     return SizedBox(
       width: size,
       height: size,
@@ -703,11 +693,11 @@ class MiuixDialogShell extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               shape: const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(26)),
+                borderRadius: BorderRadius.all(Radius.circular(30)),
               ),
               shadows: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
+                  color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.08),
                   blurRadius: 32,
                   spreadRadius: -4,
                   offset: const Offset(0, 14),
@@ -715,16 +705,16 @@ class MiuixDialogShell extends StatelessWidget {
               ],
             ),
             child: MiuixLiquidRimOverlay(
-              cornerRadius: 26,
-              intensity: isDark ? 1.05 : 0.85,
+              cornerRadius: 30,
+              intensity: 0.12,
               child: ClipPath(
                 clipper: const ShapeBorderClipper(
                   shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(26)),
+                    borderRadius: BorderRadius.all(Radius.circular(30)),
                   ),
                 ),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                   child: Material(
                     color: colors.background.withValues(
                       alpha: isDark ? 0.86 : 0.92,
@@ -914,14 +904,14 @@ class MiuixGlassSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.cornerRadius = 20,
-    this.blur = 24,
+    this.blur = 14,
     this.tintColor,
     this.borderColor,
     this.padding = EdgeInsets.zero,
     this.shadows,
     this.focusX = 0.5,
     this.focusAmount = 0.0,
-    this.rimIntensity = 1.0,
+    this.rimIntensity = 0.12,
   });
 
   final Widget child;
@@ -1010,11 +1000,11 @@ class _MiuixSlidingSegmentedControlState<T>
     value: _selectedIndex.toDouble(),
   );
 
-  static final SpringDescription _fast = folmeSpring(
+  static SpringDescription get _fast => controlSpring(
     damping: 0.76,
     response: 0.28,
   );
-  static final SpringDescription _slow = folmeSpring(
+  static SpringDescription get _slow => controlSpring(
     damping: 0.82,
     response: 0.36,
   );
@@ -1029,7 +1019,8 @@ class _MiuixSlidingSegmentedControlState<T>
   void didUpdateWidget(MiuixSlidingSegmentedControl<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     final idx = _selectedIndex.toDouble();
-    if (oldWidget.segments.length != widget.segments.length) {
+    if (AppMotion.reduced(context) ||
+        oldWidget.segments.length != widget.segments.length) {
       _lead.value = idx;
       _trail.value = idx;
     } else if (oldWidget.value != widget.value) {
@@ -1137,7 +1128,9 @@ class _MiuixSlidingSegmentedControlState<T>
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
                           if (widget.segments[i].value != widget.value) {
-                            HapticFeedback.selectionClick();
+                            if (miuixHapticsEnabled()) {
+                              HapticFeedback.selectionClick();
+                            }
                             widget.onChanged(widget.segments[i].value);
                           }
                         },
@@ -1263,8 +1256,8 @@ class _MiuixActionSheetBody extends StatelessWidget {
     );
 
     return MiuixGlassSurface(
-      cornerRadius: 20,
-      blur: 28,
+      cornerRadius: 32,
+      blur: 14,
       tintColor: miuix.surfaceContainer.withValues(alpha: isDark ? 0.88 : 0.92),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1311,7 +1304,7 @@ class _MiuixActionSheetBody extends StatelessWidget {
     final fgColor = item.isDestructive
         ? miuix.error
         : item.selected
-        ? miuix.primary
+        ? miuix.primaryVariant
         : miuix.onSurfaceContainer;
     return MiuixPressable(
       onPressed: () {
@@ -1398,7 +1391,7 @@ class _MiuixActionSheetBody extends StatelessWidget {
               const SizedBox(height: 10),
               MiuixGlassSurface(
                 cornerRadius: 18,
-                blur: 28,
+                blur: 14,
                 tintColor: miuix.surfaceContainer.withValues(
                   alpha: isDark ? 0.92 : 0.96,
                 ),
@@ -1412,7 +1405,7 @@ class _MiuixActionSheetBody extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: miuix.primary,
+                        color: miuix.primaryVariant,
                       ),
                     ),
                   ),
@@ -1425,4 +1418,3 @@ class _MiuixActionSheetBody extends StatelessWidget {
     );
   }
 }
-

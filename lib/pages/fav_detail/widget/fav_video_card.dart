@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -34,7 +35,7 @@ class FavVideoCardH extends StatelessWidget {
 
   bool get isSort => ctr == null;
 
-  void _onTap() {
+  void _onTap(CoverFlight? flight) {
     // 0/4/16/...: 正常；9: up自己删除；1: 其他原因删除
     if (const [1, 9].contains(item.attr)) {
       Get.toNamed('/member?mid=${item.upper?.mid}');
@@ -56,13 +57,14 @@ class FavVideoCardH extends StatelessWidget {
         );
         break;
       default:
-        ctr!.onViewFav(item, index);
+        ctr!.onViewFav(item, index, flight: flight);
         break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final flight = CoverFlight.forCard(context, item.cover);
     final isOwner = !isSort && ctr!.isOwner;
     late final enableMultiSelect = ctr?.enableMultiSelect.value ?? false;
     final colorScheme = ColorScheme.of(context);
@@ -88,7 +90,7 @@ class FavVideoCardH extends StatelessWidget {
             ? null
             : enableMultiSelect
             ? () => ctr!.onSelect(item)
-            : _onTap,
+            : () => _onTap(flight),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -102,10 +104,13 @@ class FavVideoCardH extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  NetworkImgLayer(
-                    width: 160,
-                    height: 100,
-                    src: item.cover,
+                  CoverFlight.source(
+                    flight,
+                    NetworkImgLayer(
+                      width: 160,
+                      height: 100,
+                      src: item.cover,
+                    ),
                   ),
                   PBadge(
                     text: DurationUtils.formatDuration(item.duration),

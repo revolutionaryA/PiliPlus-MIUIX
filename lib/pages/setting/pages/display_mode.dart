@@ -1,113 +1,100 @@
-import 'dart:async';
-
-import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:PiliPlus/common/widgets/view_safe_area.dart';
-import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_displaymode/flutter_displaymode.dart';
-import 'package:hive_ce/hive.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SetDisplayMode extends StatefulWidget {
-  const SetDisplayMode({super.key});
+/// Persist the requested rate independently of vendor mode IDs.
+abstract final class RefreshRates {
+  static const _key = SettingBoxKey.displayMode;
+  static bool _busy = false;
 
-  @override
-  State<SetDisplayMode> createState() => _SetDisplayModeState();
-}
-
-class _SetDisplayModeState extends State<SetDisplayMode> {
-  List<DisplayMode> modes = <DisplayMode>[];
-  DisplayMode? active;
-  DisplayMode? preferred;
-
-  Box setting = GStorage.setting;
-
-  @override
-  void initState() {
-    super.initState();
-    init();
-  }
-
-  // 获取所有的mode
-  Future<void> fetchAll() async {
-    preferred = await FlutterDisplayMode.preferred;
-    active = await FlutterDisplayMode.active;
-    setting.put(SettingBoxKey.displayMode, preferred.toString());
-    if (mounted) {
-      setState(() {});
+  static int decode(dynamic saved) {
+    if (saved is int) return saved;
+    if (saved is String) {
+      final match = RegExp(r'@\s*([\d.]+)Hz').firstMatch(saved);
+      return double.tryParse(match?[1] ?? '')?.round() ?? 0;
     }
+    return 0;
   }
 
-  // 初始化mode/手动设置
-  Future<void> init() async {
+  static Map<int, DisplayMode> choices(
+    List<DisplayMode> modes,
+    DisplayMode active,
+  ) {
+    final result = {0: DisplayMode.auto};
+    for (final mode in modes) {
+      final rate = mode.refreshRate.round();
+      if (rate <= 0) continue;
+      if (!result.containsKey(rate) ||
+          (mode.width == active.width && mode.height == active.height)) {
+        result[rate] = mode;
+      }
+    }
+    return result;
+  }
+
+  static String label(int rate) => rate == 0 ? '自动' : '$rate Hz';
+  static String get current => label(decode(GStorage.setting.get(_key)));
+
+  static Future<Map<int, DisplayMode>> _read() async => choices(
+    await FlutterDisplayMode.supported,
+    await FlutterDisplayMode.active,
+  );
+
+  static Future<void> restore() async {
+    final saved = GStorage.setting.get(_key);
+    if (saved == null) return;
     try {
-      modes = await FlutterDisplayMode.supported;
-    } on PlatformException catch (e) {
-      if (kDebugMode) debugPrint(e.toString());
+      final modes = await _read();
+      final previous = modes.values
+          .where((m) => m.toString() == saved)
+          .firstOrNull;
+      final rate = previous?.refreshRate.round() ?? decode(saved);
+      final mode = modes[rate] ?? DisplayMode.auto;
+      await FlutterDisplayMode.setPreferredMode(mode);
+      if (saved != mode.refreshRate.round()) {
+        await GStorage.setting.put(_key, mode.refreshRate.round());
+      }
+    } catch (error) {
+      debugPrint('Could not restore display mode: $error');
     }
-
-    final value = setting.get(SettingBoxKey.displayMode);
-    if (value != null) {
-      preferred = modes.firstWhereOrNull((e) => e.toString() == value);
-    }
-
-    preferred ??= DisplayMode.auto;
-
-    FlutterDisplayMode.setPreferredMode(preferred!).whenComplete(() {
-      Timer(const Duration(milliseconds: 100), fetchAll);
-    });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return SimpleScaffold(
-      appBar: AppBar(title: const Text('屏幕帧率设置')),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ViewSafeArea.horizontal(
-            minTop: 10,
-            minLeft: 25,
-            minBottom: 5,
-            child: Text(
-              '没有生效？重启app试试',
-              style: TextStyle(color: Theme.of(context).colorScheme.outline),
+  static Future<void> show(BuildContext context, VoidCallback refresh) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final modes = await _read();
+      final previous = await FlutterDisplayMode.preferred;
+      if (!context.mounted) return;
+      int? picked;
+      await showMiuixActionSheet(
+        context: context,
+        title: '屏幕刷新率',
+        actions: [
+          for (final rate in modes.keys.toList()..sort())
+            MiuixActionSheetItem(
+              title: label(rate),
+              selected: rate == previous.refreshRate.round(),
+              onTap: () => picked = rate,
             ),
-          ),
-          Expanded(
-            child: RadioGroup(
-              onChanged: (newMode) {
-                FlutterDisplayMode.setPreferredMode(newMode!).whenComplete(
-                  () => Timer(const Duration(milliseconds: 100), fetchAll),
-                );
-              },
-              groupValue: preferred,
-              child: CustomScrollView(
-                slivers: [
-                  ViewSliverSafeArea.bottom(
-                    sliver: SliverList.builder(
-                      itemCount: modes.length,
-                      itemBuilder: (context, index) {
-                        final DisplayMode mode = modes[index];
-                        return RadioListTile<DisplayMode>(
-                          value: mode,
-                          title: mode == DisplayMode.auto
-                              ? const Text('自动')
-                              : Text('$mode${mode == active ? '  [系统]' : ''}'),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
-      ),
-    );
+      );
+      if (picked == null) return;
+      try {
+        await FlutterDisplayMode.setPreferredMode(modes[picked]!);
+        await GStorage.setting.put(_key, picked);
+        refresh();
+      } catch (_) {
+        await FlutterDisplayMode.setPreferredMode(previous);
+        rethrow;
+      }
+    } catch (_) {
+      SmartDialog.showToast('无法设置刷新率，请检查系统显示设置');
+    } finally {
+      _busy = false;
+    }
   }
 }

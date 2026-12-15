@@ -103,49 +103,45 @@ abstract final class SettingRegistry {
     // Controlled directly by AppearanceHeroCard, kept searchable.
     final heroIndexed = _take(pool, ['深浅外观']);
 
-    final primary = _compact([
-      SettingSection(
-        items: _take(pool, [
-          '纯黑深色模式',
-          '视频播放页使用深色主题',
-          '字体与字号',
-          '界面缩放',
-          '屏幕刷新率',
-          '图片清晰度',
-        ]),
-      ),
-      SettingSection(
-        title: '导航',
-        items: _take(pool, [
-          '启动后默认页面',
-          '首页频道管理',
-          '底部导航栏',
-          '悬浮底栏',
-          '滚动隐藏顶部栏',
-          '滚动隐藏底部栏',
-        ]),
-      ),
-    ]);
-
-    final subPages = _compactSubPages([
-      SettingSubPageGroup(
-        title: '布局与大屏',
-        sections: _compact([
-          SettingSection(
-            items: _take(pool, [
-              '横屏适配',
-              '改用侧边栏',
-              '我的页显示模块',
-              '动态页启用瀑布流',
-            ]),
-          ),
-        ]),
-      ),
-    ]);
-
     return SettingCategoryBundle(
-      primarySections: primary,
-      subPages: subPages,
+      primarySections: _compact([
+        SettingSection(
+          title: '显示',
+          items: _take(pool, [
+            '纯黑深色模式',
+            '播放页强制深色',
+            '屏幕刷新率',
+            '动效风格',
+            '字体与字号',
+            '界面缩放',
+          ]),
+        ),
+        SettingSection(
+          title: '图片',
+          items: _take(pool, [
+            '封面清晰度',
+            '大图清晰度',
+            '深色模式图片降亮',
+          ]),
+        ),
+        SettingSection(
+          title: '导航与布局',
+          items: _take(pool, [
+            '导航方式',
+            '隐藏侧边栏文字',
+            '启动后默认页面',
+            '首页频道管理',
+            '底部导航栏',
+            '悬浮底栏',
+            '底栏始终显示文字',
+            '滚动隐藏顶部栏',
+            '滚动隐藏底部栏',
+            '横屏适配',
+            '我的页显示模块',
+            '动态页启用瀑布流',
+          ]),
+        ),
+      ]),
       searchableExtras: heroIndexed,
     );
   }
@@ -170,14 +166,19 @@ abstract final class SettingRegistry {
           '自动播放',
           '默认播放倍速',
           '播完后动作',
+          '自动启用字幕',
+          '底部迷你进度条',
+          '双击快退/快进',
+          '左右侧滑动调节亮度/音量',
+        ]),
+      ),
+      SettingSection(
+        title: '全屏与后台',
+        items: _take(playPool, [
           '默认全屏方向',
           '开播自动全屏',
           '后台继续播放',
           '退回桌面开启画中画',
-          '双击快退/快进',
-          '左右侧滑动调节亮度/音量',
-          '自动启用字幕',
-          '底部迷你进度条',
         ]),
       ),
     ]);
@@ -228,13 +229,18 @@ abstract final class SettingRegistry {
         ]),
       ),
       SettingSection(
-        title: '评论与动态',
+        title: '评论',
         items: [
           ..._take(replyPool, [
             '评论默认排序',
             '楼中楼默认排序',
             '评论折叠行数',
           ]),
+        ],
+      ),
+      SettingSection(
+        title: '动态',
+        items: [
           ..._take(dynPool, [
             '默认动态分类',
             '检查未读动态',
@@ -273,27 +279,18 @@ abstract final class SettingRegistry {
       ),
     ]);
 
-    final subPages = _compactSubPages([
-      SettingSubPageGroup(
-        title: '关键词屏蔽',
-        sections: _compact([
-          SettingSection(
-            items: [
-              ..._take(rcmdPool, [
-                '标题关键词过滤',
-                '分区关键词过滤',
-              ]),
-              ..._take(replyPool, ['评论关键词过滤']),
-              ..._take(dynPool, ['动态关键词过滤']),
-            ],
-          ),
-        ]),
-      ),
-    ]);
-
     return SettingCategoryBundle(
-      primarySections: primary,
-      subPages: subPages,
+      primarySections: _compact([
+        ...primary,
+        SettingSection(
+          title: '关键词屏蔽',
+          items: [
+            ..._take(rcmdPool, ['标题关键词过滤', '分区关键词过滤']),
+            ..._take(replyPool, ['评论关键词过滤']),
+            ..._take(dynPool, ['动态关键词过滤']),
+          ],
+        ),
+      ]),
     );
   }
 
@@ -311,10 +308,15 @@ abstract final class SettingRegistry {
         ]),
       ),
       SettingSection(
-        title: '搜索、缓存与网络',
+        title: '搜索',
         items: _take(extraPool, [
           '搜索建议',
           '记录搜索历史',
+        ]),
+      ),
+      SettingSection(
+        title: '缓存与网络',
+        items: _take(extraPool, [
           '最大缓存大小',
           '允许三方APP访问私有存储',
           '设置代理',

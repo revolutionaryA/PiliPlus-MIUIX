@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:PiliPlus/build_config.dart';
+import 'package:PiliPlus/router/motion_route.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
@@ -33,12 +34,12 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:catcher_2/catcher_2.dart';
-import 'package:collection/collection.dart';
+import 'package:PiliPlus/pages/setting/pages/display_mode.dart';
 import 'package:dynamic_color/dynamic_color.dart' show DynamicColorPlugin;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show GestureBinding;
 import 'package:flutter/services.dart';
-import 'package:flutter_displaymode/flutter_displaymode.dart';
+
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -81,6 +82,12 @@ void main() async {
   await _initAppPath();
   try {
     await GStorage.init();
+    miuixHapticsEnabled = () => Pref.feedBackEnable;
+    MotionRoute.swipeEnabled = () => Pref.slideDismissReplyPage;
+    final motion = GStorage.setting.get(SettingBoxKey.motionStyle);
+    if (motion is int && motion >= 0 && motion < MotionStyle.values.length) {
+      AppMotion.style = MotionStyle.values[motion];
+    }
   } catch (e) {
     await Utils.copyText(e.toString(), needToast: false);
     if (kDebugMode) debugPrint('GStorage init error: $e');
@@ -120,24 +127,7 @@ void main() async {
     ),
   );
 
-  // Unlock device's highest native refresh rate (90/120/144Hz) by default
-  // unless the user explicitly pinned a specific display mode.
-  unawaited(
-    FlutterDisplayMode.supported.then((modes) {
-      final String? storageDisplay = GStorage.setting.get(
-        SettingBoxKey.displayMode,
-      );
-      if (storageDisplay != null) {
-        final saved = modes.firstWhereOrNull(
-          (e) => e.toString() == storageDisplay,
-        );
-        if (saved != null) {
-          return FlutterDisplayMode.setPreferredMode(saved);
-        }
-      }
-      return FlutterDisplayMode.setHighRefreshRate();
-    }).catchError((_) {}),
-  );
+  if (Platform.isAndroid) unawaited(RefreshRates.restore());
 
   if (Pref.dynamicColor) {
     await MyApp.initPlatformState();
@@ -213,7 +203,7 @@ class MyApp extends StatelessWidget {
       ),
       builder: _builder,
     );
-    return GetMaterialApp(
+    return MotionApp(
       title: Constants.appName,
       theme: light,
       darkTheme: dark,
@@ -228,7 +218,10 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         final brightness = Theme.of(context).brightness;
         return MiuixTheme(
-          data: MiuixThemeBridge.themeDataFor(brightness),
+          data: MiuixThemeBridge.themeDataFor(
+            brightness,
+            animated: Theme.of(context).colorScheme,
+          ),
           child: smartDialogBuilder(context, child),
         );
       },

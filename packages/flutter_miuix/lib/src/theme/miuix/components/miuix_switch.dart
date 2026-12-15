@@ -121,8 +121,12 @@ class _MiuixSwitchState extends State<MiuixSwitch>
   bool get _effectiveEnabled => widget.enabled && widget.onChanged != null;
 
   void _animateThumbPos(double target) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) == true) {
+      _thumbPos.value = target;
+      return;
+    }
     _thumbPos.animateWith(_SpringSim(
-      folmeSpring(damping: 0.7, response: _responseFromStiffness(987)),
+      controlSpring(damping: 0.7, response: _responseFromStiffness(987)),
       start: _thumbPos.value,
       end: target,
     ));
@@ -135,7 +139,7 @@ class _MiuixSwitchState extends State<MiuixSwitch>
         ? 1.0
         : (active ? MiuixSwitchDefaults.thumbScaleActive : 1.0);
     _thumbScale.animateWith(_SpringSim(
-      folmeSpring(damping: 0.6, response: _responseFromStiffness(987)),
+      controlSpring(damping: 0.65, response: _responseFromStiffness(987)),
       start: _thumbScale.value,
       end: target,
     ));
@@ -148,7 +152,7 @@ class _MiuixSwitchState extends State<MiuixSwitch>
 
   void _toggle() {
     widget.onChanged?.call(!widget.value);
-    HapticFeedback.lightImpact();
+    if (miuixHapticsEnabled()) HapticFeedback.lightImpact();
   }
 
   void _onDragStart() {
@@ -296,7 +300,10 @@ class _MiuixSwitchState extends State<MiuixSwitch>
                       left: _isRtl ? null : left,
                       right: _isRtl ? left : null,
                       top: (MiuixSwitchDefaults.trackHeight - size) / 2,
-                      child: thumb,
+                      child: Transform.scale(
+                        scaleX: 1 + .14 * (1 - (2 * pos - 1).abs()).clamp(0, 1),
+                        child: thumb,
+                      ),
                     );
                   },
                 ),

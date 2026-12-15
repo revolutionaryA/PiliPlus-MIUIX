@@ -180,7 +180,10 @@ class _AtMePageState extends State<AtMePage> {
             separatorBuilder: (context, index) => divider,
           );
         }
-        return HttpError(onReload: _atMeController.onReload);
+        return const HttpError(
+          emptyLabel: '暂无消息',
+          emptyIcon: Icons.chat_bubble_outline_rounded,
+        );
       case Error(:final errMsg):
         return HttpError(
           errMsg: errMsg,

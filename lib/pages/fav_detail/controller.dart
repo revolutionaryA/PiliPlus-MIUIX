@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -30,7 +31,7 @@ mixin BaseFavController
 
   ValueChanged<int>? updateCount;
 
-  void onViewFav(FavDetailItemModel item, int? index);
+  void onViewFav(FavDetailItemModel item, int? index, {CoverFlight? flight});
 
   Future<void> onCancelFav(int index, int id, int type) async {
     final res = await FavHttp.favVideo(
@@ -218,10 +219,11 @@ class FavDetailController
   }
 
   @override
-  void onViewFav(FavDetailItemModel item, int? index) {
+  void onViewFav(FavDetailItemModel item, int? index, {CoverFlight? flight}) {
     final folder = folderInfo.value;
     // TODO: dimension
     PageUtils.toVideoPage(
+      coverFlight: flight,
       bvid: item.bvid,
       cid: item.ugc!.firstCid!,
       cover: item.cover,

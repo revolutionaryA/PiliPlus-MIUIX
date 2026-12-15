@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -101,6 +103,7 @@ class VideoDetailPageV extends StatefulWidget {
 class _VideoDetailPageVState extends State<VideoDetailPageV>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final heroTag = Get.arguments['heroTag'];
+  final CoverFlight? _coverFlight = Get.arguments['coverFlight'];
 
   late final VideoDetailController videoDetailController;
   late final VideoReplyController _videoReplyController;
@@ -545,7 +548,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           key: videoDetailController.childKey,
           body: Column(
             children: [
-              buildTabBar(onTap: videoDetailController.animToTop),
+              MotionReveal(
+                order: 2,
+                child: buildTabBar(onTap: videoDetailController.animToTop),
+              ),
               Expanded(
                 child: tabBarView(
                   hitTestBehavior: .translucent,
@@ -1579,6 +1585,25 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
         plPlayer(),
 
+        if (_coverFlight case final flight? when !isFullScreen)
+          Positioned.fill(
+            child: Obx(() {
+              final ready =
+                  videoDetailController.videoState.value &&
+                  videoDetailController.autoPlay;
+              return PlayerCover(
+                flight: flight,
+                autoplay:
+                    videoDetailController.autoPlay &&
+                    videoDetailController.cover.value == flight.url,
+                firstFrame: ready
+                    ? plPlayerController
+                          ?.videoController
+                          ?.waitUntilFirstFrameRendered
+                    : null,
+              );
+            }),
+          ),
         Obx(_buildManualPlay),
 
         if (videoDetailController.plPlayerController.enableBlock ||

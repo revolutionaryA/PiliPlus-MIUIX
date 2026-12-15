@@ -73,7 +73,10 @@ abstract class CommonSearchPanelState<
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? buildList(response)
-            : HttpError(onReload: controller.onReload),
+            : const HttpError(
+                emptyLabel: '未找到相关内容',
+                emptyIcon: Icons.search_rounded,
+              ),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: controller.onReload,

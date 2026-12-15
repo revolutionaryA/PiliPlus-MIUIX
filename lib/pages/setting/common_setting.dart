@@ -1,4 +1,10 @@
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/router/motion_route.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
+import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/setting/setting_registry.dart';
@@ -42,6 +48,40 @@ class _CommonSettingState extends State<CommonSetting> {
     }
   }
 
+  Widget _group(SettingSection section) {
+    Widget card(List<SettingsModel> items) => MiuixGroupedCard(
+      dividerIndent: 15,
+      children: [for (final item in items) item.widget],
+    );
+    if (section.title != '导航与布局') return card(section.items);
+    return StreamBuilder(
+      stream: GStorage.setting.watch(key: SettingBoxKey.useSideBar),
+      builder: (context, _) {
+        final side = Pref.useSideBar;
+        return AnimatedSize(
+          alignment: Alignment.topCenter,
+          duration: AppMotion.duration(340),
+          curve: Curves.easeOutCubic,
+          child: card(
+            section.items
+                .where(
+                  (item) => switch (item.title) {
+                    '隐藏侧边栏文字' => side,
+                    '底部导航栏' ||
+                    '悬浮底栏' ||
+                    '底栏始终显示文字' ||
+                    '滚动隐藏顶部栏' ||
+                    '滚动隐藏底部栏' => !side,
+                    _ => true,
+                  },
+                )
+                .toList(),
+          ),
+        );
+      },
+    );
+  }
+
   List<Widget> _buildSections(
     List<SettingSection> sections, {
     bool hasTopHero = false,
@@ -60,12 +100,7 @@ class _CommonSettingState extends State<CommonSetting> {
           )
         else
           SizedBox(height: (i == 0 && !hasTopHero) ? 10 : 14),
-        MiuixGroupedCard(
-          dividerIndent: 15,
-          children: [
-            for (final item in sections[i].items) item.widget,
-          ],
-        ),
+        _group(sections[i]),
       ],
     ];
   }
@@ -83,7 +118,9 @@ class _CommonSettingState extends State<CommonSetting> {
                 horizontal: 15,
                 vertical: 10,
               ),
-              onClick: () => Get.to(() => SettingSubPage(group: group)),
+              onClick: () => Navigator.of(context).push(
+                MotionRoute<void>(page: () => SettingSubPage(group: group)),
+              ),
             ),
         ],
       ),

@@ -79,7 +79,10 @@ class _FavVideoPageState extends State<FavVideoPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _favController.onReload),
+            : const HttpError(
+                emptyLabel: '暂无收藏内容',
+                emptyIcon: Icons.bookmark_border_rounded,
+              ),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: _favController.onReload,

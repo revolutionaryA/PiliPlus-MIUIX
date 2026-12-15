@@ -77,23 +77,29 @@ class _NormalItemState extends State<NormalItem> {
       summaryText = widget.subtitle ?? dynamicRaw;
     }
 
-    if (onClick != null && trailing == null) {
+    if (onClick != null) {
       return MiuixArrowPreference(
         title: titleText,
         summary: summaryText,
         startAction: startAction,
-        endActions: inlineValue != null
+        endActions: trailing != null
+            ? [trailing]
+            : inlineValue != null
             ? [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 145),
-                  child: Text(
-                    inlineValue,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: miuix.onSurfaceVariantSummary,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: Text(
+                      inlineValue,
+                      key: ValueKey(inlineValue),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: miuix.onSurfaceVariantSummary,
+                      ),
                     ),
                   ),
                 ),

@@ -150,7 +150,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.feedBackEnable, defaultValue: false);
 
   static int get picQuality =>
-      _setting.get(SettingBoxKey.defaultPicQa, defaultValue: 10);
+      _setting.get(SettingBoxKey.defaultPicQa, defaultValue: 80);
 
   static DynamicBadgeMode get dynamicBadgeType =>
       DynamicBadgeMode.values[_setting.get(
@@ -419,7 +419,7 @@ abstract final class Pref {
   }
 
   static int get defaultPicQa =>
-      _setting.get(SettingBoxKey.defaultPicQa, defaultValue: 10);
+      _setting.get(SettingBoxKey.defaultPicQa, defaultValue: 80);
 
   static double get danmakuLineHeight =>
       _setting.get(SettingBoxKey.danmakuLineHeight, defaultValue: 1.6);

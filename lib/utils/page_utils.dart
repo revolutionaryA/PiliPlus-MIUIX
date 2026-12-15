@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/gallery_viewer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero_dialog_route.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
@@ -509,6 +510,7 @@ abstract final class PageUtils {
   }
 
   static Future<void>? toVideoPage({
+    CoverFlight? coverFlight,
     VideoType videoType = VideoType.ugc,
     int? aid,
     String? bvid,
@@ -539,6 +541,10 @@ abstract final class PageUtils {
       'videoType': videoType,
       'isVertical': dimension?.isVertical ?? isVertical,
       'heroTag': Utils.makeHeroTag(cid),
+      if (coverFlight != null &&
+          coverFlight.visible &&
+          coverFlight.url == cover)
+        'coverFlight': coverFlight,
       rootRpIdKey: ?rootRpId,
       secondRpIdKey: ?secondRpId,
       ...?extraArguments,

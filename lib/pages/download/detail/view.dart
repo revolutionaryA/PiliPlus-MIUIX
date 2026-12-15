@@ -165,7 +165,10 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
                       itemCount: _downloadItems.length,
                     );
                   }
-                  return const HttpError();
+                  return const HttpError(
+                    emptyLabel: '暂无缓存视频',
+                    emptyIcon: Icons.file_download_outlined,
+                  );
                 }),
               ),
             ],

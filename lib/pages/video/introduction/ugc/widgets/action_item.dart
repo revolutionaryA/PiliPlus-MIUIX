@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/triple_widget.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -47,6 +48,17 @@ class ActionItem extends StatelessWidget {
       semanticLabel: semanticsLabel,
     );
 
+    if (selectIcon != null) {
+      child = AnimatedSwitcher(
+        duration: AppMotion.duration(280),
+        switchInCurve: AppMotion.curve(MiuixSpringCurve.bouncy),
+        transitionBuilder: (icon, animation) => ScaleTransition(
+          scale: Tween<double>(begin: .72, end: 1).animate(animation),
+          child: icon,
+        ),
+        child: KeyedSubtree(key: ValueKey(selectStatus), child: child),
+      );
+    }
     if (animation != null) {
       child = TripleWidget(
         size: 28,
@@ -96,9 +108,17 @@ class ActionItem extends StatelessWidget {
     );
     if (hasText) {
       return AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        transitionBuilder: (child, animation) =>
-            ScaleTransition(scale: animation, child: child),
+        duration: AppMotion.duration(220),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, .28),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
         child: child,
       );
     }

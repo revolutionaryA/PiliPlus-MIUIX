@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -30,7 +31,7 @@ class VideoCardV extends StatelessWidget {
     this.onRemove,
   });
 
-  Future<void> onPushDetail() async {
+  Future<void> onPushDetail(CoverFlight? flight) async {
     switch (videoItem.goto) {
       case 'bangumi':
         PageUtils.viewPgc(epId: videoItem.param!);
@@ -54,6 +55,7 @@ class VideoCardV extends StatelessWidget {
         }
         if (cid != null) {
           PageUtils.toVideoPage(
+            coverFlight: flight,
             aid: videoItem.aid,
             bvid: bvid,
             cid: cid,
@@ -83,6 +85,7 @@ class VideoCardV extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flight = CoverFlight.forCard(context, videoItem.cover);
     void onLongPress() {
       if (videoItem.goto == 'av') {
         showVideoActionSheet(
@@ -103,90 +106,81 @@ class VideoCardV extends StatelessWidget {
     final hasDuration = videoItem.duration > 0;
     final showScrim = (viewCount != null && viewCount > 0) || hasDuration;
 
-    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
     Widget card = MiuixCard(
-      cornerRadius: 14,
-      onPressed: onPushDetail,
+      cornerRadius: 16,
+      onPressed: () => onPushDetail(flight),
       onLongPress: onLongPress,
       feedbackType: MiuixPressFeedbackType.sink,
       sinkAmount: 0.968,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
-          border: isDark
-              ? Border.all(
-                  color: Colors.white.withValues(alpha: 0.055),
-                  width: 0.5,
-                )
-              : null,
-        ),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            Stack(
-              children: [
-                AspectRatio(
-                  aspectRatio: Style.aspectRatio,
-                  child: NetworkImgLayer.adaptive(
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Stack(
+            children: [
+              AspectRatio(
+                aspectRatio: Style.aspectRatio,
+                child: CoverFlight.source(
+                  flight,
+                  NetworkImgLayer.adaptive(
                     src: videoItem.cover,
-                    borderRadius: const .vertical(top: .circular(14)),
+                    borderRadius: const .vertical(top: .circular(16)),
                   ),
                 ),
-                if (showScrim)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0x99000000)],
-                        ),
+              ),
+              if (showScrim)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Color(0x99000000)],
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(7, 14, 7, 5),
-                        child: Row(
-                          children: [
-                            if (viewCount != null && viewCount > 0) ...[
-                              const Icon(
-                                Icons.play_arrow_rounded,
-                                size: 13,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(7, 14, 7, 5),
+                      child: Row(
+                        children: [
+                          if (viewCount != null && viewCount > 0) ...[
+                            const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              NumUtils.numFormat(viewCount),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
                                 color: Colors.white,
+                                height: 1,
                               ),
-                              const SizedBox(width: 2),
-                              Text(
-                                NumUtils.numFormat(viewCount),
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                  height: 1,
-                                ),
-                              ),
-                            ],
-                            const Spacer(),
-                            if (hasDuration)
-                              Text(
-                                DurationUtils.formatDuration(videoItem.duration),
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                  height: 1,
-                                ),
-                              ),
+                            ),
                           ],
-                        ),
+                          const Spacer(),
+                          if (hasDuration)
+                            Text(
+                              DurationUtils.formatDuration(videoItem.duration),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                                height: 1,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-              ],
-            ),
-            content(context),
-          ],
-        ),
+                ),
+            ],
+          ),
+          content(context),
+        ],
       ),
     );
     return RepaintBoundary(child: card);

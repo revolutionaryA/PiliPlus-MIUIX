@@ -137,70 +137,52 @@ class _HomePageState extends CommonPageState<HomePage>
 
   Widget searchBar() {
     final miuix = MiuixTheme.of(context).colors;
-    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
     return Expanded(
-      child: SizedBox(
-        height: 34,
-        child: MiuixPressable(
-          onPressed: () => Get.toNamed(
-            '/search',
-            parameters: _homeController.enableSearchWord
-                ? {'hintText': _homeController.defaultSearch.value}
-                : null,
-          ),
-          feedbackType: MiuixPressFeedbackType.sink,
-          sinkAmount: 0.985,
-          shape: const StadiumBorder(),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [
-                        miuix.secondaryContainer.withValues(alpha: 0.94),
-                        miuix.secondaryContainer.withValues(alpha: 0.78),
-                      ]
-                    : [
-                        miuix.surfaceContainer.withValues(alpha: 0.96),
-                        miuix.secondaryContainer.withValues(alpha: 0.72),
-                      ],
-              ),
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.09)
-                      : Colors.black.withValues(alpha: 0.05),
-                  width: 0.55,
-                ),
-              ),
+      child: SearchFieldFlight(
+        child: SizedBox(
+          height: 38,
+          child: MiuixPressable(
+            onPressed: () => Get.toNamed(
+              '/search',
+              parameters: _homeController.enableSearchWord
+                  ? {'hintText': _homeController.defaultSearch.value}
+                  : null,
             ),
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                MiuixIcon(
-                  vector: MiuixIcons.basic.search,
-                  size: 15,
-                  tint: miuix.onSurfaceVariantSummary,
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Obx(
-                    () => Text(
-                      _homeController.defaultSearch.value.isEmpty
-                          ? '搜索'
-                          : _homeController.defaultSearch.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: miuix.onSurfaceVariantSummary,
+            feedbackType: MiuixPressFeedbackType.sink,
+            sinkAmount: 0.985,
+            shape: const StadiumBorder(),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: miuix.secondaryContainer,
+                shape: const StadiumBorder(),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  MiuixIcon(
+                    vector: MiuixIcons.basic.search,
+                    size: 15,
+                    tint: miuix.onSurfaceVariantSummary,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Obx(
+                      () => Text(
+                        _homeController.defaultSearch.value.isEmpty
+                            ? '搜索'
+                            : _homeController.defaultSearch.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: miuix.onSurfaceVariantSummary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-              ],
+                  const SizedBox(width: 10),
+                ],
+              ),
             ),
           ),
         ),

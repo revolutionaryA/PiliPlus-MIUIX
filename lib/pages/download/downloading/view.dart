@@ -91,7 +91,10 @@ class _DownloadingPageState extends State<DownloadingPage>
                       },
                     );
                   }
-                  return const HttpError();
+                  return const HttpError(
+                    emptyLabel: '暂无下载任务',
+                    emptyIcon: Icons.downloading_rounded,
+                  );
                 }),
               ),
             ],

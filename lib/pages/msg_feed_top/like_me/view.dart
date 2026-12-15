@@ -128,7 +128,10 @@ class _LikeMePageState extends State<LikeMePage> {
                 ],
               );
             }
-            return HttpError(onReload: _likeMeController.onReload);
+            return const HttpError(
+              emptyLabel: '暂无消息',
+              emptyIcon: Icons.chat_bubble_outline_rounded,
+            );
           },
         );
       case Error(:final errMsg):

@@ -31,7 +31,9 @@ class _AppearanceHeroCardState extends State<AppearanceHeroCard> {
 
   void _selectTheme(ThemeType mode) {
     if (_themeType == mode) return;
-    HapticFeedback.selectionClick();
+    if (miuixHapticsEnabled()) {
+      HapticFeedback.selectionClick();
+    }
     setState(() => _themeType = mode);
     try {
       Get.find<MineController>().themeType.value = mode;
@@ -41,7 +43,9 @@ class _AppearanceHeroCardState extends State<AppearanceHeroCard> {
   }
 
   Future<void> _selectSwatch(int colorIndex) async {
-    HapticFeedback.selectionClick();
+    if (miuixHapticsEnabled()) {
+      HapticFeedback.selectionClick();
+    }
     setState(() {
       _dynamicColor = false;
       _customColor = colorIndex;
@@ -104,34 +108,38 @@ class _AppearanceHeroCardState extends State<AppearanceHeroCard> {
                   color: miuix.onSurfaceContainer,
                 ),
               ),
-              const Spacer(),
-              Row(
-                spacing: 8,
-                children: [
-                  for (final idx in _quickSwatchIndices)
-                    _ColorSwatchDot(
-                      color: colorThemeTypes[idx].color,
-                      selected: !_dynamicColor && _customColor == idx,
-                      onTap: () => _selectSwatch(idx),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  runSpacing: 8,
+                  spacing: 8,
+                  children: [
+                    for (final idx in _quickSwatchIndices)
+                      _ColorSwatchDot(
+                        color: colorThemeTypes[idx].color,
+                        selected: !_dynamicColor && _customColor == idx,
+                        onTap: () => _selectSwatch(idx),
+                      ),
+                    GestureDetector(
+                      onTap: () async {
+                        await Get.toNamed('/colorSetting');
+                        if (mounted) {
+                          setState(() {
+                            _dynamicColor = Pref.dynamicColor;
+                            _customColor = Pref.customColor;
+                            _themeType = Pref.themeType;
+                          });
+                        }
+                      },
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: miuix.onSurfaceVariantActions,
+                      ),
                     ),
-                  GestureDetector(
-                    onTap: () async {
-                      await Get.toNamed('/colorSetting');
-                      if (mounted) {
-                        setState(() {
-                          _dynamicColor = Pref.dynamicColor;
-                          _customColor = Pref.customColor;
-                          _themeType = Pref.themeType;
-                        });
-                      }
-                    },
-                    child: Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: miuix.onSurfaceVariantActions,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -157,8 +165,8 @@ class _AppearanceOptionTile extends StatelessWidget {
   final VoidCallback onTap;
 
   Widget _buildMiniHalf({required bool dark}) {
-    final bg = dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
-    final card = dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+    final bg = dark ? const Color(0xFF111419) : const Color(0xFFF3F6FA);
+    final card = dark ? const Color(0xFF1C2027) : const Color(0xFFFCFDFE);
     final bar = dark ? const Color(0xFF3A3A3C) : const Color(0xFFD1D1D6);
     return Container(
       color: bg,
@@ -228,10 +236,10 @@ class _AppearanceOptionTile extends StatelessWidget {
           children: [
             AnimatedScale(
               scale: selected ? 1.03 : 1.0,
-              duration: const Duration(milliseconds: 300),
-              curve: MiuixSpringCurve.bouncy,
+              duration: AppMotion.duration(300),
+              curve: AppMotion.curve(MiuixSpringCurve.bouncy),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 280),
+                duration: AppMotion.duration(280),
                 curve: MiuixSpringCurve.fluid,
                 height: 52,
                 decoration: ShapeDecoration(
@@ -275,7 +283,9 @@ class _AppearanceOptionTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                color: selected ? accent : miuix.onSurfaceVariantSummary,
+                color: selected
+                    ? miuix.primaryVariant
+                    : miuix.onSurfaceVariantSummary,
               ),
             ),
           ],
@@ -302,10 +312,10 @@ class _ColorSwatchDot extends StatelessWidget {
       onTap: onTap,
       child: AnimatedScale(
         scale: selected ? 1.12 : 1.0,
-        duration: const Duration(milliseconds: 280),
-        curve: MiuixSpringCurve.bouncy,
+        duration: AppMotion.duration(280),
+        curve: AppMotion.curve(MiuixSpringCurve.bouncy),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
+          duration: AppMotion.duration(240),
           curve: MiuixSpringCurve.fluid,
           width: 20,
           height: 20,

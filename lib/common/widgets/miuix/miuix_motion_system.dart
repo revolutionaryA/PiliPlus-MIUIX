@@ -6,6 +6,38 @@ import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef MotionStyle = MiuixMotionStyle;
+
+abstract final class AppMotion {
+  static MotionStyle get style => miuixMotionStyle;
+  static set style(MotionStyle value) => miuixMotionStyle = value;
+
+  static bool reduced(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  static Duration duration(int milliseconds) {
+    if (ui
+        .PlatformDispatcher
+        .instance
+        .accessibilityFeatures
+        .disableAnimations) {
+      return Duration.zero;
+    }
+    final factor = switch (style) {
+      MotionStyle.simple => .42,
+      MotionStyle.natural => .86,
+      MotionStyle.elastic => 1.0,
+    };
+    return Duration(milliseconds: (milliseconds * factor).round());
+  }
+
+  static Curve curve(Curve spring) => switch (style) {
+    MotionStyle.simple => Curves.easeOut,
+    MotionStyle.natural => Curves.easeOutCubic,
+    MotionStyle.elastic => spring,
+  };
+}
+
 /// Physics-based spring curves modeled on Apple UISpringTimingParameters &
 /// HyperOS Folme springs. Evaluates an analytical [SpringSimulation] so every
 /// curve starts with organic velocity and settles smoothly with zero stiffness.
@@ -32,19 +64,19 @@ class MiuixSpringCurve extends Curve {
 
   /// Silky iOS/HyperOS page push/pop curve — smooth initial impulse, long plush tail.
   static final MiuixSpringCurve page = MiuixSpringCurve(
-    damping: 0.94,
+    damping: 0.78,
     response: 0.36,
   );
 
   /// Tactile modal sheet rise curve with subtle spring cushion.
   static final MiuixSpringCurve sheet = MiuixSpringCurve(
-    damping: 0.86,
+    damping: 0.71,
     response: 0.35,
   );
 
   /// Bouncy micro-interaction curve for cards, icons, pills & dialogs.
   static final MiuixSpringCurve bouncy = MiuixSpringCurve(
-    damping: 0.76,
+    damping: 0.66,
     response: 0.32,
   );
 
@@ -271,10 +303,10 @@ Widget _buildFluidTransition({
   final isRtl = Directionality.of(context) == TextDirection.rtl;
   final primaryCurve = linearTransition
       ? Curves.linear
-      : MiuixSpringCurve.page;
+      : AppMotion.curve(MiuixSpringCurve.page);
   final secondaryCurve = linearTransition
       ? Curves.linear
-      : MiuixSpringCurve.page;
+      : AppMotion.curve(MiuixSpringCurve.page);
 
   final primary = CurvedAnimation(
     parent: animation,
@@ -294,7 +326,7 @@ Widget _buildFluidTransition({
       final s = secondary.value.clamp(0.0, 1.0);
       if (s <= 0.0005) return child!;
       final dx = (isRtl ? 0.26 : -0.26) * s;
-      final scale = 1.0 - 0.032 * s;
+      final scale = 1.0 - 0.04 * s;
       return FractionalTranslation(
         translation: Offset(dx, 0),
         child: Transform.scale(
@@ -322,12 +354,20 @@ Widget _buildFluidTransition({
     animation: primary,
     builder: (context, child) {
       final p = primary.value;
-      if (p >= 0.9995) return child!;
+      if (p >= 1.0) {
+        if (p == 1.0) return child!;
+        return FractionalTranslation(
+          translation: Offset((isRtl ? 1 : -1) * (p - 1) * .2, 0),
+          child: child,
+        );
+      }
       final remain = (1.0 - p).clamp(0.0, 1.0);
       final dx = (isRtl ? -1.0 : 1.0) * remain;
       final cornerRadius = 24.0 * math.sin(remain * math.pi).clamp(0.0, 1.0);
-      final shadowAlpha = (0.18 * math.sin(p.clamp(0.0, 1.0) * math.pi))
-          .clamp(0.0, 0.20);
+      final shadowAlpha = (0.18 * math.sin(p.clamp(0.0, 1.0) * math.pi)).clamp(
+        0.0,
+        0.20,
+      );
 
       Widget decorated = child!;
       if (cornerRadius > 0.5) {
@@ -376,6 +416,10 @@ class MiuixFluidPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    if (AppMotion.reduced(context)) return child;
+    if (AppMotion.style == MotionStyle.simple) {
+      return FadeTransition(opacity: animation, child: child);
+    }
     final linear = route.popGestureInProgress;
     return _buildFluidTransition(
       context: context,
@@ -411,7 +455,10 @@ class _MiuixSpringDialogEntranceState extends State<MiuixSpringDialogEntrance>
     super.initState();
     _controller.animateWith(
       SpringSimulation(
-        folmeSpring(damping: 0.80, response: 0.30),
+        folmeSpring(
+          damping: AppMotion.style == MotionStyle.elastic ? .68 : 1.0,
+          response: AppMotion.style == MotionStyle.simple ? .14 : .30,
+        ),
         0.0,
         1.0,
         0.0,
@@ -427,6 +474,7 @@ class _MiuixSpringDialogEntranceState extends State<MiuixSpringDialogEntrance>
 
   @override
   Widget build(BuildContext context) {
+    if (AppMotion.reduced(context)) return widget.child;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -453,7 +501,7 @@ class _MiuixSpringDialogEntranceState extends State<MiuixSpringDialogEntrance>
 class MiuixSpringSheetRoute<T> extends PopupRoute<T> {
   MiuixSpringSheetRoute({
     required this.builder,
-    this.maxBackdropBlur = 12.0,
+    this.maxBackdropBlur = 0.0,
     this.scrimAlpha = 0.32,
   });
 
@@ -471,10 +519,10 @@ class MiuixSpringSheetRoute<T> extends PopupRoute<T> {
   String? get barrierLabel => '关闭';
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 380);
+  Duration get transitionDuration => AppMotion.duration(400);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 240);
+  Duration get reverseTransitionDuration => AppMotion.duration(240);
 
   @override
   Widget buildPage(
@@ -559,7 +607,7 @@ class _SpringSheetHostState extends State<_SpringSheetHost>
   Widget build(BuildContext context) {
     final curved = CurvedAnimation(
       parent: widget.animation,
-      curve: MiuixSpringCurve.sheet,
+      curve: AppMotion.curve(MiuixSpringCurve.sheet),
       reverseCurve: Curves.easeInCubic,
     );
 
@@ -571,8 +619,10 @@ class _SpringSheetHostState extends State<_SpringSheetHost>
           final rawT = widget.animation.value.clamp(0.0, 1.0);
           final springT = curved.value;
           final dragDy = _dragOffset.value;
-          final dragProgress = (1.0 - (dragDy / 260.0).clamp(0.0, 0.7))
-              .clamp(0.0, 1.0);
+          final dragProgress = (1.0 - (dragDy / 260.0).clamp(0.0, 0.7)).clamp(
+            0.0,
+            1.0,
+          );
           final blurSigma = widget.maxBackdropBlur * rawT * dragProgress;
           final scrimOpacity = widget.scrimAlpha * rawT * dragProgress;
           final slideOffset = Offset(0, (1.0 - springT) * 0.26);
@@ -690,11 +740,11 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
   bool _dragging = false;
   int? _dragHoveredIndex;
 
-  static final SpringDescription _fastEdge = folmeSpring(
+  static SpringDescription get _fastEdge => controlSpring(
     damping: 0.72,
     response: 0.34,
   );
-  static final SpringDescription _slowEdge = folmeSpring(
+  static SpringDescription get _slowEdge => controlSpring(
     damping: 0.78,
     response: 0.44,
   );
@@ -717,6 +767,11 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
 
   void _animateToIndex(int targetIndex) {
     final target = targetIndex.toDouble();
+    if (AppMotion.reduced(context)) {
+      _leadEdge.value = target;
+      _trailEdge.value = target;
+      return;
+    }
     final movingRight = target > _leadEdge.value;
     _leadEdge.animateWith(
       SpringSimulation(
@@ -770,18 +825,19 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
     final hovered = fractional.round().clamp(0, count - 1);
     if (hovered != _dragHoveredIndex) {
       _dragHoveredIndex = hovered;
-      HapticFeedback.selectionClick();
+      if (miuixHapticsEnabled()) {
+        HapticFeedback.selectionClick();
+      }
     }
   }
 
   void _handleDragEnd() {
     _dragging = false;
     _setLift(0.0);
-    final target =
-        (_dragHoveredIndex ?? widget.selectedIndex).clamp(
-          0,
-          widget.items.length - 1,
-        );
+    final target = (_dragHoveredIndex ?? widget.selectedIndex).clamp(
+      0,
+      widget.items.length - 1,
+    );
     _dragHoveredIndex = null;
     _animateToIndex(target);
     widget.onSelect(target);
@@ -829,7 +885,7 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
                     shadows: [
                       BoxShadow(
                         color: Colors.black.withValues(
-                          alpha: isDark ? 0.42 : 0.13,
+                          alpha: isDark ? 0.20 : 0.07,
                         ),
                         blurRadius: 28,
                         spreadRadius: -3,
@@ -837,7 +893,7 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
                       ),
                       BoxShadow(
                         color: colors.primary.withValues(
-                          alpha: isDark ? 0.10 : 0.06,
+                          alpha: isDark ? 0.04 : 0.025,
                         ),
                         blurRadius: 18,
                         offset: const Offset(0, 3),
@@ -848,11 +904,11 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
                     cornerRadius: barHeight / 2,
                     focusX: focusX,
                     focusAmount: 0.78 + 0.22 * lift,
-                    intensity: isDark ? 1.15 : 1.0,
+                    intensity: 0.12,
                     child: ClipPath(
                       clipper: const ShapeBorderClipper(shape: StadiumBorder()),
                       child: BackdropFilter(
-                        filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                         child: Container(
                           height: barHeight,
                           padding: const EdgeInsets.all(4.5),
@@ -897,48 +953,12 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
                                       height: innerH - 3.0 * stretch,
                                       child: DecoratedBox(
                                         decoration: ShapeDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: isDark
-                                                ? [
-                                                    Colors.white.withValues(
-                                                      alpha: 0.16 + 0.05 * lift,
-                                                    ),
-                                                    colors.primary.withValues(
-                                                      alpha: 0.14 + 0.05 * lift,
-                                                    ),
-                                                  ]
-                                                : [
-                                                    Colors.white.withValues(
-                                                      alpha: 0.92,
-                                                    ),
-                                                    colors.primary.withValues(
-                                                      alpha: 0.10 + 0.04 * lift,
-                                                    ),
-                                                  ],
+                                          color: colors.primary.withValues(
+                                            alpha:
+                                                (isDark ? .19 : .23) +
+                                                .04 * lift,
                                           ),
-                                          shape: StadiumBorder(
-                                            side: BorderSide(
-                                              color: isDark
-                                                  ? Colors.white.withValues(
-                                                      alpha: 0.14,
-                                                    )
-                                                  : Colors.white.withValues(
-                                                      alpha: 0.85,
-                                                    ),
-                                              width: 0.7,
-                                            ),
-                                          ),
-                                          shadows: [
-                                            BoxShadow(
-                                              color: colors.primary.withValues(
-                                                alpha: isDark ? 0.18 : 0.12,
-                                              ),
-                                              blurRadius: 12,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
+                                          shape: const StadiumBorder(),
                                         ),
                                       ),
                                     ),
@@ -960,7 +980,9 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
                                                   .onSurfaceContainer
                                                   .withValues(alpha: 0.56),
                                               onTap: () {
-                                                HapticFeedback.selectionClick();
+                                                if (miuixHapticsEnabled()) {
+                                                  HapticFeedback.selectionClick();
+                                                }
                                                 _animateToIndex(i);
                                                 widget.onSelect(i);
                                               },
@@ -1013,7 +1035,7 @@ class _LiquidNavSlot extends StatelessWidget {
       child: Center(
         child: AnimatedScale(
           scale: selected ? 1.04 : 0.96,
-          duration: const Duration(milliseconds: 280),
+          duration: AppMotion.duration(280),
           curve: MiuixSpringCurve.bouncy,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1098,12 +1120,11 @@ class _MiuixLiquidTabBarState extends State<MiuixLiquidTabBar> {
     if (!_scrollController.hasClients || widget.tabs.isEmpty) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
     if (maxScroll <= 0) return;
-    final ratio =
-        widget.controller.index / math.max(1, widget.tabs.length - 1);
+    final ratio = widget.controller.index / math.max(1, widget.tabs.length - 1);
     final target = (maxScroll * ratio).clamp(0.0, maxScroll);
     _scrollController.animateTo(
       target,
-      duration: const Duration(milliseconds: 280),
+      duration: AppMotion.duration(280),
       curve: MiuixSpringCurve.snappy,
     );
   }
@@ -1149,10 +1170,9 @@ class _MiuixLiquidTabBarState extends State<MiuixLiquidTabBar> {
                 // Liquid slight stretch while traversing between tabs.
                 final stretchPx = 8.0 * math.sin(frac * math.pi);
                 final pillW = slotWidth - 4.0 + stretchPx;
-                final pillLeft =
-                    (pos * slotWidth + 2.0 - stretchPx * 0.5)
-                        .clamp(0.0, math.max(0.0, totalWidth - pillW))
-                        .toDouble();
+                final pillLeft = (pos * slotWidth + 2.0 - stretchPx * 0.5)
+                    .clamp(0.0, math.max(0.0, totalWidth - pillW))
+                    .toDouble();
 
                 return Stack(
                   children: [
@@ -1271,6 +1291,83 @@ class _MiuixLiquidTabBarState extends State<MiuixLiquidTabBar> {
           );
         },
       ),
+    );
+  }
+}
+
+/// The live text field stays mounted so its focus and keyboard don't travel.
+class SearchFieldFlight extends StatelessWidget {
+  const SearchFieldFlight({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppMotion.reduced(context) || AppMotion.style == MotionStyle.simple) {
+      return child;
+    }
+    final colors = MiuixTheme.of(context).colors;
+    return Hero(
+      tag: SearchFieldFlight,
+      transitionOnUserGestures: true,
+      placeholderBuilder: (_, size, child) => SizedBox.fromSize(
+        size: size,
+        child: Opacity(opacity: 0, child: child),
+      ),
+      flightShuttleBuilder: (_, _, _, _, _) => DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.secondaryContainer,
+          shape: const StadiumBorder(),
+        ),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Icon(
+              Icons.search_rounded,
+              size: 18,
+              color: colors.onSurfaceVariantSummary,
+            ),
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class MotionReveal extends StatelessWidget {
+  const MotionReveal({
+    super.key,
+    required this.child,
+    this.order = 0,
+    this.animate = true,
+  });
+  final bool animate;
+  final Widget child;
+  final int order;
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppMotion.reduced(context) || AppMotion.style == MotionStyle.simple) {
+      return child;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: animate ? 0 : 1, end: 1),
+      duration: AppMotion.duration(260 + order * 24),
+      builder: (context, value, child) {
+        final t = Interval(order * 24 / (260 + order * 24), 1).transform(value);
+        return Opacity(
+          opacity: Curves.easeOut.transform(t),
+          child: Transform.translate(
+            offset: Offset(
+              0,
+              12 * (1 - AppMotion.curve(MiuixSpringCurve.bouncy).transform(t)),
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: child,
     );
   }
 }

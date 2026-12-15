@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/miuix_motion.dart';
 import '../theme/miuix_theme.dart';
 
 // Compose 的 `spring(dampingRatio:, stiffness:)` 中 dampingRatio 是"阻尼比"（1.0 为
@@ -352,7 +353,7 @@ class _MiuixSliderState extends State<MiuixSlider>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        _layoutWidth = constraints.maxWidth;
+        _layoutWidth = constraints.hasBoundedWidth ? constraints.maxWidth : constraints.constrainWidth(240);
         _layoutHeight = widget.height;
         return MouseRegion(
           onHover: enabled ? (e) => _onHover(e.localPosition.dx) : null,
@@ -393,7 +394,7 @@ class _MiuixSliderState extends State<MiuixSlider>
                 : null,
             onHorizontalDragEnd: enabled ? (_) => _onDragEnd() : null,
             child: SizedBox(
-              height: widget.height,
+              width: _layoutWidth, height: widget.height,
               child: AnimatedBuilder(
                 animation: _repaint,
                 builder: (context, _) => CustomPaint(
@@ -1060,7 +1061,7 @@ class _MiuixRangeSliderState extends State<MiuixRangeSlider>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        _layoutWidth = constraints.maxWidth;
+        _layoutWidth = constraints.hasBoundedWidth ? constraints.maxWidth : constraints.constrainWidth(240);
         _layoutHeight = widget.height;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -1072,7 +1073,7 @@ class _MiuixRangeSliderState extends State<MiuixRangeSlider>
               : null,
           onHorizontalDragEnd: enabled ? (_) => _onDragEnd() : null,
           child: SizedBox(
-            height: widget.height,
+            width: _layoutWidth, height: widget.height,
             child: AnimatedBuilder(
               animation: _repaint,
               builder: (context, _) => CustomPaint(
@@ -1425,7 +1426,7 @@ class _SliderHapticState {
   void _handleEdgeHaptic(double currentValue, double min, double max) {
     final isAtEdge = currentValue == min || currentValue == max;
     if (isAtEdge && !_edgeFeedbackTriggered) {
-      HapticFeedback.selectionClick();
+      if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
       _edgeFeedbackTriggered = true;
     } else if (!isAtEdge) {
       _edgeFeedbackTriggered = false;
@@ -1447,7 +1448,7 @@ class _SliderHapticState {
     } else if (!isNotAtEdge) {
       _lastStep = currentValue;
     } else if (currentValue != _lastStep && isNotAtEdge) {
-      HapticFeedback.selectionClick();
+      if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
       _lastStep = currentValue;
     }
   }
@@ -1470,7 +1471,7 @@ class _SliderHapticState {
     final currentlyAtKeyPoint = nearestDist < threshold;
 
     if (currentlyAtKeyPoint && !_isAtKeyPoint && isNotAtEdge) {
-      HapticFeedback.selectionClick();
+      if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
     }
     _isAtKeyPoint = currentlyAtKeyPoint;
   }
@@ -1533,14 +1534,14 @@ class _RangeSliderHapticState {
     final isAtEdge = currentValue == edgeValue;
     if (isStart) {
       if (isAtEdge && !_startEdgeTriggered) {
-        HapticFeedback.selectionClick();
+        if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
         _startEdgeTriggered = true;
       } else if (!isAtEdge) {
         _startEdgeTriggered = false;
       }
     } else {
       if (isAtEdge && !_endEdgeTriggered) {
-        HapticFeedback.selectionClick();
+        if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
         _endEdgeTriggered = true;
       } else if (!isAtEdge) {
         _endEdgeTriggered = false;
@@ -1569,12 +1570,12 @@ class _RangeSliderHapticState {
       final currentlyAtKeyPoint = nearestDist < threshold;
       if (isStart) {
         if (currentlyAtKeyPoint && !_startIsAtKeyPoint && isNotAtEdge) {
-          HapticFeedback.selectionClick();
+          if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
         }
         _startIsAtKeyPoint = currentlyAtKeyPoint;
       } else {
         if (currentlyAtKeyPoint && !_endIsAtKeyPoint && isNotAtEdge) {
-          HapticFeedback.selectionClick();
+          if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
         }
         _endIsAtKeyPoint = currentlyAtKeyPoint;
       }
@@ -1583,14 +1584,14 @@ class _RangeSliderHapticState {
         if (!isNotAtEdge) {
           _startLastStep = currentValue;
         } else if (currentValue != _startLastStep) {
-          HapticFeedback.selectionClick();
+          if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
           _startLastStep = currentValue;
         }
       } else {
         if (!isNotAtEdge) {
           _endLastStep = currentValue;
         } else if (currentValue != _endLastStep) {
-          HapticFeedback.selectionClick();
+          if (miuixHapticsEnabled()) HapticFeedback.selectionClick();
           _endLastStep = currentValue;
         }
       }

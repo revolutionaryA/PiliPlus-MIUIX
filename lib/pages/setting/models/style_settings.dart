@@ -1,4 +1,7 @@
 import 'dart:io';
+
+import 'package:PiliPlus/pages/setting/pages/display_mode.dart';
+
 import 'dart:math' as math;
 
 import 'package:PiliPlus/common/widgets/color_palette.dart';
@@ -76,13 +79,17 @@ List<SettingsModel> get styleSettings => [
     defaultVal: GlobalData().horizontalScreen,
     onChanged: _onHorizontalScreenChanged,
   ),
-  const SwitchModel(
-    title: '改用侧边栏',
-    subtitle: '开启后底栏与顶栏被替换，且相关设置失效',
-    leading: Icon(Icons.chrome_reader_mode_outlined),
-    setKey: SettingBoxKey.useSideBar,
-    defaultVal: false,
-    needReboot: true,
+  const SegmentedModel(
+    title: '导航方式',
+    storageKey: SettingBoxKey.useSideBar,
+    labels: ['默认', '侧边栏'],
+    subtitle: '默认使用顶栏和底栏。侧边栏会替换这两栏，适合宽屏设备。重启后切换。',
+  ),
+  const SegmentedModel(
+    title: '动效风格',
+    storageKey: SettingBoxKey.motionStyle,
+    labels: ['简洁', '自然', '弹性'],
+    subtitle: '简洁缩短过渡，自然减少回弹，弹性突出展开与回弹。系统减少动画设置优先。',
   ),
   const SwitchModel(
     title: '隐藏侧边栏文字',
@@ -100,7 +107,7 @@ List<SettingsModel> get styleSettings => [
   ),
   NormalModel(
     title: '界面缩放',
-    getSubtitle: () => '当前缩放比例：${Pref.uiScale.toStringAsFixed(2)}',
+    getSubtitle: () => '当前缩放比例：${(Pref.uiScale * 100).round()}%',
     leading: const Icon(Icons.zoom_in_outlined),
     onTap: _showUiScaleDialog,
   ),
@@ -182,7 +189,8 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
   ),
   const SwitchModel(
-    title: '视频播放页使用深色主题',
+    title: '播放页强制深色',
+    subtitle: '开启后，视频详情页始终使用深色。关闭后跟随应用主题。重新进入播放页生效。',
     leading: Icon(Icons.dark_mode_outlined),
     setKey: SettingBoxKey.darkVideoPage,
     defaultVal: false,
@@ -267,18 +275,18 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     onChanged: (value) => MemberTabType.showMemberShop = value,
   ),
-  SwitchModel(
+  const SwitchModel(
     title: '滚动隐藏顶部栏',
     subtitle: '首页滑动列表时自动收起顶部栏',
-    leading: const Icon(Icons.vertical_align_top_outlined),
+    leading: Icon(Icons.vertical_align_top_outlined),
     setKey: SettingBoxKey.hideTopBar,
     defaultVal: PlatformUtils.isMobile,
     needReboot: true,
   ),
-  SwitchModel(
+  const SwitchModel(
     title: '滚动隐藏底部栏',
     subtitle: '首页滑动列表时自动收起底部导航栏',
-    leading: const Icon(Icons.vertical_align_bottom_outlined),
+    leading: Icon(Icons.vertical_align_bottom_outlined),
     setKey: SettingBoxKey.hideBottomBar,
     defaultVal: PlatformUtils.isMobile,
     needReboot: true,
@@ -286,7 +294,7 @@ List<SettingsModel> get styleSettings => [
   NormalModel(
     onTap: (context, setState) => _showQualityDialog(
       context: context,
-      title: const Text('图片清晰度'),
+      title: const Text('封面清晰度'),
       initValue: Pref.picQuality,
       onChanged: (picQuality) async {
         GlobalData().imgQuality = picQuality;
@@ -294,7 +302,7 @@ List<SettingsModel> get styleSettings => [
         setState();
       },
     ),
-    title: '图片清晰度',
+    title: '封面清晰度',
     subtitle: '列表封面加载质量',
     leading: const Icon(Icons.image_outlined),
     getTrailing: (theme) => Text(
@@ -305,14 +313,14 @@ List<SettingsModel> get styleSettings => [
   NormalModel(
     onTap: (context, setState) => _showQualityDialog(
       context: context,
-      title: const Text('查看大图画质'),
+      title: const Text('大图清晰度'),
       initValue: Pref.previewQ,
       onChanged: (picQuality) async {
         await GStorage.setting.put(SettingBoxKey.previewQuality, picQuality);
         setState();
       },
     ),
-    title: '查看大图画质',
+    title: '大图清晰度',
     subtitle: '点击全屏预览图片时的加载质量',
     leading: const Icon(Icons.image_outlined),
     getTrailing: (theme) => Text(
@@ -322,7 +330,7 @@ List<SettingsModel> get styleSettings => [
   ),
   NormalModel(
     onTap: _showReduceColorDialog,
-    title: '深色下图片降亮叠加',
+    title: '深色模式图片降亮',
     subtitle: '夜间降低封面刺眼度，不影响查看大图',
     leading: const Icon(Icons.format_color_fill_outlined),
     getTrailing: (theme) => Container(
@@ -374,8 +382,7 @@ List<SettingsModel> get styleSettings => [
     onTap: _showMineTabsDialog,
     title: '我的页显示模块',
     leading: const Icon(Icons.person_outline),
-    getSubtitle: () =>
-        Pref.mineTabs.map((item) => item.label).join('、'),
+    getSubtitle: () => Pref.mineTabs.map((item) => item.label).join('、'),
   ),
   PopupModel(
     leading: const Icon(Icons.home_outlined),
@@ -430,7 +437,8 @@ List<SettingsModel> get styleSettings => [
   ),
   if (Platform.isAndroid)
     NormalModel(
-      onTap: (context, setState) => Get.toNamed('/displayModeSetting'),
+      onTap: RefreshRates.show,
+      getSubtitle: () => '当前：${RefreshRates.current}',
       title: '屏幕刷新率',
       leading: const Icon(Icons.autofps_select_outlined),
     ),
@@ -450,6 +458,7 @@ void _showQualityDialog({
       min: 10,
       max: 100,
       divisions: 9,
+      qualityPresets: true,
       suffix: '%',
       precise: 0,
     ),

@@ -209,7 +209,8 @@ class MiuixBasicComponent extends StatelessWidget {
     body = MiuixPressable(
       onPressed: effectiveEnabled ? onClick : null,
       enabled: effectiveEnabled,
-      feedbackType: MiuixPressFeedbackType.none,
+      feedbackType: MiuixPressFeedbackType.sink,
+      sinkAmount: .982,
       child: body,
     );
 

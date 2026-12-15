@@ -34,6 +34,7 @@ class _SettingsSearchPageState
           .where(
             (item) =>
                 item.effectiveTitle.toLowerCase().contains(trimmed) ||
+                item.aliases.contains(trimmed) ||
                 item.effectiveSubtitle?.toLowerCase().contains(trimmed) == true,
           )
           .toList();

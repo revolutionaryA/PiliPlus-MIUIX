@@ -84,6 +84,9 @@ class _DownloadSearchPageState
         itemCount: list.length,
       );
     }
-    return const HttpError();
+    return const HttpError(
+      emptyLabel: '未找到相关内容',
+      emptyIcon: Icons.search_rounded,
+    );
   }
 }

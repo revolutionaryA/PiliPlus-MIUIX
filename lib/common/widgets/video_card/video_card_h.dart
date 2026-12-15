@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -29,6 +30,7 @@ class VideoCardH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flight = CoverFlight.forCard(context, videoItem.cover);
     final theme = Theme.of(context);
     final miuix = MiuixTheme.of(context).colors;
     final progress = videoItem.progress;
@@ -38,8 +40,8 @@ class VideoCardH extends StatelessWidget {
       onRemove: onRemove,
     );
     final card = MiuixCard(
-      cornerRadius: 15,
-      onPressed: onTap ?? () => pushVideoH(videoItem),
+      cornerRadius: 20,
+      onPressed: onTap ?? () => pushVideoH(videoItem, flight: flight),
       onLongPress: onLongPress,
       feedbackType: MiuixPressFeedbackType.sink,
       insideMargin: const EdgeInsets.all(6),
@@ -49,11 +51,14 @@ class VideoCardH extends StatelessWidget {
           Stack(
             clipBehavior: .none,
             children: [
-              NetworkImgLayer(
-                width: 144,
-                height: 90,
-                src: videoItem.cover,
-                borderRadius: const .all(.circular(10)),
+              CoverFlight.source(
+                flight,
+                NetworkImgLayer(
+                  width: 144,
+                  height: 90,
+                  src: videoItem.cover,
+                  borderRadius: const .all(.circular(16)),
+                ),
               ),
               if (videoItem.badge case final badge?)
                 PBadge(
@@ -193,7 +198,10 @@ class VideoCardH extends StatelessWidget {
   }
 }
 
-Future<void> pushVideoH(HorizontalVideoModel videoItem) async {
+Future<void> pushVideoH(
+  HorizontalVideoModel videoItem, {
+  CoverFlight? flight,
+}) async {
   if (videoItem.isPugv ?? false) {
     PageUtils.viewPugv(seasonId: videoItem.seasonId);
     return;
@@ -225,6 +233,7 @@ Future<void> pushVideoH(HorizontalVideoModel videoItem) async {
   }
   if (cid != null) {
     PageUtils.toVideoPage(
+      coverFlight: flight,
       bvid: videoItem.bvid,
       cid: cid,
       cover: videoItem.cover,
