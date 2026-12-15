@@ -2,76 +2,56 @@ param(
     [string]$Arg = ''
 )
 
+$ErrorActionPreference = 'Stop'
+
 try {
-    $versionName = $null
+    $commitHash = (git rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0 -or $commitHash.Length -lt 9) {
+        throw 'Could not read Git commit hash'
+    }
 
     $versionCode = [int](git rev-list --count HEAD).Trim()
-
-    $commitHash = (git rev-parse HEAD).Trim()
-
-    $updatedContent = foreach ($line in (Get-Content -Path 'pubspec.yaml' -Encoding UTF8)) {
-        if ($line -match '^\s*version:\s*(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+\d+)?\s*
-                $versionName += '-' + $commitHash.Substring(0, 9)
-            }
-            "version: $versionName+$versionCode"
-        }
-        else {
-            $line
-        }
+    if ($LASTEXITCODE -ne 0 -or $versionCode -le 0) {
+        throw 'Could not generate a valid build number'
     }
 
-    if ($null -eq $versionName) {
-        throw 'version not found'
+    $lines = Get-Content -Path 'pubspec.yaml' -Encoding UTF8
+    $versionPattern = '^\s*version:\s*(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+\d+)?\s*$'
+    $versionIndexes = @(
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^\s*version:') { $i }
+        }
+    )
+    if ($versionIndexes.Count -ne 1) {
+        throw 'Expected exactly one version declaration in pubspec.yaml'
     }
 
-    $updatedContent | Set-Content -Path 'pubspec.yaml' -Encoding UTF8
-
-    $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
+    $index = $versionIndexes[0]
+    $match = [regex]::Match($lines[$index], $versionPattern)
+    if (!$match.Success) {
+        throw "Invalid pubspec version: $($lines[$index])"
+    }
+    $versionName = $match.Groups[1].Value
+    # Preserve prerelease identifiers (e.g. beta1). Keep the previous commit
+    # suffix behavior for ordinary Android development versions.
+    if ($Arg -eq 'android' -and $versionName -notmatch '-') {
+        $versionName += '-' + $commitHash.Substring(0, 9)
+    }
+    $lines[$index] = "version: $versionName+$versionCode"
+    $lines | Set-Content -Path 'pubspec.yaml' -Encoding utf8NoBOM
 
     $data = @{
         'pili.name' = $versionName
         'pili.code' = $versionCode
         'pili.hash' = $commitHash
-        'pili.time' = $buildTime
+        'pili.time' = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
     }
+    $data | ConvertTo-Json -Compress | Set-Content 'pili_release.json' -Encoding utf8NoBOM
 
-    $data | ConvertTo-Json -Compress | Out-File 'pili_release.json' -Encoding UTF8
-
-    Add-Content -Path $env:GITHUB_ENV -Value "version=$versionName+$versionCode"
-}
-catch {
-    Write-Error "Prebuild Error: $($_.Exception.Message)"
-    exit 1
-}) {
-            $versionName = $matches[1]
-            if ($Arg -eq 'android' -and $versionName -notmatch '-') {
-                $versionName += '-' + $commitHash.Substring(0, 9)
-            }
-            "version: $versionName+$versionCode"
-        }
-        else {
-            $line
-        }
+    if ($env:GITHUB_ENV) {
+        Add-Content -Path $env:GITHUB_ENV -Value "version=$versionName+$versionCode" -Encoding utf8NoBOM
     }
-
-    if ($null -eq $versionName) {
-        throw 'version not found'
-    }
-
-    $updatedContent | Set-Content -Path 'pubspec.yaml' -Encoding UTF8
-
-    $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
-
-    $data = @{
-        'pili.name' = $versionName
-        'pili.code' = $versionCode
-        'pili.hash' = $commitHash
-        'pili.time' = $buildTime
-    }
-
-    $data | ConvertTo-Json -Compress | Out-File 'pili_release.json' -Encoding UTF8
-
-    Add-Content -Path $env:GITHUB_ENV -Value "version=$versionName+$versionCode"
+    Write-Host "Prepared version $versionName+$versionCode"
 }
 catch {
     Write-Error "Prebuild Error: $($_.Exception.Message)"

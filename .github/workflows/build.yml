@@ -45,6 +45,41 @@ jobs:
                   channel: stable
                   flutter-version-file: pubspec.yaml
                   cache: true
+            - name: Verify release version generator
+              shell: pwsh
+              run: |
+                  $ErrorActionPreference = 'Stop'
+                  $root = (Get-Location).Path
+                  $temp = Join-Path $root '.release-version-check'
+                  $previousEnv = $env:GITHUB_ENV
+                  New-Item -ItemType Directory -Path $temp | Out-Null
+                  try {
+                      Copy-Item pubspec.yaml $temp
+                      Push-Location $temp
+                      try {
+                          $env:GITHUB_ENV = Join-Path $temp 'github-env.txt'
+                          & (Join-Path $root 'lib/scripts/build.ps1') android
+                          $metadata = Get-Content pili_release.json -Raw | ConvertFrom-Json
+                          $sourceLine = (Get-Content (Join-Path $root 'pubspec.yaml') | Select-String -Pattern '^version:\s*(\S+)' | Select-Object -First 1).Matches[0].Groups[1].Value
+                          $expected = $sourceLine.Split('+')[0]
+                          if ($expected -notmatch '-') {
+                              $expected += '-' + (git rev-parse HEAD).Trim().Substring(0, 9)
+                          }
+                          if ($metadata.'pili.name' -ne $expected) {
+                              throw "Unexpected release version: $($metadata.'pili.name') (expected $expected)"
+                          }
+                          if ([int]$metadata.'pili.code' -le 0) { throw 'Invalid version code' }
+                          $generated = "version: $expected+$($metadata.'pili.code')"
+                          if (!(Get-Content pubspec.yaml | Where-Object { $_ -eq $generated })) {
+                              throw 'Generated pubspec version is invalid'
+                          }
+                      } finally {
+                          Pop-Location
+                      }
+                  } finally {
+                      $env:GITHUB_ENV = $previousEnv
+                      Remove-Item $temp -Recurse -Force
+                  }
             - name: Apply Patch
               shell: pwsh
               run: lib/scripts/patch.ps1 android
@@ -62,7 +97,7 @@ jobs:
         if: >-
             ${{ (github.event_name == 'workflow_dispatch' && inputs.build_android) ||
             (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-            github.event.head_commit.message == 'release: reset to beta1 and rewrite README') }}
+            github.event.head_commit.message == 'release: fix beta1 version generator') }}
         name: Release Android
         runs-on: ubuntu-latest
         needs: validate
