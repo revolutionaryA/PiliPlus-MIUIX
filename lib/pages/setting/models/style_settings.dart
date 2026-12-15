@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:io';
 
 import 'package:PiliPlus/pages/setting/pages/display_mode.dart';
@@ -84,6 +85,41 @@ List<SettingsModel> get styleSettings => [
     storageKey: SettingBoxKey.useSideBar,
     labels: ['默认', '侧边栏'],
     subtitle: '默认使用顶栏和底栏。侧边栏会替换这两栏，适合宽屏设备。重启后切换。',
+  ),
+  NormalModel(
+    title: '渲染性能档位',
+    leading: const Icon(Icons.speed),
+    getSubtitle: () {
+      final mode = AppPerformance.decode(
+        GStorage.setting.get(SettingBoxKey.performanceMode),
+      );
+      return '${mode.label} · 当前 ${AppPerformance.effective.label}（重启生效）';
+    },
+    onTap: (context, refresh) async {
+      final mode = await showDialog<PerformanceMode>(
+        context: context,
+        builder: (_) => SelectDialog<PerformanceMode>(
+          title: '渲染性能档位',
+          value: AppPerformance.decode(
+            GStorage.setting.get(SettingBoxKey.performanceMode),
+          ),
+          values: [
+            for (final mode in PerformanceMode.values)
+              (mode, mode.label),
+          ],
+          subtitleBuilder: (_, _, mode) => Text(switch (mode) {
+            PerformanceMode.automatic => '按设备内存选择，可手动调整',
+            PerformanceMode.full => '完整玻璃效果，128 MiB 图片缓存上限',
+            PerformanceMode.balanced => '降低模糊半径，80 MiB 图片缓存上限',
+            PerformanceMode.lite => '简化玻璃渲染，48 MiB 图片缓存上限',
+          }),
+        ),
+      );
+      if (mode == null) return;
+      await GStorage.setting.put(SettingBoxKey.performanceMode, mode.name);
+      if (context.mounted) refresh();
+      SmartDialog.showToast('重启后应用新的渲染性能档位');
+    },
   ),
   const SegmentedModel(
     title: '动效风格',

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -190,6 +191,7 @@ class _MiuixLiquidRimOverlayState extends State<MiuixLiquidRimOverlay> {
   @override
   void initState() {
     super.initState();
+    if (!AppPerformance.useRimShader) return;
     _shader = MiuixLiquidGlassShader.program?.fragmentShader();
     if (_shader == null) {
       MiuixLiquidGlassShader.addReadyListener(_onShaderReady);
@@ -205,6 +207,7 @@ class _MiuixLiquidRimOverlayState extends State<MiuixLiquidRimOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppPerformance.useRimShader) return widget.child;
     final theme = MiuixTheme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accent = widget.accentColor ?? theme.colors.primary;
@@ -615,9 +618,32 @@ class _SpringSheetHostState extends State<_SpringSheetHost>
     value: 0.0,
   );
   bool _dismissing = false;
+  late CurvedAnimation _curved;
+
+  CurvedAnimation _makeCurve() => CurvedAnimation(
+    parent: widget.animation,
+    curve: AppMotion.curve(MiuixSpringCurve.sheet),
+    reverseCurve: Curves.easeInCubic,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _curved = _makeCurve();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SpringSheetHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animation != oldWidget.animation) {
+      _curved.dispose();
+      _curved = _makeCurve();
+    }
+  }
 
   @override
   void dispose() {
+    _curved.dispose();
     _dragOffset.dispose();
     super.dispose();
   }
@@ -654,11 +680,7 @@ class _SpringSheetHostState extends State<_SpringSheetHost>
 
   @override
   Widget build(BuildContext context) {
-    final curved = CurvedAnimation(
-      parent: widget.animation,
-      curve: AppMotion.curve(MiuixSpringCurve.sheet),
-      reverseCurve: Curves.easeInCubic,
-    );
+    final curved = _curved;
 
     return Material(
       type: MaterialType.transparency,
@@ -672,7 +694,9 @@ class _SpringSheetHostState extends State<_SpringSheetHost>
             0.0,
             1.0,
           );
-          final blurSigma = widget.maxBackdropBlur * rawT * dragProgress;
+          final blurSigma = AppPerformance.blur(
+            widget.maxBackdropBlur * rawT * dragProgress,
+          );
           final scrimOpacity = widget.scrimAlpha * rawT * dragProgress;
           final slideOffset = Offset(0, (1.0 - springT) * 0.26);
           final scale = 0.96 + 0.04 * springT.clamp(0.0, 1.03);
@@ -957,13 +981,17 @@ class _MiuixLiquidNavBarState extends State<MiuixLiquidNavBar>
                     child: ClipPath(
                       clipper: const ShapeBorderClipper(shape: StadiumBorder()),
                       child: BackdropFilter(
-                        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                        enabled: AppPerformance.useBlur,
+                        filter: ui.ImageFilter.blur(
+                          sigmaX: AppPerformance.blur(14),
+                          sigmaY: AppPerformance.blur(14),
+                        ),
                         child: Container(
                           height: barHeight,
                           padding: const EdgeInsets.all(4.5),
-                          color: colors.surfaceContainer.withValues(
+                          color: AppPerformance.tint(colors.surfaceContainer.withValues(
                             alpha: isDark ? 0.72 : 0.80,
-                          ),
+                          )),
                           child: LayoutBuilder(
                             builder: (context, constraints) {
                               final innerW = constraints.maxWidth;

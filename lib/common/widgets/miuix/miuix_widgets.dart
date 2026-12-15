@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
@@ -152,7 +153,7 @@ class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
         ? ((rawT - 0.65) / 0.35).clamp(0.0, 1.0)
         : (overlapsContent ? 1.0 : 0.0);
 
-    final bgColor = glassProgress > 0.01
+    final bgColor = AppPerformance.useBlur && glassProgress > 0.01
         ? surfaceColor.withValues(
             alpha: lerpDouble(1.0, isDark ? 0.74 : 0.80, glassProgress)!,
           )
@@ -248,13 +249,13 @@ class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
       ),
     );
 
-    if (glassProgress > 0.02) {
+    if (AppPerformance.useBlur && glassProgress > 0.02) {
       return RepaintBoundary(
         child: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(
-              sigmaX: 12 * glassProgress,
-              sigmaY: 12 * glassProgress,
+              sigmaX: AppPerformance.blur(12 * glassProgress),
+              sigmaY: AppPerformance.blur(12 * glassProgress),
             ),
             child: barContent,
           ),
@@ -714,11 +715,15 @@ class MiuixDialogShell extends StatelessWidget {
                   ),
                 ),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  enabled: AppPerformance.useBlur,
+                  filter: ImageFilter.blur(
+                    sigmaX: AppPerformance.blur(14),
+                    sigmaY: AppPerformance.blur(14),
+                  ),
                   child: Material(
-                    color: colors.background.withValues(
+                    color: AppPerformance.tint(colors.background.withValues(
                       alpha: isDark ? 0.86 : 0.92,
-                    ),
+                    )),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
                       child: Column(
@@ -945,10 +950,14 @@ class MiuixGlassSurface extends StatelessWidget {
       child: ClipPath(
         clipper: ShapeBorderClipper(shape: shape),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          enabled: AppPerformance.useBlur,
+          filter: ImageFilter.blur(
+            sigmaX: AppPerformance.blur(blur),
+            sigmaY: AppPerformance.blur(blur),
+          ),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: effectiveTint,
+              color: AppPerformance.tint(effectiveTint),
               shape: shape,
             ),
             child: Padding(padding: padding, child: child),

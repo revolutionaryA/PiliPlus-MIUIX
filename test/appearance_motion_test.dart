@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -21,6 +22,34 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('performance profiles preserve manual choice and handle missing data', () {
+    PerformanceMode auto(int gib, {bool lowRam = false}) =>
+        AppPerformance.resolve(PerformanceMode.automatic,
+            lowRam: lowRam, memoryBytes: gib << 30);
+    expect(auto(0), PerformanceMode.full);
+    expect(auto(4), PerformanceMode.lite);
+    expect(auto(6), PerformanceMode.balanced);
+    expect(auto(8), PerformanceMode.full);
+    expect(auto(8, lowRam: true), PerformanceMode.lite);
+    expect(AppPerformance.resolve(PerformanceMode.full,
+        lowRam: true, memoryBytes: 2 << 30), PerformanceMode.full);
+    expect(AppPerformance.decode('invalid'), PerformanceMode.automatic);
+    expect(AppPerformance.decode('balanced'), PerformanceMode.balanced);
+  });
+
+  test('lite and balanced change blur without changing full mode', () {
+    final previous = AppPerformance.effective;
+    addTearDown(() => AppPerformance.effective = previous);
+    AppPerformance.effective = PerformanceMode.lite;
+    expect(AppPerformance.useRimShader, false);
+    expect(AppPerformance.blur(14), 0.0);
+    expect(AppPerformance.tint(const Color(0x80445566)).a, 1.0);
+    AppPerformance.effective = PerformanceMode.balanced;
+    expect(AppPerformance.blur(10), 6.0);
+    AppPerformance.effective = PerformanceMode.full;
+    expect(AppPerformance.blur(14), 14.0);
+  });
+
   group('Appearance', () {
     late Directory tmp;
     setUpAll(() async {
