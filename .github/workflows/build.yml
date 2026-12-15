@@ -59,7 +59,10 @@ jobs:
 
     android:
         # One-time beta1 reset on the version-change commit; later pushes only validate.
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_android) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'release: reset to beta1 and rewrite README') }}
+        if: >-
+            ${{ (github.event_name == 'workflow_dispatch' && inputs.build_android) ||
+            (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+            github.event.head_commit.message == 'release: reset to beta1 and rewrite README') }}
         name: Release Android
         runs-on: ubuntu-latest
         needs: validate
