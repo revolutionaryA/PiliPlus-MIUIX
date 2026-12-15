@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/http/api.dart';
@@ -6,6 +7,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('channel taps, reselection and controller changes stay in sync', (tester) async {
+    final controller = TabController(length: 3, vsync: const TestVSync());
+    addTearDown(controller.dispose);
+    var reselected = -1;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: RevChannelBar(
+      controller: controller,
+      tabs: const ['推荐', '热门', '直播'],
+      onReselect: (index) => reselected = index,
+    ))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('热门'));
+    await tester.pumpAndSettle();
+    expect(controller.index, 1);
+    await tester.tap(find.text('热门'));
+    expect(reselected, 1);
+    controller.index = 2;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('solid bottom navigation retains labels and tap targets', (tester) async {
+    var selected = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: RevBottomBar(
+      items: const [
+        RevNavItem(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: '首页'),
+        RevNavItem(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: '我的'),
+      ],
+      selectedIndex: selected,
+      onSelect: (index) => selected = index,
+      floating: true,
+      showLabels: true,
+    ))));
+    await tester.tap(find.text('我的'));
+    expect(selected, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   test('PiliRev branding and update source refer to the same fork', () {
     expect(Constants.appName, 'PiliRev');
     expect(Api.latestApp, Constants.releasesApiUrl);

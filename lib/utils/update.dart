@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Update {
   // 检查更新
   static Future<void> checkUpdate([bool isAuto = true]) async {
-    if (kDebugMode) return;
+    if (kDebugMode || BuildConfig.isDevBuild) return;
     SmartDialog.dismiss();
     try {
       final res = await Request().get(

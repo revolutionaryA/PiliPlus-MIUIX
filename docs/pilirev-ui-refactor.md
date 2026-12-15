@@ -39,3 +39,10 @@
 ## 合并条件
 
 先确认原依赖精简任务与 lockfile 更新完成。PR 通过分析、完整测试、Android 构建后再合并；每批保留可回退的独立提交，不强推主分支。当前 Phase 0 仅准备，不声称新 UI 已上线。
+
+## dev01 实施
+
+- 中性色主题桥接、首页搜索/头像/消息入口、频道胶囊栏与实色底部导航。
+- 旧横屏侧栏、播放器、视频卡片、弹窗、设置业务保留，后续阶段迁移。
+- PR 验证通过后自动构建 `io.piliplus.miuix.dev` Release APK，禁止开发包检查正式更新；不创建 Release 或标签。
+- 开发签名使用仓库 DEV_KEYSTORE_BASE64、DEV_KEYSTORE_PASSWORD、DEV_KEY_ALIAS、DEV_KEY_PASSWORD Secrets。缺失时使用临时调试签名，并在构建信息中明确标识；跨次覆盖安装不可保证。真机验证后才进入 dev02。

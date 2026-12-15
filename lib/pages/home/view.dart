@@ -1,7 +1,10 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart' show SearchFieldFlight;
+import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/pages/common/common_page.dart';
@@ -46,27 +49,19 @@ class _HomePageState extends CommonPageState<HomePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final miuix = MiuixTheme.of(context).colors;
+    final palette = RevPalette.of(context);
     Widget tabBar;
     if (_homeController.tabs.length > 1) {
-      tabBar = Padding(
-        padding: const EdgeInsets.only(top: 2, bottom: 2),
-        child: MiuixTabBarBridge(
-          controller: _homeController.tabController,
-          tabs: _homeController.tabs.map((e) => e.label).toList(),
-          height: 32,
-          minWidth: 58,
-          maxWidth: 88,
-          cornerRadius: 10,
-          itemSpacing: 6,
-          onTap: (_) => feedBack(),
-          onReselect: (_) => _homeController.animateToTop(),
-        ),
+      tabBar = RevChannelBar(
+        controller: _homeController.tabController,
+        tabs: _homeController.tabs.map((e) => e.label).toList(),
+        onTap: (_) => feedBack(),
+        onReselect: (_) => _homeController.animateToTop(),
       );
       if (_homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = ColoredBox(
-          color: miuix.surface,
+          color: palette.background,
           child: tabBar,
         );
       }
@@ -91,12 +86,20 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget customAppBar() {
-    const padding = EdgeInsets.fromLTRB(14, 4, 14, 2);
+    const padding = EdgeInsets.fromLTRB(14, 3, 14, 3);
     final child = Row(
       children: [
-        searchBar(),
-        const SizedBox(width: 10),
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),
+        const SizedBox(width: 10),
+        searchBar(),
+        Obx(() => _mainController.accountService.isLogin.value
+            ? Row(
+                children: [
+                  const SizedBox(width: 10),
+                  msgBadge(_mainController),
+                ],
+              )
+            : const SizedBox.shrink()),
       ],
     );
     if (_homeController.hideTopBar) {
@@ -106,7 +109,7 @@ class _HomePageState extends CommonPageState<HomePage>
             final offset = barOffset.value;
             return CustomHeightWidget(
               offset: Offset(0, -offset),
-              height: Style.topBarHeight - offset,
+              height: (Style.topBarHeight - offset).clamp(0.0, Style.topBarHeight).toDouble(),
               child: Padding(
                 padding: padding,
                 child: child,
@@ -119,11 +122,17 @@ class _HomePageState extends CommonPageState<HomePage>
         return Obx(() {
           final showSearchBar = showTopBar.value;
           return AnimatedContainer(
-            curve: MiuixSpringCurve.snappy,
-            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            duration: RevTokens.pageMotion,
             height: showSearchBar ? Style.topBarHeight : 0,
-            padding: padding,
-            child: ClipRect(child: child),
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minHeight: Style.topBarHeight,
+                maxHeight: Style.topBarHeight,
+                child: Padding(padding: padding, child: child),
+              ),
+            ),
           );
         });
       }
@@ -136,56 +145,19 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget searchBar() {
-    final miuix = MiuixTheme.of(context).colors;
     return Expanded(
       child: SearchFieldFlight(
-        child: SizedBox(
-          height: 38,
-          child: MiuixPressable(
-            onPressed: () => Get.toNamed(
-              '/search',
-              parameters: _homeController.enableSearchWord
-                  ? {'hintText': _homeController.defaultSearch.value}
-                  : null,
-            ),
-            feedbackType: MiuixPressFeedbackType.sink,
-            sinkAmount: 0.985,
-            shape: const StadiumBorder(),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: miuix.secondaryContainer,
-                shape: const StadiumBorder(),
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 12),
-                  MiuixIcon(
-                    vector: MiuixIcons.basic.search,
-                    size: 15,
-                    tint: miuix.onSurfaceVariantSummary,
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Obx(
-                      () => Text(
-                        _homeController.defaultSearch.value.isEmpty
-                            ? '搜索'
-                            : _homeController.defaultSearch.value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: miuix.onSurfaceVariantSummary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-              ),
-            ),
+        child: Obx(() => RevSearchTrigger(
+          label: _homeController.defaultSearch.value.isEmpty
+              ? '搜索视频'
+              : _homeController.defaultSearch.value,
+          onTap: () => Get.toNamed(
+            '/search',
+            parameters: _homeController.enableSearchWord
+                ? {'hintText': _homeController.defaultSearch.value}
+                : null,
           ),
-        ),
+        )),
       ),
     );
   }
@@ -250,6 +222,7 @@ Widget userAvatar({
     builder: (context) => Semantics(
       label: "我的（长按快捷菜单）",
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onLongPress: () => _showHomeQuickSheet(context, mainController),
         onSecondaryTap: PlatformUtils.isMobile
             ? null
@@ -257,13 +230,16 @@ Widget userAvatar({
         child: Obx(
           () {
             if (mainController.accountService.isLogin.value) {
-              return Stack(
+              return SizedBox.square(
+                dimension: RevTokens.controlSize,
+                child: Stack(
+                alignment: Alignment.center,
                 clipBehavior: .none,
                 children: [
                   NetworkImgLayer(
                     type: .avatar,
-                    width: 34,
-                    height: 34,
+                    width: 40,
+                    height: 40,
                     src: mainController.accountService.face.value,
                   ),
                   Positioned.fill(
@@ -321,22 +297,13 @@ Widget userAvatar({
                     ),
                   ),
                 ],
+                ),
               );
             }
-            return SizedBox(
-              width: 36,
-              height: 36,
-              child: MiuixIconButton(
-                minWidth: 36,
-                minHeight: 36,
-                backgroundColor: colorScheme.surfaceContainer,
-                onPressed: mainController.toMinePage,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 20,
-                  color: colorScheme.primary,
-                ),
-              ),
+            return RevIconButton(
+              icon: Icons.person_outline_rounded,
+              label: '我的',
+              onPressed: mainController.toMinePage,
             );
           },
         ),
@@ -353,29 +320,35 @@ Widget msgBadge(MainController mainController) {
         final isNumBadge = mainController.msgBadgeMode == .number;
         final showBadge =
             mainController.msgBadgeMode != .hidden && count != null;
-        return MiuixIconButton(
-          onPressed: () {
-            mainController
-              ..clearUnreadMsg()
-              ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-            Get.toNamed('/whisper');
-          },
-          child: showBadge
-              ? MiuixBadgedBox(
-                  badge: MiuixBadge(
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            RevIconButton(
+              icon: Icons.notifications_none_rounded,
+              label: '消息中心',
+              onPressed: () {
+                mainController
+                  ..clearUnreadMsg()
+                  ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+                Get.toNamed('/whisper');
+              },
+            ),
+            if (showBadge)
+              Positioned(
+                right: 0,
+                top: 0,
+                child: IgnorePointer(
+                  child: MiuixBadge(
                     child: isNumBadge
                         ? Text(
                             count,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                           )
                         : null,
                   ),
-                  child: const Icon(Icons.notifications_none, size: 22),
-                )
-              : const Icon(Icons.notifications_none, size: 22),
+                ),
+              ),
+          ],
         );
       }
       return const SizedBox.shrink();

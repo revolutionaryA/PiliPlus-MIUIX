@@ -175,8 +175,8 @@ void main() {
   test('default surfaces and text contrasts', () {
     final light = MiuixThemeBridge.lightColors;
     final dark = MiuixThemeBridge.darkColors;
-    expect(light.surface, const Color(0xFFF3F6FA));
-    expect(dark.surface, const Color(0xFF111419));
+    expect(light.surface, const Color(0xFFFFFFFF));
+    expect(dark.surface, const Color(0xFF000000));
     for (final theme in [light, dark]) {
       for (final pair in [
         (theme.primary, theme.onPrimary),
