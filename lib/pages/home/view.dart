@@ -86,7 +86,7 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget customAppBar() {
-    const padding = EdgeInsets.fromLTRB(14, 3, 14, 3);
+    const padding = EdgeInsets.fromLTRB(12, 3, 12, 3);
     final child = Row(
       children: [
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),

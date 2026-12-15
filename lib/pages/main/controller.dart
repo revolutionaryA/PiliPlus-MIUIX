@@ -57,7 +57,7 @@ class MainController extends GetxController
   late final RxnString msgUnReadCount = RxnString(null);
   late int lastCheckUnreadAt = 0;
 
-  final enableMYBar = Pref.enableMYBar;
+  final RxBool enableMYBar = Pref.enableMYBar.obs;
   final floatingNavBar = Pref.floatingNavBar;
   final useSideBar = Pref.useSideBar;
   final hideSideBarLabel = Pref.hideSideBarLabel;
@@ -346,6 +346,7 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    enableMYBar.close();
     barOffset?.close();
     controller.dispose();
     super.onClose();

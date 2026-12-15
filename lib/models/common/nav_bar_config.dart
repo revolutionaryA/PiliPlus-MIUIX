@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/pages/dynamics/view.dart';
 import 'package:PiliPlus/pages/home/view.dart';
@@ -9,19 +8,19 @@ enum NavigationBarType implements EnumWithLabel {
   home(
     '首页',
     Icon(Icons.home_outlined),
-    Icon(Icons.home),
+    Icon(Icons.home_outlined),
     HomePage(),
   ),
   dynamics(
     '动态',
-    Icon(CustomIcons.motion_photos_on_outlined),
-    Icon(CustomIcons.motion_photos_on),
+    Icon(Icons.dynamic_feed_outlined),
+    Icon(Icons.dynamic_feed_outlined),
     DynamicsPage(),
   ),
   mine(
     '我的',
-    Icon(Icons.person_outline),
-    Icon(Icons.person),
+    Icon(Icons.person_outline_rounded),
+    Icon(Icons.person_outline_rounded),
     MinePage(),
   ),
   ;

@@ -18,13 +18,13 @@ class VideoCardVSkeleton extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: color,
-              borderRadius: const .vertical(top: Radius.circular(16)),
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
             ),
           ),
         ),
         Expanded(
           child: Padding(
-            padding: const .fromLTRB(4, 5, 6, 6),
+            padding: const .fromLTRB(2, 6, 2, 4),
             child: Column(
               crossAxisAlignment: .start,
               mainAxisAlignment: .spaceBetween,
@@ -37,27 +37,7 @@ class VideoCardVSkeleton extends StatelessWidget {
                   margin: const .only(top: 5),
                 ),
                 const Spacer(),
-                Row(
-                  spacing: 8,
-                  children: [
-                    Container(
-                      height: 11,
-                      color: color,
-                      width: 40,
-                    ),
-                    Container(
-                      height: 11,
-                      color: color,
-                      width: 40,
-                    ),
-                  ],
-                ),
-                Container(
-                  height: 11,
-                  width: 75,
-                  color: color,
-                  margin: const .only(top: 5),
-                ),
+                Container(height: 11, width: 75, color: color),
               ],
             ),
           ),

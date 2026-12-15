@@ -213,7 +213,7 @@ jobs:
 
 
     dev_android:
-        name: PiliRev dev01 APK
+        name: PiliRev dev01.1 APK
         if: >-
             ${{ github.event_name == 'pull_request' &&
             github.event.pull_request.head.repo.full_name == github.repository &&
@@ -284,28 +284,28 @@ jobs:
                     test -s "$apk"
                     "$tools/aapt" dump badging "$apk" | grep -q "^package: name='io.piliplus.miuix.dev'"
                     "$tools/apksigner" verify --print-certs "$apk" >> dev-apks/BUILD-INFO.txt
-                    cp "$apk" "dev-apks/PiliRev-dev01-$abi.apk"
+                    cp "$apk" "dev-apks/PiliRev-dev01.1-$abi.apk"
                   done
                   cd dev-apks
                   sha256sum *.apk > SHA256SUMS.txt
             - uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: PiliRev-dev01-arm64-v8a
-                  path: dev-apks/PiliRev-dev01-arm64-v8a.apk
+                  name: PiliRev-dev01.1-arm64-v8a
+                  path: dev-apks/PiliRev-dev01.1-arm64-v8a.apk
             - uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: PiliRev-dev01-armeabi-v7a
-                  path: dev-apks/PiliRev-dev01-armeabi-v7a.apk
+                  name: PiliRev-dev01.1-armeabi-v7a
+                  path: dev-apks/PiliRev-dev01.1-armeabi-v7a.apk
             - uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: PiliRev-dev01-x86_64
-                  path: dev-apks/PiliRev-dev01-x86_64.apk
+                  name: PiliRev-dev01.1-x86_64
+                  path: dev-apks/PiliRev-dev01.1-x86_64.apk
             - uses: actions/upload-artifact@v7
               with:
-                  name: PiliRev-dev01-verification
+                  name: PiliRev-dev01.1-verification
                   path: |
                       dev-apks/SHA256SUMS.txt
                       dev-apks/BUILD-INFO.txt

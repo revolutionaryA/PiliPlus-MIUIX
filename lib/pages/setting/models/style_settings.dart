@@ -175,13 +175,17 @@ List<SettingsModel> get styleSettings => [
     defaultVal: true,
     needReboot: true,
   ),
-  const SwitchModel(
-    title: '底栏始终显示文字',
-    subtitle: 'MIUIX 风格底栏始终显示标签，关闭后仅选中项显示',
-    leading: Icon(Icons.design_services_outlined),
+  SwitchModel(
+    title: '显示底栏文字',
+    subtitle: '默认仅显示图标，开启后显示所有导航标签',
+    leading: const Icon(Icons.text_fields),
     setKey: SettingBoxKey.enableMYBar,
-    defaultVal: true,
-    needReboot: true,
+    defaultVal: false,
+    onChanged: (value) {
+      if (Get.isRegistered<MainController>()) {
+        Get.find<MainController>().enableMYBar.value = value;
+      }
+    },
   ),
   const SwitchModel(
     title: '悬浮底栏',

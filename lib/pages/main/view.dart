@@ -125,51 +125,64 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   Widget? get _bottomNav {
-    Widget? bottomNav;
     final navBars = _mainController.navigationBars;
-    if (navBars.length >= 2 && navBars.length <= 5) {
-      bottomNav = Obx(() => RevBottomBar(
-        selectedIndex: _mainController.selectedIndex.value,
-        onSelect: _mainController.setIndex,
-        floating: _mainController.floatingNavBar,
-        showLabels: _mainController.enableMYBar,
-        items: [
-          for (final item in navBars)
-            RevNavItem(
-              icon: item.icon,
-              selectedIcon: item.selectIcon,
-              label: item.label,
-              badge: _buildNavBadge(item),
-            ),
-        ],
-      ));
+    if (navBars.length < 2 || navBars.length > 5) return null;
 
-      if (_mainController.hideBottomBar) {
-        if (_mainController.barOffset case final barOffset?) {
-          return Obx(
-            () => FractionalTranslation(
-              translation: Offset(
-                0.0,
-                barOffset.value / Style.topBarHeight,
-              ),
-              child: bottomNav,
+    final bar = Obx(() => RevBottomBar(
+      selectedIndex: _mainController.selectedIndex.value,
+      onSelect: _mainController.setIndex,
+      floating: _mainController.floatingNavBar,
+      showLabels: _mainController.enableMYBar.value,
+      includeBottomInset: false,
+      items: [
+        for (final item in navBars)
+          RevNavItem(
+            icon: item.icon,
+            selectedIcon: item.selectIcon,
+            label: item.label,
+            badge: _buildNavBadge(item),
+          ),
+      ],
+    ));
+
+    Widget content = bar;
+    if (_mainController.hideBottomBar) {
+      if (_mainController.barOffset case final barOffset?) {
+        content = Obx(() => ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: (1 - barOffset.value / Style.topBarHeight)
+                .clamp(0.0, 1.0)
+                .toDouble(),
+            child: bar,
+          ),
+        ));
+      } else if (_mainController.showBottomBar case final showBottomBar?) {
+        content = Obx(() => TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: showBottomBar.value ? 1.0 : 0.0),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : RevTokens.pageMotion,
+          curve: Curves.easeOutCubic,
+          child: bar,
+          builder: (context, factor, child) => ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: factor,
+              child: child,
             ),
-          );
-        }
-        if (_mainController.showBottomBar case final showBottomBar?) {
-          return Obx(
-            () => AnimatedSlide(
-              curve: Curves.easeOutCubic,
-              duration: RevTokens.pageMotion,
-              offset: Offset(0, showBottomBar.value ? 0 : 1),
-              child: bottomNav,
-            ),
-          );
-        }
+          ),
+        ));
       }
     }
 
-    return bottomNav;
+    return ColoredBox(
+      color: RevPalette.of(context).background,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: _padding.bottom),
+        child: content,
+      ),
+    );
   }
 
   Widget _sideBar() {
@@ -235,7 +248,10 @@ class _MainAppState extends PopScopeState<MainApp>
           child: bottomNav,
         );
       }
-      padding = _padding.copyWith(bottom: 0);
+      padding = _padding.copyWith(bottom: bottomNav == null ? _padding.bottom : 0);
+      if (bottomNav != null) {
+        child = MediaQuery.removePadding(context: context, removeBottom: true, child: child);
+      }
     } else {
       sideBar = _sideBar();
       padding = .only(top: _padding.top, right: _padding.right);

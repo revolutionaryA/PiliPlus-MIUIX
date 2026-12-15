@@ -106,16 +106,18 @@ class VideoCardV extends StatelessWidget {
     final hasDuration = videoItem.duration > 0;
     final showScrim = (viewCount != null && viewCount > 0) || hasDuration;
 
-    Widget card = MiuixCard(
-      cornerRadius: 16,
-      onPressed: () => onPushDetail(flight),
-      onLongPress: onLongPress,
-      feedbackType: MiuixPressFeedbackType.sink,
-      sinkAmount: 0.968,
-      child: Column(
+    Widget card = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        onTap: () => onPushDetail(flight),
+        onLongPress: onLongPress,
+        child: Column(
         crossAxisAlignment: .start,
         children: [
-          Stack(
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
+            child: Stack(
             children: [
               AspectRatio(
                 aspectRatio: Style.aspectRatio,
@@ -123,7 +125,7 @@ class VideoCardV extends StatelessWidget {
                   flight,
                   NetworkImgLayer.adaptive(
                     src: videoItem.cover,
-                    borderRadius: const .vertical(top: .circular(16)),
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
                   ),
                 ),
               ),
@@ -178,9 +180,11 @@ class VideoCardV extends StatelessWidget {
                   ),
                 ),
             ],
+            ),
           ),
           content(context),
         ],
+        ),
       ),
     );
     return RepaintBoundary(child: card);
@@ -201,7 +205,7 @@ class VideoCardV extends StatelessWidget {
 
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -213,8 +217,8 @@ class VideoCardV extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13.5,
                   height: 1.3,
-                  fontWeight: FontWeight.w500,
-                  color: miuix.onSurfaceContainer,
+                  fontWeight: FontWeight.w400,
+                  color: miuix.onSurface,
                 ),
               ),
             ),

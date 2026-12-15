@@ -93,17 +93,17 @@ class RevSearchTrigger extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: RevTokens.controlSize),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               child: Row(
                 children: [
-                  Icon(Icons.search_rounded, color: palette.muted),
+                  Icon(Icons.search_rounded, size: 21, color: palette.muted),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: palette.muted, fontSize: 15),
+                      style: TextStyle(color: palette.muted, fontSize: 14),
                     ),
                   ),
                 ],

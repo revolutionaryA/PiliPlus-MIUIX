@@ -111,7 +111,7 @@ class _RevChannelBarState extends State<RevChannelBar> {
                               duration: MediaQuery.disableAnimationsOf(context)
                                   ? Duration.zero
                                   : RevTokens.fastMotion,
-                              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                               decoration: BoxDecoration(
                                 color: widget.controller.index == i
                                     ? palette.selected
@@ -125,7 +125,7 @@ class _RevChannelBarState extends State<RevChannelBar> {
                                 style: TextStyle(
                                   color: widget.controller.index == i ? palette.text : palette.muted,
                                   fontSize: 14,
-                                  fontWeight: widget.controller.index == i ? FontWeight.w600 : FontWeight.w400,
+                                  fontWeight: widget.controller.index == i ? FontWeight.w500 : FontWeight.w400,
                                 ),
                               ),
                             ),
@@ -167,7 +167,8 @@ class RevBottomBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
     required this.floating,
-    required this.showLabels,
+    this.showLabels = false,
+    this.includeBottomInset = true,
   });
 
   final List<RevNavItem> items;
@@ -175,19 +176,20 @@ class RevBottomBar extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final bool floating;
   final bool showLabels;
+  final bool includeBottomInset;
 
   @override
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
-    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    final inset = includeBottomInset ? MediaQuery.viewPaddingOf(context).bottom : 0.0;
     final bar = Material(
       color: floating ? palette.surface : palette.background,
       shape: floating
           ? StadiumBorder(side: BorderSide(color: palette.outline, width: RevTokens.borderWidth))
-          : RoundedRectangleBorder(side: BorderSide(color: palette.outline, width: RevTokens.borderWidth)),
+          : null,
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: showLabels ? 58 : 52,
+        height: showLabels ? 60 : 52,
         child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
@@ -208,8 +210,8 @@ class RevBottomBar extends StatelessWidget {
                               duration: MediaQuery.disableAnimationsOf(context)
                                   ? Duration.zero
                                   : RevTokens.fastMotion,
-                              width: 52,
-                              height: 30,
+                              width: 54,
+                              height: showLabels ? 30 : 34,
                               decoration: BoxDecoration(
                                 color: selectedIndex == i ? palette.selected : Colors.transparent,
                                 borderRadius: RevTokens.pillCorners,
@@ -243,7 +245,7 @@ class RevBottomBar extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(floating ? 16 : 0, 0, floating ? 16 : 0, inset + (floating ? 10 : 0)),
+      padding: EdgeInsets.fromLTRB(floating ? 16 : 0, floating ? 4 : 0, floating ? 16 : 0, inset + (floating ? 6 : 0)),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(

@@ -776,7 +776,7 @@ abstract final class Pref {
       )];
 
   static bool get enableMYBar =>
-      _setting.get(SettingBoxKey.enableMYBar, defaultValue: true);
+      _setting.get(SettingBoxKey.enableMYBar, defaultValue: false);
 
   static Transition get pageTransition {
     final index = _setting.get(SettingBoxKey.pageTransition);

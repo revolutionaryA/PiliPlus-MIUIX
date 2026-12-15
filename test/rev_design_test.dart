@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
@@ -7,6 +8,43 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('main layout reserves navigation and gesture space', (tester) async {
+    const bodyKey = ValueKey('body');
+    const navKey = ValueKey('nav');
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: MainLayout(
+      sideBar: null,
+      bottomNav: SizedBox(key: navKey, height: 76, width: 300),
+      body: ColoredBox(key: bodyKey, color: Colors.black),
+    ))));
+    expect(tester.getRect(find.byKey(bodyKey)).bottom,
+        tester.getRect(find.byKey(navKey)).top);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('navigation defaults to icon only with accessible labels', (tester) async {
+    var selected = 0;
+    Widget app(bool labels) => MaterialApp(home: Scaffold(body: RevBottomBar(
+      items: const [
+        RevNavItem(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_outlined), label: '首页'),
+        RevNavItem(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person_outline), label: '我的'),
+      ],
+      selectedIndex: selected,
+      onSelect: (index) => selected = index,
+      floating: false,
+      showLabels: labels,
+    )));
+    await tester.pumpWidget(app(false));
+    expect(find.text('首页'), findsNothing);
+    expect(find.text('我的'), findsNothing);
+    await tester.tap(find.byIcon(Icons.person_outline));
+    expect(selected, 1);
+    await tester.pumpWidget(app(true));
+    await tester.pumpAndSettle();
+    expect(find.text('首页'), findsOneWidget);
+    expect(find.text('我的'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('channel taps, reselection and controller changes stay in sync', (tester) async {
     final controller = TabController(length: 3, vsync: const TestVSync());
     addTearDown(controller.dispose);
