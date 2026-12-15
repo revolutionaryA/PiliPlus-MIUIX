@@ -41,10 +41,13 @@ void main() {
     final previous = AppPerformance.effective;
     addTearDown(() => AppPerformance.effective = previous);
     AppPerformance.effective = PerformanceMode.lite;
+    expect(MiuixRenderBudget.quality, MiuixRenderQuality.lite);
     expect(AppPerformance.useRimShader, false);
     expect(AppPerformance.blur(14), 0.0);
     expect(AppPerformance.tint(const Color(0x80445566)).a, 1.0);
     AppPerformance.effective = PerformanceMode.balanced;
+    expect(MiuixRenderBudget.quality, MiuixRenderQuality.balanced);
+    expect(AppPerformance.blur(10), MiuixRenderBudget.blur(10));
     expect(AppPerformance.blur(10), 6.0);
     AppPerformance.effective = PerformanceMode.full;
     expect(AppPerformance.blur(14), 14.0);
@@ -63,6 +66,8 @@ void main() {
     expect(MiuixRenderBudget.blur(20), 12);
     MiuixRenderBudget.quality = MiuixRenderQuality.lite;
     expect(MiuixRenderBudget.captureEnabled, false);
+    expect(AppPerformance.effective, PerformanceMode.lite);
+    expect(AppPerformance.useBlur, false);
   });
 
   group('Appearance', () {

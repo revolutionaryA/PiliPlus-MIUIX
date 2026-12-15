@@ -28,6 +28,16 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
+    audit:
+        name: Audit dependency references
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+            - name: Scan tracked code and configuration
+              run: python3 tool/audit_redundancy.py
+
     validate:
         name: Analyze and test
         runs-on: ubuntu-latest

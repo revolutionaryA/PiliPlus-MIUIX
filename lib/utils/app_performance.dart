@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show Color;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +18,21 @@ enum PerformanceMode {
 /// benchmark. Users may override it and restart without losing other settings.
 abstract final class AppPerformance {
   static const _channel = MethodChannel('io.piliplus.miuix/performance');
-  static PerformanceMode effective = PerformanceMode.full;
+  // The library owns the effective rendering quality. Both application
+  // widgets and MIUIX components read the same budget.
+  static PerformanceMode get effective => switch (MiuixRenderBudget.quality) {
+    MiuixRenderQuality.lite => PerformanceMode.lite,
+    MiuixRenderQuality.balanced => PerformanceMode.balanced,
+    MiuixRenderQuality.full => PerformanceMode.full,
+  };
+
+  static set effective(PerformanceMode mode) {
+    MiuixRenderBudget.quality = switch (mode) {
+      PerformanceMode.lite => MiuixRenderQuality.lite,
+      PerformanceMode.balanced => MiuixRenderQuality.balanced,
+      _ => MiuixRenderQuality.full,
+    };
+  }
 
   static PerformanceMode decode(Object? saved) => PerformanceMode.values
       .firstWhere((mode) => mode.name == saved,
@@ -57,11 +70,6 @@ abstract final class AppPerformance {
       }
     }
     effective = resolve(requested, lowRam: lowRam, memoryBytes: bytes);
-    MiuixRenderBudget.quality = switch (effective) {
-      PerformanceMode.lite => MiuixRenderQuality.lite,
-      PerformanceMode.balanced => MiuixRenderQuality.balanced,
-      _ => MiuixRenderQuality.full,
-    };
     final (count, budgetMiB) = switch (effective) {
       PerformanceMode.lite => (100, 48),
       PerformanceMode.balanced => (180, 80),
@@ -72,13 +80,9 @@ abstract final class AppPerformance {
       ..maximumSizeBytes = budgetMiB << 20;
   }
 
-  static bool get useRimShader => effective != PerformanceMode.lite;
-  static bool get useBlur => effective != PerformanceMode.lite;
-  static double blur(double sigma) => switch (effective) {
-    PerformanceMode.lite => 0.0,
-    PerformanceMode.balanced => sigma * 0.6,
-    _ => sigma,
-  };
+  static bool get useRimShader => useBlur;
+  static bool get useBlur => MiuixRenderBudget.captureEnabled;
+  static double blur(double sigma) => MiuixRenderBudget.blur(sigma);
 
   static Color tint(Color color) => useBlur
       ? color
