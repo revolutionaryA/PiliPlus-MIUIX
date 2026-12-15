@@ -3,10 +3,10 @@
   <h1>PiliRev</h1>
   <p>为 Android 打造的轻量、流畅、现代化 Bilibili 第三方客户端</p>
 
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
   <img alt="Android" src="https://img.shields.io/badge/Platform-Android-34A853?logo=android&logoColor=white" />
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter" />
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml/badge.svg?branch=main" /></a>
 
   简体中文 · <a href="README.en.md">English</a>
 </div>
@@ -19,7 +19,7 @@ PiliRev 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
 
 ## 下载
 
-前往 [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) 查看 beta1 预发布及 APK；如尚未出现，请查看 [Actions 构建状态](https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml)。
+前往 [Releases](https://github.com/revolutionaryA/PiliRev/releases) 查看 beta1 预发布及 APK；如尚未出现，请查看 [Actions 构建状态](https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml)。
 
 | 架构 | 适用设备 |
 | --- | --- |
@@ -63,8 +63,8 @@ PiliRev 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
 Flutter 3.50.3、Dart 3.14.x、JDK 21、Android SDK 37；Android NDK 版本由 Flutter/Gradle 配置决定。需要 PowerShell 7 应用依赖补丁。
 
 ```bash
-git clone https://github.com/revolutionaryA/PiliPlus-MIUIX.git
-cd PiliPlus-MIUIX
+git clone https://github.com/revolutionaryA/PiliRev.git
+cd PiliRev
 pwsh lib/scripts/patch.ps1 android
 flutter analyze --no-pub --no-fatal-infos
 flutter test --no-pub

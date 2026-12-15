@@ -9,7 +9,7 @@
 - Android applicationId 保留 `io.piliplus.miuix`，Kotlin namespace、JNI、MethodChannel、快捷方式 action 和原有 Hive key 不变；覆盖安装仍取决于签名一致。
 - Dart 内部 package 名暂保留 `PiliPlus`，避免全仓库 import 与生成代码无意义迁移。
 - 已发布 beta1 不动；后续 APK 使用 PiliRev 前缀，默认 CI 打包只生成 artifacts，不自动覆盖旧标签。
-- GitHub 仓库 URL 改名需仓库管理员操作；目前源码链接使用真实旧路径。改名后同步常量与 README。
+- GitHub 仓库已更名为 `revolutionaryA/PiliRev`，更新源、源码链接与 README 使用新地址。
 - 不改账号、网络协议、播放器底层、下载和存储格式；变更更新源指向本项目，不再提示上游 APK。
 
 ## Phase 0（本 PR）

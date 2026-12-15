@@ -3,10 +3,10 @@
   <h1>PiliRev</h1>
   <p>A modern, configurable Bilibili client for Android</p>
 
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
   <img alt="Android" src="https://img.shields.io/badge/Platform-Android-34A853?logo=android&logoColor=white" />
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50.3-02569B?logo=flutter" />
-  <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml"><img alt="Build" src="https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml/badge.svg?branch=main" /></a>
 
   <a href="README.md">简体中文</a> · English
 </div>
@@ -19,7 +19,7 @@ PiliRev is an Android-focused video client based on [PiliPlus](https://github.co
 
 ## Download
 
-Visit [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) for the beta1 prerelease and APKs. If it is not available yet, check [Actions](https://github.com/revolutionaryA/PiliPlus-MIUIX/actions/workflows/build.yml).
+Visit [Releases](https://github.com/revolutionaryA/PiliRev/releases) for the beta1 prerelease and APKs. If it is not available yet, check [Actions](https://github.com/revolutionaryA/PiliRev/actions/workflows/build.yml).
 
 | Architecture | Device |
 | --- | --- |
@@ -63,8 +63,8 @@ These are configuration budgets, not measured performance gains.
 Flutter 3.50.3, Dart 3.14.x, JDK 21, Android SDK 37 and the Flutter/Gradle-configured NDK. PowerShell 7 is required for patching dependencies.
 
 ```bash
-git clone https://github.com/revolutionaryA/PiliPlus-MIUIX.git
-cd PiliPlus-MIUIX
+git clone https://github.com/revolutionaryA/PiliRev.git
+cd PiliRev
 pwsh lib/scripts/patch.ps1 android
 flutter analyze --no-pub --no-fatal-infos
 flutter test --no-pub

@@ -1,8 +1,7 @@
 abstract final class Constants {
   static const appName = 'PiliRev';
-  // Keep the currently reachable fork URL until the GitHub repository is
-  // renamed. The upstream project is credited separately.
-  static const repository = 'revolutionaryA/PiliPlus-MIUIX';
+  // The upstream project is credited separately.
+  static const repository = 'revolutionaryA/PiliRev';
   static const sourceCodeUrl = 'https://github.com/$repository';
   static const releasesApiUrl = 'https://api.github.com/repos/$repository/releases';
   static const upstreamCodeUrl = 'https://github.com/bggRGjQaUbCoE/PiliPlus';
