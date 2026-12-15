@@ -282,7 +282,7 @@ jobs:
                     apk="build/app/outputs/flutter-apk/app-$abi-release.apk"
                     test -s "$apk"
                     "$tools/aapt" dump badging "$apk" | grep -q "^package: name='io.piliplus.miuix.dev'"
-                    "$tools/aapt" dump badging "$apk" | grep -qx "native-code: 'arm64-v8a'"
+                    "$tools/aapt" dump badging "$apk" | grep -Eq "^native-code: 'arm64-v8a'[[:space:]]*$"
                     "$tools/apksigner" verify --print-certs "$apk" >> dev-apks/BUILD-INFO.txt
                     cp "$apk" "dev-apks/PiliRev-${version%%+*}-$abi.apk"
                   done
