@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'dart:io' show Directory;
 
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
@@ -175,7 +176,7 @@ void main() {
       ),
     );
     expect(find.text('主题模式'), findsOneWidget);
-    expect(find.byType(MiuixRadioButtonPreference), findsNWidgets(2));
+    expect(find.byType(RevChoiceRow), findsNWidgets(2));
 
     await tester.pumpWidget(
       _wrapMiuix(
@@ -186,7 +187,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(MiuixCheckboxPreference), findsNWidgets(2));
+    expect(find.byType(RevChoiceRow), findsNWidgets(2));
 
     await tester.pumpWidget(
       _wrapMiuix(

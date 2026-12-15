@@ -7,12 +7,11 @@ import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/cdn_type.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SelectDialog<T> extends StatelessWidget {
@@ -34,8 +33,8 @@ class SelectDialog<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixDialogShell(
+    final scheme = ColorScheme.of(context);
+    return RevDialogShell(
       title: title,
       maxWidth: subtitleBuilder != null ? 360 : 380,
       contentPadding: const EdgeInsets.only(top: 10),
@@ -57,27 +56,11 @@ class SelectDialog<T> extends StatelessWidget {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    MiuixRadioButtonPreference(
+                    RevChoiceRow(
                       title: item.$2,
                       selected: isSelected,
-                      radioButtonLocation: MiuixRadioButtonLocation.end,
-                      insideMargin: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 11,
-                      ),
-                      bottomAction: subtitleWidget == null
-                          ? null
-                          : Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: DefaultTextStyle.merge(
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: miuix.onSurfaceVariantSummary,
-                                ),
-                                child: subtitleWidget,
-                              ),
-                            ),
-                      onClick: () {
+                      subtitle: subtitleWidget,
+                      onTap: () {
                         if (toggleable && isSelected) {
                           Navigator.of(context).pop(value);
                         } else {
@@ -86,10 +69,7 @@ class SelectDialog<T> extends StatelessWidget {
                       },
                     ),
                     if (index != values.length - 1)
-                      MiuixHorizontalDivider(
-                        thickness: 0.5,
-                        color: miuix.dividerLine.withValues(alpha: 0.5),
-                      ),
+                      Divider(height: 1, thickness: 0.5, color: scheme.outlineVariant),
                   ],
                 );
               },
@@ -98,7 +78,7 @@ class SelectDialog<T> extends StatelessWidget {
         ),
       ),
       actions: [
-        MiuixDialogSecondaryButton(
+        RevDialogSecondaryButton(
           text: '取消',
           onPressed: () => Navigator.of(context).pop(),
         ),

@@ -9,7 +9,7 @@ import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
@@ -214,7 +214,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                   onTap: () {
                     showDialog(
                       context: context,
-                      builder: (context) => MiuixDialogShell(
+                      builder: (context) => RevDialogShell(
                         title: '自定义主题色',
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 12,
@@ -232,7 +232,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                           },
                         ),
                         actions: [
-                          MiuixDialogPrimaryButton(
+                          RevDialogPrimaryButton(
                             text: '完成',
                             onPressed: Get.back,
                           ),

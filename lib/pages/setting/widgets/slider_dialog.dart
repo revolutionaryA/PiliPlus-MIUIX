@@ -1,7 +1,6 @@
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -53,8 +52,8 @@ class _SliderDialogState extends State<SliderDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixDialogShell(
+    final scheme = ColorScheme.of(context);
+    return RevDialogShell(
       titleWidget: widget.title,
       contentPadding: const EdgeInsets.only(top: 16, bottom: 4),
       content: SingleChildScrollView(
@@ -79,7 +78,7 @@ class _SliderDialogState extends State<SliderDialog> {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: miuix.primaryVariant,
+                  color: scheme.tertiary,
                 ),
               ),
             ),
@@ -105,8 +104,8 @@ class _SliderDialogState extends State<SliderDialog> {
                       onPressed: () => _change(entry.key.toDouble()),
                       style: TextButton.styleFrom(
                         foregroundColor: _tempValue == entry.key
-                            ? miuix.primaryVariant
-                            : miuix.onSurface,
+                            ? scheme.tertiary
+                            : scheme.onSurface,
                       ),
                       child: Text(entry.value),
                     ),
@@ -115,7 +114,7 @@ class _SliderDialogState extends State<SliderDialog> {
               Text(
                 '10% – 100%',
                 style: TextStyle(
-                  color: miuix.onSurfaceVariantSummary,
+                  color: scheme.onSurfaceVariant,
                   fontSize: 12,
                 ),
               ),
@@ -124,11 +123,11 @@ class _SliderDialogState extends State<SliderDialog> {
         ),
       ),
       actions: [
-        MiuixDialogSecondaryButton(
+        RevDialogSecondaryButton(
           text: '取消',
           onPressed: () => Navigator.of(context).pop(),
         ),
-        MiuixDialogPrimaryButton(
+        RevDialogPrimaryButton(
           text: '确定',
           onPressed: () => Navigator.pop(context, _tempValue),
         ),

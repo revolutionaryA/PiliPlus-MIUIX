@@ -1,5 +1,4 @@
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,9 +29,9 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
+    final scheme = ColorScheme.of(context);
     final entries = widget.values.entries.toList();
-    return MiuixDialogShell(
+    return RevDialogShell(
       title: widget.title,
       contentPadding: const EdgeInsets.only(top: 10),
       content: Material(
@@ -46,15 +45,11 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MiuixCheckboxPreference(
+                  RevChoiceRow(
                     title: entry.value,
-                    value: isChecked,
-                    checkboxLocation: MiuixCheckboxLocation.end,
-                    insideMargin: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 11,
-                    ),
-                    onChanged: (_) {
+                    selected: isChecked,
+                    multiple: true,
+                    onTap: () {
                       setState(() {
                         if (isChecked) {
                           _tempValues.remove(entry.key);
@@ -65,10 +60,7 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
                     },
                   ),
                   if (index != entries.length - 1)
-                    MiuixHorizontalDivider(
-                      thickness: 0.5,
-                      color: miuix.dividerLine.withValues(alpha: 0.5),
-                    ),
+                    Divider(height: 1, thickness: 0.5, color: scheme.outlineVariant),
                 ],
               );
             }),
@@ -76,11 +68,11 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
         ),
       ),
       actions: [
-        MiuixDialogSecondaryButton(
+        RevDialogSecondaryButton(
           text: '取消',
           onPressed: Get.back,
         ),
-        MiuixDialogPrimaryButton(
+        RevDialogPrimaryButton(
           text: '确定',
           onPressed: () => Get.back(result: _tempValues),
         ),

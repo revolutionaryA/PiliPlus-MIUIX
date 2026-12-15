@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
@@ -659,136 +660,11 @@ class MiuixTabBarBridge extends StatelessWidget {
 
 /// Reusable minimalist iOS × MIUIX Liquid Glass dialog shell with Folme spring
 /// entrance, 26dp continuous superellipse corners, and GPU Fresnel specular rim.
-class MiuixDialogShell extends StatelessWidget {
-  const MiuixDialogShell({
-    super.key,
-    this.title,
-    this.titleWidget,
-    this.summary,
-    this.content,
-    this.contentPadding = const EdgeInsets.only(top: 12),
-    this.actions,
-    this.maxWidth = 380,
-  });
-
-  final String? title;
-  final Widget? titleWidget;
-  final String? summary;
-  final Widget? content;
-  final EdgeInsetsGeometry contentPadding;
-  final List<Widget>? actions;
-  final double maxWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = RevPalette.of(context);
-    return Dialog(
-      backgroundColor: palette.surface,
-      elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(28)),
-        side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title != null)
-                Text(title!, textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: palette.text))
-              else if (titleWidget != null)
-                DefaultTextStyle.merge(textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: palette.text),
-                  child: titleWidget!),
-              if (summary != null) ...[
-                const SizedBox(height: 8),
-                Text(summary!, textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, height: 1.4, color: palette.muted)),
-              ],
-              if (content != null)
-                Flexible(child: Padding(padding: contentPadding, child: content)),
-              if (actions != null && actions!.isNotEmpty) ...[
-                const SizedBox(height: 18),
-                Row(children: [
-                  for (var i = 0; i < actions!.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(child: actions![i]),
-                  ],
-                ]),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Primary (filled accent) squircle button for dialogs and forms.
-class MiuixDialogPrimaryButton extends StatelessWidget {
-  const MiuixDialogPrimaryButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-    this.isDestructive = false,
-  });
-
-  final String text;
-  final VoidCallback? onPressed;
-  final bool isDestructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = RevPalette.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: isDestructive ? scheme.error : palette.text,
-        foregroundColor: isDestructive ? scheme.onError : palette.background,
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-        shape: const StadiumBorder(),
-      ),
-      child: Text(text, textAlign: TextAlign.center),
-    );
-  }
-}
-
-/// Secondary (neutral fill) squircle button for dialogs and forms.
-class MiuixDialogSecondaryButton extends StatelessWidget {
-  const MiuixDialogSecondaryButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-    this.textColor,
-  });
-
-  final String text;
-  final VoidCallback? onPressed;
-  final Color? textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = RevPalette.of(context);
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: textColor ?? palette.text,
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-        side: BorderSide(color: palette.outline),
-        shape: const StadiumBorder(),
-      ),
-      child: Text(text, textAlign: TextAlign.center),
-    );
-  }
-}
+// Transitional aliases: keep specialized callers source-compatible while the
+// actual implementation lives entirely in the Rev component layer.
+typedef MiuixDialogShell = RevDialogShell;
+typedef MiuixDialogPrimaryButton = RevDialogPrimaryButton;
+typedef MiuixDialogSecondaryButton = RevDialogSecondaryButton;
 
 /// Calm iOS-style explanatory footnote rendered beneath a grouped settings card.
 class MiuixSectionFooter extends StatelessWidget {
