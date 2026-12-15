@@ -44,7 +44,7 @@ class MineSubItem extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            item.title,
+            '${item.title}',
             maxLines: 2,
             overflow: .ellipsis,
             style: RevMediaText.title(context),

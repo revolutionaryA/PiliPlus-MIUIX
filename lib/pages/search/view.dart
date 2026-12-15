@@ -192,7 +192,7 @@ class _SearchPageState extends State<SearchPage> {
       strutStyle: const StrutStyle(leading: 0, height: 1),
       style: theme.textTheme.titleMedium!.copyWith(
         height: 1,
-        fontWeight: .bold,
+        fontWeight: FontWeight.w600,
       ),
     );
     final outline = theme.colorScheme.outline;
@@ -326,7 +326,7 @@ class _SearchPageState extends State<SearchPage> {
                         strutStyle: const StrutStyle(leading: 0, height: 1),
                         style: theme.textTheme.titleMedium!.copyWith(
                           height: 1,
-                          fontWeight: .bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(width: 12),

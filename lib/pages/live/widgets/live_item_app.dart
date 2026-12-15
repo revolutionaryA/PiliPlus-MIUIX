@@ -32,48 +32,12 @@ class LiveCardVApp extends StatelessWidget {
       title: item.title,
       cover: showFirstFrame ? item.systemCover : item.cover,
     );
-    return Stack(
-      children: [
-        RevMediaSurface(
-            onTap: () => PageUtils.toLiveRoom(item.roomid),
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                ClipRRect(
-                  borderRadius: RevTokens.coverCorners,
-                  child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: Style.aspectRatio,
-                      child: NetworkImgLayer.adaptive(
-                        src: showFirstFrame ? item.systemCover : item.cover,
-                        borderRadius: RevTokens.coverCorners,
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: videoStat(),
-                    ),
-                  ],
-                  ),
-                ),
-                liveContent(theme),
-              ],
-            ),
-        ),
-        if (!item.feedback.isNullOrEmpty)
-          Positioned(
-            right: -5,
-            bottom: -2,
-            width: 29,
-            height: 29,
-            child: IconButton(
-              padding: .zero,
+    final Widget? feedbackButton = item.feedback.isNullOrEmpty
+        ? null
+        : IconButton(
+            tooltip: '直播反馈',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               onPressed: () {
                 Widget actionButton(Reason r) => SearchText(
                   text: r.name!,
@@ -141,45 +105,64 @@ class LiveCardVApp extends StatelessWidget {
                   },
                 );
               },
-              icon: Icon(
-                Icons.more_vert_outlined,
-                size: 17,
-                color: theme.colorScheme.outline,
+            icon: Icon(Icons.more_vert_outlined, size: 19, color: theme.colorScheme.outline),
+          );
+    return RevMediaSurface(
+      onTap: () => PageUtils.toLiveRoom(item.roomid),
+      onLongPress: onLongPress,
+      onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: RevTokens.coverCorners,
+            child: Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: Style.aspectRatio,
+                  child: NetworkImgLayer.adaptive(
+                    src: showFirstFrame ? item.systemCover : item.cover,
+                    borderRadius: RevTokens.coverCorners,
+                  ),
+                ),
+                Positioned(left: 0, right: 0, bottom: 0, child: videoStat()),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.title.toString(),
+                            style: RevMediaText.title(context),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.uname.toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: RevMediaText.meta(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ?feedbackButton,
+                ],
               ),
             ),
           ),
-      ],
-    );
-  }
-
-  Widget liveContent(ThemeData theme) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Text(
-              item.title.toString(),
-              textAlign: TextAlign.start,
-              style: const TextStyle(fontSize: RevTokens.videoTitleSize, height: RevTokens.videoTitleHeight, fontWeight: FontWeight.w400),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.uname.toString(),
-              textAlign: TextAlign.start,
-              style: TextStyle(
-                fontSize: theme.textTheme.labelMedium!.fontSize,
-                color: theme.colorScheme.outline,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

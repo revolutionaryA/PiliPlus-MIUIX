@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/mine/widgets/item_layout.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
@@ -10,6 +11,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('profile shortcuts wrap on compact screens without losing taps', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(
+      child: SizedBox(width: 280, child: MineItemLayout(children: [
+        for (var i = 0; i < 5; i++)
+          TextButton(onPressed: () => taps++, child: Text('入口 $i')),
+      ])),
+    ))));
+    expect(tester.getTopLeft(find.text('入口 2')).dy,
+        greaterThan(tester.getTopLeft(find.text('入口 0')).dy));
+    await tester.tap(find.text('入口 4'));
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Rev back button pops the active route', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) =>
+      Scaffold(body: TextButton(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => Scaffold(appBar: AppBar(leading: const RevBackButton()), body: const Text('详情')),
+        )),
+        child: const Text('打开'),
+      )),
+    )));
+    await tester.tap(find.text('打开'));
+    await tester.pumpAndSettle();
+    expect(find.text('详情'), findsOneWidget);
+    await tester.tap(find.byTooltip('返回'));
+    await tester.pumpAndSettle();
+    expect(find.text('打开'), findsOneWidget);
+  });
+
+
   testWidgets('editable search retains text, submit and clear callbacks', (tester) async {
     final controller = TextEditingController();
     final focus = FocusNode();

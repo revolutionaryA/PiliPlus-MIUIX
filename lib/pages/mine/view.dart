@@ -129,11 +129,8 @@ class _MediaPageState extends CommonPageState<MinePage>
   Widget _buildActions() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: RevSurface(
-        padding: const EdgeInsets.all(10),
-        child: MineItemLayout(
-          children: controller.list.map(_buildAction).toList(),
-        ),
+      child: MineItemLayout(
+        children: controller.list.map(_buildAction).toList(),
       ),
     );
   }
@@ -141,8 +138,11 @@ class _MediaPageState extends CommonPageState<MinePage>
   Widget _buildAction(MineAction action) {
     final palette = RevPalette.of(context);
     return Material(
-      color: palette.background,
-      shape: const RoundedRectangleBorder(borderRadius: RevTokens.surfaceCorners),
+      color: palette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: RevTokens.surfaceCorners,
+        side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
+      ),
       child: InkWell(
         borderRadius: RevTokens.surfaceCorners,
         onTap: action.onTap,
