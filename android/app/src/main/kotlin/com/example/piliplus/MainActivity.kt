@@ -19,6 +19,10 @@ class MainActivity : AudioServiceActivity() {
         ).setMethodCallHandler { call, result ->
             if (call.method == "memoryInfo") {
                 val manager = getSystemService(ActivityManager::class.java)
+                if (manager == null) {
+                    result.success(null)
+                    return@setMethodCallHandler
+                }
                 val info = ActivityManager.MemoryInfo()
                 manager.getMemoryInfo(info)
                 result.success(mapOf(
