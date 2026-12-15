@@ -7,24 +7,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/miuix_vector_icon.dart';
-import 'miuix_extended_icons.dart';
-import 'miuix_os4_icons.dart';
 
 /// Miuix 内置图标集合入口。对应 Kotlin `object MiuixIcons`。
 ///
-/// 公开 [basic]（对应 `MiuixIcons.Basic`）与 [extended]（对应 `MiuixIcons.Extended`，
-/// 156 个图标 × 5 种字重）。
+/// 仅保留兼容组件使用的基础图标。
 class MiuixIcons {
   const MiuixIcons._();
-
-  /// OS4 符号图标（176 个 × 5 字重），不替换原图标。
-  static const MiuixOs4Icons os4 = MiuixOs4Icons.internal();
 
   /// 组件内部使用的基础矢量图标。对应 Kotlin `MiuixIcons.Basic`。
   static const MiuixBasicIcons basic = MiuixBasicIcons._();
 
-  /// 扩展图标（156 个 × 5 字重）。对应 Kotlin `MiuixIcons.Extended`。
-  static const MiuixExtendedIcons extended = MiuixExtendedIcons.internal();
 }
 
 /// 基础图标命名空间。对应 Kotlin `MiuixIcons.Basic` 上的一组扩展属性。

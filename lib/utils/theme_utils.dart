@@ -6,7 +6,6 @@ import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/foundation.dart' show PlatformDispatcher;
-import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class ThemeUtils {
@@ -282,7 +281,7 @@ abstract final class ThemeUtils {
         ),
         decoration: ShapeDecoration(
           color: isDark ? const Color(0xEB3A3A3A) : const Color(0xE6262626),
-          shape: const MiuixSquircleBorder(cornerRadius: 10),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
         ),
       ),
       cupertinoOverrideTheme: CupertinoThemeData(
@@ -380,7 +379,7 @@ abstract final class ThemeUtils {
       ),
       listTileTheme: ListTileThemeData(
         controlAffinity: .leading,
-        shape: const MiuixSquircleBorder(cornerRadius: 12),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 16,

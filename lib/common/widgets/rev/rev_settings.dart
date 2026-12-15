@@ -138,3 +138,16 @@ class RevSettingsPage extends StatelessWidget {
     ),
   );
 }
+
+/// Shared heading for grouped settings, independent of the legacy theme.
+class RevSettingsHeading extends StatelessWidget {
+  const RevSettingsHeading(this.title, {super.key, this.padding = const EdgeInsets.fromLTRB(24, 12, 16, 8)});
+  final String title;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: padding,
+    child: Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: RevPalette.of(context).muted)),
+  );
+}

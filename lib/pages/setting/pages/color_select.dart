@@ -1,3 +1,7 @@
+import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/skeleton/video_card_h.dart';
@@ -26,7 +30,6 @@ import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,24 +80,23 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
 
   @override
   Widget build(BuildContext context) {
-    return MinimalistSettingScope(
-      hideLeadingIcons: true,
-      child: MiuixSliverPage(
+    return RevSettingsPage(
         title: '应用主题',
         onBack: Get.back,
         slivers: [
           SliverList.list(
             children: [
-              const MiuixSectionHeader(
+              const RevSettingsHeading(
                 '色彩与模式',
                 padding: EdgeInsets.fromLTRB(28, 12, 20, 7),
               ),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 dividerIndent: 16,
                 children: [
                   Obx(
-                    () => MiuixArrowPreference(
+                    () => RevSettingsRow(
                       title: '主题模式',
+                      disclosure: true,
                       summary: '当前：${ctr.themeType.value.label}',
                       insideMargin: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -153,15 +155,13 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                   ),
                   if (!Platform.isIOS)
                     Obx(
-                      () => MiuixSwitchPreference(
+                      () => RevSettingsRow(
                         title: '动态取色 (Monet)',
                         summary: '跟随系统壁纸自动生成配色',
-                        insideMargin: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 13,
-                        ),
-                        value: ctr.dynamicColor.value,
-                        onChanged: _onChanged,
+                        onClick: _onChanged,
+                        endActions: [
+                          Switch(value: ctr.dynamicColor.value, onChanged: _onChanged),
+                        ],
                       ),
                     ),
                 ],
@@ -169,7 +169,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
               Obx(
                 () => ctr.dynamicColor.value
                     ? const SizedBox.shrink()
-                    : const MiuixSectionHeader('主题色'),
+                    : const RevSettingsHeading('主题色'),
               ),
               ViewSafeArea.horizontal(
                 minLeft: 16,
@@ -177,7 +177,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                 minBottom: 8,
                 child: Obx(_buildColorPanel),
               ),
-              const MiuixSectionHeader('预览'),
+              const RevSettingsHeading('预览'),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: SafeArea(top: false, child: _Preview()),
@@ -185,21 +185,19 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
               const SizedBox(height: 24),
             ],
           ),
-          const ViewSliverSafeArea.bottom(),
+          const ViewSliverSafeArea.bottom(minBottom: 16),
         ],
-      ),
     );
   }
 
   Widget _buildColorPanel() {
     final currentColor = ctr.currentColor.value;
-    final miuix = MiuixTheme.of(context).colors;
+    final scheme = ColorScheme.of(context);
     return AnimatedHeightWidgetExt(
       expand: !ctr.dynamicColor.value,
       duration: const Duration(milliseconds: 200),
-      child: MiuixCard(
-        cornerRadius: 16,
-        insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      child: RevSurface(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         child: Wrap(
           spacing: 18,
           runSpacing: 16,
@@ -260,8 +258,8 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: isCurr
-                              ? miuix.primary
-                              : miuix.onSurfaceVariantSummary,
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -299,8 +297,8 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: isCurr
-                              ? miuix.primary
-                              : miuix.onSurfaceVariantSummary,
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -326,7 +324,7 @@ class _Preview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
+    final scheme = ColorScheme.of(context);
     const cardH = SizedBox(
       height: 110,
       child: VideoCardHSkeleton(skeleton: false),
@@ -334,24 +332,19 @@ class _Preview extends StatelessWidget {
     const cardV = Expanded(
       child: SizedBox(
         height: 190,
-        child: MiuixCard(
-          cornerRadius: 14,
-          child: VideoCardVSkeleton(skeleton: false),
-        ),
+        child: VideoCardVSkeleton(skeleton: false),
       ),
     );
     final child = DecoratedBox(
       decoration: ShapeDecoration(
-        color: miuix.surface,
-        shape: MiuixSquircleBorder(
-          cornerRadius: 20,
-          side: BorderSide(color: miuix.dividerLine, width: 0.75),
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: RevTokens.surfaceCorners,
+          side: BorderSide(color: scheme.outlineVariant, width: 0.75),
         ),
       ),
-      child: ClipPath(
-        clipper: const ShapeBorderClipper(
-          shape: MiuixSquircleBorder(cornerRadius: 20),
-        ),
+      child: ClipRRect(
+        borderRadius: RevTokens.surfaceCorners,
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -364,17 +357,13 @@ class _Preview extends StatelessWidget {
                       height: 38,
                       child: DecoratedBox(
                         decoration: ShapeDecoration(
-                          shape: const MiuixSquircleBorder(cornerRadius: 19),
-                          color: miuix.surfaceContainer,
+                          shape: const StadiumBorder(),
+                          color: scheme.surfaceContainer,
                         ),
                         child: Row(
                           children: [
                             const SizedBox(width: 12),
-                            MiuixIcon(
-                              vector: MiuixIcons.basic.search,
-                              size: 16,
-                              tint: miuix.onSurfaceVariantActions,
-                            ),
+                            Icon(Icons.search_rounded, size: 16, color: scheme.onSurfaceVariant),
                             const SizedBox(width: 8),
                           ],
                         ),
@@ -386,7 +375,7 @@ class _Preview extends StatelessWidget {
                   const SizedBox(width: 8),
                   DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: miuix.surfaceContainer,
+                      color: scheme.surfaceContainer,
                       shape: const CircleBorder(),
                     ),
                     child: Padding(
@@ -394,7 +383,7 @@ class _Preview extends StatelessWidget {
                       child: Icon(
                         Icons.person_rounded,
                         size: 18,
-                        color: miuix.primary,
+                        color: scheme.primary,
                       ),
                     ),
                   ),
@@ -403,12 +392,22 @@ class _Preview extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              child: MiuixTabRow(
-                tabs: HomeTabType.values.map((e) => e.label).toList(),
-                selectedTabIndex: 1,
-                height: 34,
-                minWidth: 56,
-                onTabSelected: (_) {},
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  for (final (index, item) in HomeTabType.values.indexed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: index == 1 ? RevPalette.of(context).selected : Colors.transparent,
+                        borderRadius: RevTokens.pillCorners,
+                      ),
+                      child: Text(item.label, style: TextStyle(
+                        color: index == 1 ? scheme.onSurface : scheme.onSurfaceVariant,
+                        fontSize: 12,
+                      )),
+                    ),
+                ]),
               ),
             ),
             const Padding(
@@ -420,18 +419,15 @@ class _Preview extends StatelessWidget {
             ),
             cardH,
             const SizedBox(height: 6),
-            MiuixNavigationBar(
-              defaultWindowInsetsPadding: false,
-              children: NavigationBarType.values
-                  .mapIndexed(
-                    (idx, item) => MiuixNavigationBarItem(
-                      selected: idx == 0,
-                      onPressed: () {},
-                      icon: idx == 0 ? item.selectIcon : item.icon,
-                      label: item.label,
-                    ),
-                  )
-                  .toList(),
+            RevBottomBar(
+              selectedIndex: 0,
+              floating: false,
+              includeBottomInset: false,
+              showLabels: Pref.enableMYBar,
+              onSelect: (_) {},
+              items: NavigationBarType.values.map((item) => RevNavItem(
+                icon: item.icon, selectedIcon: item.selectIcon, label: item.label,
+              )).toList(),
             ),
           ],
         ),

@@ -59,7 +59,6 @@ import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -299,12 +298,12 @@ class HeaderControlState extends State<HeaderControl>
     VoidCallback? onClick,
     bool isDestructive = false,
   }) {
-    final miuix = MiuixTheme.of(context).colors;
+    final scheme = ColorScheme.of(context);
     return RevSettingsRow(
       title: title,
       summary: summary,
       disclosure: onClick != null,
-      titleStyle: isDestructive ? TextStyle(color: miuix.error) : null,
+      titleStyle: isDestructive ? TextStyle(color: scheme.error) : null,
       insideMargin: const EdgeInsets.symmetric(horizontal: 15, vertical: 9.5),
       endActions: [
         if (trailing != null)
@@ -316,7 +315,7 @@ class HeaderControlState extends State<HeaderControl>
               trailingText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: miuix.onSurfaceVariantSummary),
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
             ),
           ),
       ],
@@ -329,7 +328,7 @@ class HeaderControlState extends State<HeaderControl>
     var showMoreTools = false;
     showBottomSheet_(
       (context, setState) {
-        final miuix = MiuixTheme.of(context).colors;
+        final scheme = ColorScheme.of(context);
         final canOnlyPlayAudio =
             (isFileSource &&
                 !(plPlayerController.dataSource as FileSource).isMp4) ||
@@ -461,7 +460,7 @@ class HeaderControlState extends State<HeaderControl>
                               text == null ? '已结束' : '剩余 $text',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: miuix.primary,
+                                color: scheme.primary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -473,7 +472,7 @@ class HeaderControlState extends State<HeaderControl>
                             '关闭',
                             style: TextStyle(
                               fontSize: 13,
-                              color: miuix.onSurfaceVariantSummary,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                     onClick: () {
@@ -853,7 +852,7 @@ class HeaderControlState extends State<HeaderControl>
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: miuix.outline.withValues(alpha: 0.45),
+                    color: scheme.outlineVariant.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -872,7 +871,7 @@ class HeaderControlState extends State<HeaderControl>
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: miuix.onSurface,
+                            color: scheme.onSurface,
                           ),
                         ),
                       ],
