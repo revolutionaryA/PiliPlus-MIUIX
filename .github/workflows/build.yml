@@ -1,6 +1,10 @@
 name: Build
 
 on:
+    push:
+        branches: [main]
+        paths-ignore:
+            - "**.md"
     pull_request:
         types: [opened, synchronize, reopened, ready_for_review]
         paths-ignore:
@@ -20,8 +24,8 @@ on:
                 type: string
 
 concurrency:
-    group: build-${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
     validate:
@@ -103,11 +107,6 @@ jobs:
             - name: Flutter Build Release Apk
               if: ${{ github.event_name == 'workflow_dispatch' }}
               run: flutter build apk --release --split-per-abi --dart-define-from-file=pili_release.json --no-pub
-
-            - name: Flutter Build Dev Apk
-              if: ${{ github.event_name == 'pull_request' }}
-              run: |
-                  flutter build apk --release --split-per-abi --android-project-arg dev=1 --no-pub
 
             - name: Rename
               run: |
