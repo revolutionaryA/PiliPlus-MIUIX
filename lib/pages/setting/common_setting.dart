@@ -1,5 +1,4 @@
 import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/router/motion_route.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
@@ -10,7 +9,6 @@ import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/setting/setting_registry.dart';
 import 'package:PiliPlus/pages/setting/widgets/appearance_hero_card.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,7 +89,7 @@ class _CommonSettingState extends State<CommonSetting> {
     return [
       for (int i = 0; i < sections.length; i++) ...[
         if (sections[i].title case final title?)
-          MiuixSectionHeader(
+          RevSettingsHeading(
             title,
             padding: EdgeInsets.fromLTRB(
               22,
@@ -156,7 +154,7 @@ class _CommonSettingState extends State<CommonSetting> {
       return MinimalistSettingScope(
         hideLeadingIcons: true,
         child: ColoredBox(
-          color: MiuixTheme.of(context).colors.surface,
+          color: ColorScheme.of(context).surface,
           child: CustomScrollView(
             key: ValueKey(widget.settingType),
             physics: const BouncingScrollPhysics(
@@ -203,7 +201,7 @@ class SettingSubPage extends StatelessWidget {
               children: [
                 for (int i = 0; i < group.sections.length; i++) ...[
                   if (group.sections[i].title case final title?)
-                    MiuixSectionHeader(
+                    RevSettingsHeading(
                       title,
                       padding: EdgeInsets.fromLTRB(
                         22,

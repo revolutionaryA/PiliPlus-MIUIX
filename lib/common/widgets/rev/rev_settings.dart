@@ -151,3 +151,88 @@ class RevSettingsHeading extends StatelessWidget {
     child: Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: RevPalette.of(context).muted)),
   );
 }
+
+/// Shared settings presentation scope; legacy callers retain the same type.
+class MinimalistSettingScope extends InheritedWidget {
+  const MinimalistSettingScope({
+    super.key,
+    required this.hideLeadingIcons,
+    this.compactIosRows = true,
+    required super.child,
+  });
+
+  final bool hideLeadingIcons;
+  final bool compactIosRows;
+
+  static bool shouldHideLeadingIcons(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
+            ?.hideLeadingIcons ??
+        false;
+  }
+
+  static bool isCompactIos(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
+            ?.compactIosRows ??
+        false;
+  }
+
+  @override
+  bool updateShouldNotify(MinimalistSettingScope oldWidget) =>
+      hideLeadingIcons != oldWidget.hideLeadingIcons ||
+      compactIosRows != oldWidget.compactIosRows;
+}
+
+
+class RevSegmentedControl<T> extends StatelessWidget {
+  const RevSegmentedControl({super.key, required this.value, required this.segments,
+    required this.onChanged, this.height = 36});
+
+  final T value;
+  final List<({T value, String label, IconData? icon})> segments;
+  final ValueChanged<T> onChanged;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (segments.isEmpty) return const SizedBox.shrink();
+    final palette = RevPalette.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: SizedBox(
+        height: height,
+        child: Row(
+          children: [
+            for (final item in segments)
+              Expanded(
+                child: Semantics(
+                  button: true, selected: item.value == value,
+                  child: InkWell(
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    onTap: () { if (item.value != value) onChanged(item.value); },
+                    child: AnimatedContainer(
+                      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : RevTokens.fastMotion,
+                      curve: Curves.easeOut,
+                      decoration: BoxDecoration(
+                        color: item.value == value ? palette.selected : Colors.transparent,
+                        borderRadius: const BorderRadius.all(Radius.circular(10)),
+                      ),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (item.icon != null) Icon(item.icon, size: 14, color: palette.text),
+                        Flexible(child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13, fontWeight: item.value == value ? FontWeight.w500 : FontWeight.w400,
+                            color: item.value == value ? palette.text : palette.muted))),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

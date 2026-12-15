@@ -1,7 +1,7 @@
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
 typedef PopupMenuItemSelected<T> = void Function(
@@ -89,74 +89,44 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    final textStyles = MiuixTheme.of(context).textStyles;
+    final palette = RevPalette.of(context);
     final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
     final (value, descStr) = widget.value();
-    final startAction = (hideIcon || widget.leading == null)
-        ? null
-        : IconTheme.merge(
-            data: IconThemeData(
-              size: 20,
-              color: widget.enabled
-                  ? miuix.onSurfaceVariantActions
-                  : miuix.disabledOnSurface,
+    final muted = widget.enabled ? palette.muted : palette.muted.withValues(alpha: 0.6);
+    final text = widget.enabled ? palette.text : muted;
+    return Semantics(
+      button: true,
+      enabled: widget.enabled,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: widget.enabled ? (details) => _showButtonMenu(details, value) : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 15, vertical: widget.dense == true ? 9 : 10),
+            child: Row(
+              children: [
+                if (!hideIcon && widget.leading != null) ...[
+                  IconTheme.merge(data: IconThemeData(size: 20, color: muted), child: widget.leading!),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(child: DefaultTextStyle.merge(
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: text).merge(widget.titleStyle),
+                  child: widget.title,
+                )),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
+                  child: Text(descStr, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: (widget.descStyle ?? const TextStyle(fontSize: 13)).copyWith(color: muted)),
+                ),
+                const SizedBox(width: 6),
+                Icon(Icons.unfold_more_rounded, size: 18, color: muted),
+              ],
             ),
-            child: widget.leading!,
-          );
-
-    final actionColor = widget.enabled
-        ? miuix.onSurfaceVariantActions
-        : miuix.disabledOnSecondaryVariant;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapUp: widget.enabled
-          ? (details) => _showButtonMenu(details, value)
-          : null,
-      child: MiuixBasicComponent(
-        enabled: widget.enabled,
-        startAction: startAction,
-        insideMargin: EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: widget.dense == true ? 9 : 10,
+          ),
         ),
-        content: [
-          DefaultTextStyle.merge(
-            style:
-                widget.titleStyle ??
-                TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: widget.enabled
-                      ? miuix.onBackground
-                      : miuix.disabledOnSecondaryVariant,
-                ),
-            child: widget.title,
-          ),
-        ],
-        endActions: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 130),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Text(
-                descStr,
-                key: ValueKey(descStr),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: (widget.descStyle ?? textStyles.body2).copyWith(
-                  color: widget.enabled
-                      ? miuix.onSurfaceVariantSummary
-                      : miuix.disabledOnSecondaryVariant,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          MiuixDropdownArrowEndAction(actionColor: actionColor),
-        ],
       ),
     );
   }

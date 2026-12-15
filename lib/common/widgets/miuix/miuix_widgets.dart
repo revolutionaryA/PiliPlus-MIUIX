@@ -1,5 +1,4 @@
 import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
-import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
@@ -10,38 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Controls minimalist iOS row styling inside settings pages: hides redundant
-/// per-row icons and collapses noisy subtitles into single-line iOS value rows.
-class MinimalistSettingScope extends InheritedWidget {
-  const MinimalistSettingScope({
-    super.key,
-    required this.hideLeadingIcons,
-    this.compactIosRows = true,
-    required super.child,
-  });
-
-  final bool hideLeadingIcons;
-  final bool compactIosRows;
-
-  static bool shouldHideLeadingIcons(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
-            ?.hideLeadingIcons ??
-        false;
-  }
-
-  static bool isCompactIos(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
-            ?.compactIosRows ??
-        false;
-  }
-
-  @override
-  bool updateShouldNotify(MinimalistSettingScope oldWidget) =>
-      hideLeadingIcons != oldWidget.hideLeadingIcons ||
-      compactIosRows != oldWidget.compactIosRows;
-}
+export 'package:PiliPlus/common/widgets/rev/rev_settings.dart' show MinimalistSettingScope;
 
 /// Single-pass iOS × MIUIX large-title sliver navigation bar.
 ///

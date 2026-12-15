@@ -1,3 +1,4 @@
+import 'package:flutter_miuix/miuix.dart' show miuixHapticsEnabled;
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';

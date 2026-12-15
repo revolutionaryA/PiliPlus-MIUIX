@@ -1,6 +1,7 @@
 import 'package:flutter_miuix/miuix.dart' show miuixHapticsEnabled;
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -98,13 +99,13 @@ sealed class SettingsModel {
         }
         showDialog<void>(
           context: context,
-          builder: (dialog) => MiuixDialogShell(
+          builder: (dialog) => RevDialogShell(
             title: effectiveTitle,
             content: SingleChildScrollView(
               child: Text(help, style: const TextStyle(height: 1.55)),
             ),
             actions: [
-              MiuixDialogPrimaryButton(
+              RevDialogPrimaryButton(
                 text: '知道了',
                 onPressed: () => Navigator.pop(dialog),
               ),
@@ -150,7 +151,7 @@ class SegmentedModel extends SettingsModel {
       final value = navigation
           ? (Pref.useSideBar ? 1 : 0)
           : AppMotion.style.index;
-      final control = MiuixSlidingSegmentedControl<int>(
+      final control = RevSegmentedControl<int>(
         value: value,
         segments: [
           for (var i = 0; i < labels.length; i++)
@@ -286,7 +287,7 @@ class PopupModel<T extends EnumWithLabel> extends SettingsModel {
                 ),
                 SizedBox(
                   width: MediaQuery.textScalerOf(context).scale(146),
-                  child: MiuixSlidingSegmentedControl<T>(
+                  child: RevSegmentedControl<T>(
                     value: selected,
                     segments: [
                       for (final item in options)
