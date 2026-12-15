@@ -1,0 +1,66 @@
+name: Retire legacy branches
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - ".github/workflows/retire-legacy-branches.yml"
+
+permissions:
+    contents: write
+    pull-requests: read
+
+jobs:
+    retire:
+        if: >-
+            ${{ github.repository == 'revolutionaryA/PiliPlus-MIUIX' &&
+            github.event.head_commit.message == 'chore: retire legacy branches after beta1' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Verify beta1 and delete only known obsolete refs
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  gh release view beta1 --json isDraft,isPrerelease,assets | jq -e '
+                    (.isDraft | not) and .isPrerelease and
+                    (([.assets[] | select(.size > 0) | .name] | sort) ==
+                    (["PiliPlus-MIUIX_beta1_arm64-v8a.apk","PiliPlus-MIUIX_beta1_armeabi-v7a.apk","PiliPlus-MIUIX_beta1_x86_64.apk","SHA256SUMS.txt"] | sort))
+                  ' >/dev/null
+                  test "$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')" = beta1
+                  gh api "repos/$GH_REPO/pulls/6" --jq '.merged and .head.sha == "6336fe3a98a13d915987452368e4e048cca57a99"' | grep -qx true
+                  test "$(gh api "repos/$GH_REPO/pulls?state=open&per_page=100" --jq 'length')" = 0
+                  git merge-base --is-ancestor a63192c0819c054191b31f9a02e8aa73c0a52566 HEAD
+                  git merge-base --is-ancestor 9388150dee25c76e2c4136b4009669091c13c118 HEAD
+                  git merge-base --is-ancestor 84f644a48df1bca391e60eac07f1905840a71029 HEAD
+
+                  leases=()
+                  deletions=()
+                  while read -r branch expected; do
+                    ref="refs/heads/$branch"
+                    actual="$(git ls-remote --heads origin "$ref" | cut -f1)"
+                    if [ -z "$actual" ]; then
+                      echo "Already absent: $branch"
+                      continue
+                    fi
+                    if [ "$actual" != "$expected" ]; then
+                      echo "::error::Branch moved since audit: $branch; refusing deletion"
+                      exit 1
+                    fi
+                    leases+=("--force-with-lease=$ref:$expected")
+                    deletions+=(":$ref")
+                  done <<'REFS'
+                  fix/miuix-stability-review 6336fe3a98a13d915987452368e4e048cca57a99
+                  miuix 9388150dee25c76e2c4136b4009669091c13c118
+                  ui/miuix-motion 84f644a48df1bca391e60eac07f1905840a71029
+                  apk-release 00a1d45392673851b8d480b78e3b216617fe5ed7
+                  REFS
+                  if [ "${#deletions[@]}" -gt 0 ]; then
+                    git push --atomic "${leases[@]}" origin "${deletions[@]}"
+                  fi
+                  git ls-remote --heads origin

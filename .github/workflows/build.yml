@@ -22,11 +22,6 @@ on:
                 required: false
                 default: "beta1"
                 type: string
-            reset_legacy_releases:
-                description: "After publishing beta1, remove the seven legacy MIUIX releases"
-                required: false
-                default: false
-                type: boolean
 
 concurrency:
     group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -93,19 +88,14 @@ jobs:
               run: flutter test --no-pub
 
     android:
-        # One-time beta1 reset on the version-change commit; later pushes only validate.
-        if: >-
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.build_android) ||
-            (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-            github.event.head_commit.message == 'release: fix beta1 version generator') }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_android }}
         name: Release Android
         runs-on: ubuntu-latest
         needs: validate
         permissions:
             contents: write
         env:
-            RELEASE_TAG: ${{ github.event_name == 'push' && 'beta1' || inputs.tag }}
-            RESET_LEGACY: ${{ github.event_name == 'push' || inputs.reset_legacy_releases }}
+            RELEASE_TAG: ${{ inputs.tag }}
 
         steps:
             - name: 代码迁出
@@ -181,27 +171,6 @@ jobs:
                   files: |
                       PiliPlus-MIUIX_*.apk
                       SHA256SUMS.txt
-
-            - name: Retire legacy releases after beta1 is available
-              if: ${{ env.RELEASE_TAG == 'beta1' && env.RESET_LEGACY == 'true' }}
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  GH_REPO: ${{ github.repository }}
-              shell: bash
-              run: |
-                  set -euo pipefail
-                  gh release view beta1 --json isPrerelease,assets | jq -e '
-                    .isPrerelease and
-                    (([.assets[].name] | sort) ==
-                    (["PiliPlus-MIUIX_beta1_arm64-v8a.apk","PiliPlus-MIUIX_beta1_armeabi-v7a.apk","PiliPlus-MIUIX_beta1_x86_64.apk","SHA256SUMS.txt"] | sort))
-                  ' >/dev/null
-                  # Only the seven explicitly identified old release records.
-                  # Keep git tags and source history; do not delete arbitrary future releases.
-                  gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name | test("^v2\\.2\\.1-miuix(\\.[2-7])?$")) | .id' > legacy-release-ids.txt
-                  while IFS= read -r id; do
-                    [ -n "$id" ] || continue
-                    gh api --method DELETE "repos/$GH_REPO/releases/$id"
-                  done < legacy-release-ids.txt
 
             - name: 上传
               uses: actions/upload-artifact@v7
