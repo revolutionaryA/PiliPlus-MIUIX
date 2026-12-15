@@ -1,0 +1,137 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Neutral grouped settings surfaces shared by the registry and search.
+class RevSettingsGroup extends StatelessWidget {
+  const RevSettingsGroup({
+    super.key,
+    required this.children,
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding = EdgeInsets.zero,
+    this.showDividers = true,
+    this.dividerIndent = 15,
+  });
+  final List<Widget> children;
+  final EdgeInsetsGeometry margin;
+  final EdgeInsetsGeometry padding;
+  final bool showDividers;
+  final double dividerIndent;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    final palette = RevPalette.of(context);
+    return Padding(
+      padding: margin,
+      child: Material(
+        color: palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: RevTokens.surfaceCorners,
+          side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                children[i],
+                if (showDividers && i < children.length - 1)
+                  Divider(height: 1, thickness: 0.6, indent: dividerIndent,
+                    endIndent: 16, color: palette.outline),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class RevSettingsRow extends StatelessWidget {
+  const RevSettingsRow({
+    super.key,
+    required this.title,
+    this.summary,
+    this.startAction,
+    this.endActions,
+    this.insideMargin = const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+    this.onClick,
+    this.enabled = true,
+    this.disclosure = false,
+    this.titleStyle,
+  });
+  final String title;
+  final String? summary;
+  final Widget? startAction;
+  final List<Widget>? endActions;
+  final EdgeInsetsGeometry insideMargin;
+  final VoidCallback? onClick;
+  final bool enabled;
+  final bool disclosure;
+  final TextStyle? titleStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = RevPalette.of(context);
+    final color = enabled ? palette.text : palette.muted;
+    return InkWell(
+      onTap: enabled ? onClick : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
+        child: Padding(
+          padding: insideMargin,
+          child: Row(
+            children: [
+              if (startAction != null) ...[startAction!, const SizedBox(width: 12)],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(fontSize: 15, color: color, height: 1.3).merge(titleStyle)),
+                    if (summary != null && summary!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(summary!, style: TextStyle(fontSize: 12, height: 1.35, color: palette.muted)),
+                    ],
+                  ],
+                ),
+              ),
+              if (endActions != null) ...[const SizedBox(width: 8), ...endActions!],
+              if (disclosure) Icon(Icons.chevron_right_rounded, size: 20, color: palette.muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class RevSettingsPage extends StatelessWidget {
+  const RevSettingsPage({
+    super.key,
+    required this.title,
+    required this.slivers,
+    this.largeTitle = false,
+    this.onBack,
+  });
+  final String title;
+  final List<Widget> slivers;
+  final bool largeTitle;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      toolbarHeight: 56,
+      leading: const RevBackButton(),
+      title: Text(title, style: TextStyle(fontSize: largeTitle ? 20 : 17, fontWeight: FontWeight.w500)),
+    ),
+    body: CustomScrollView(
+      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      slivers: slivers,
+    ),
+  );
+}

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/router/motion_route.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
@@ -49,7 +50,7 @@ class _CommonSettingState extends State<CommonSetting> {
   }
 
   Widget _group(SettingSection section) {
-    Widget card(List<SettingsModel> items) => MiuixGroupedCard(
+    Widget card(List<SettingsModel> items) => RevSettingsGroup(
       dividerIndent: 15,
       children: [for (final item in items) item.widget],
     );
@@ -69,6 +70,7 @@ class _CommonSettingState extends State<CommonSetting> {
                     '隐藏侧边栏文字' => side,
                     '底部导航栏' ||
                     '悬浮底栏' ||
+                    '显示底栏文字' ||
                     '底栏始终显示文字' ||
                     '滚动隐藏顶部栏' ||
                     '滚动隐藏底部栏' => !side,
@@ -108,11 +110,12 @@ class _CommonSettingState extends State<CommonSetting> {
   Widget _buildSubPagesCard(List<SettingSubPageGroup> subPages) {
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: MiuixGroupedCard(
+      child: RevSettingsGroup(
         dividerIndent: 15,
         children: [
           for (final group in subPages)
-            MiuixArrowPreference(
+            RevSettingsRow(
+              disclosure: true,
               title: group.title,
               insideMargin: const EdgeInsets.symmetric(
                 horizontal: 15,
@@ -167,7 +170,7 @@ class _CommonSettingState extends State<CommonSetting> {
 
     return MinimalistSettingScope(
       hideLeadingIcons: true,
-      child: MiuixSliverPage(
+      child: RevSettingsPage(
         title: widget.settingType.title,
         largeTitle: false,
         onBack: Get.back,
@@ -190,7 +193,7 @@ class SettingSubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MinimalistSettingScope(
       hideLeadingIcons: true,
-      child: MiuixSliverPage(
+      child: RevSettingsPage(
         title: group.title,
         largeTitle: false,
         onBack: Get.back,
@@ -211,7 +214,7 @@ class SettingSubPage extends StatelessWidget {
                     )
                   else
                     SizedBox(height: i == 0 ? 10 : 14),
-                  MiuixGroupedCard(
+                  RevSettingsGroup(
                     dividerIndent: 15,
                     children: [
                       for (final item in group.sections[i].items) item.widget,

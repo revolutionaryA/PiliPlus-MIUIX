@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
@@ -18,6 +20,7 @@ class SettingsSearchPage extends StatefulWidget {
 class _SettingsSearchPageState
     extends DebounceStreamState<SettingsSearchPage, String> {
   final _textEditingController = TextEditingController();
+  final _focusNode = FocusNode();
   final RxList<SettingsModel> _list = <SettingsModel>[].obs;
   final RxString _query = ''.obs;
   late final List<SettingsModel> _settings =
@@ -45,6 +48,7 @@ class _SettingsSearchPageState
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _textEditingController.dispose();
     _query.close();
     _list.close();
@@ -59,78 +63,20 @@ class _SettingsSearchPageState
       appBar: AppBar(
         backgroundColor: miuix.surface,
         surfaceTintColor: Colors.transparent,
-        leading: MiuixIconButton(
-          onPressed: Get.back,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 19,
-            color: miuix.onSurface,
-          ),
-        ),
-        titleSpacing: 0,
+        leading: const RevBackButton(),
+        titleSpacing: 4,
         title: Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: SizedBox(
-            height: 38,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: miuix.secondaryContainer,
-                shape: const RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(13)),
-                ),
-              ),
-              child: TextField(
-                autofocus: true,
-                controller: _textEditingController,
-                textAlignVertical: TextAlignVertical.center,
-                style: TextStyle(fontSize: 15, color: miuix.onSurface),
-                onChanged: ctr!.add,
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: false,
-                  hintText: '搜索设置',
-                  hintStyle: TextStyle(
-                    fontSize: 14.5,
-                    color: miuix.onSurfaceVariantSummary,
-                  ),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.only(left: 12, right: 6),
-                    child: MiuixIcon(
-                      vector: MiuixIcons.basic.search,
-                      size: 16,
-                      tint: miuix.onSurfaceVariantSummary,
-                    ),
-                  ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 34,
-                    minHeight: 34,
-                  ),
-                  suffixIcon: Obx(
-                    () => _query.value.isEmpty
-                        ? const SizedBox.shrink()
-                        : MiuixIconButton(
-                            onPressed: () {
-                              _textEditingController.clear();
-                              ctr?.add('');
-                              _query.value = '';
-                              _list.clear();
-                            },
-                            minWidth: 32,
-                            minHeight: 32,
-                            child: Icon(
-                              Icons.cancel_rounded,
-                              size: 17,
-                              color: miuix.onSurfaceVariantActions,
-                            ),
-                          ),
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                ),
-              ),
-            ),
+          padding: const EdgeInsets.only(right: 12),
+          child: RevSearchField(
+            controller: _textEditingController,
+            focusNode: _focusNode,
+            hint: '搜索设置',
+            onChanged: ctr!.add,
+            onSubmit: () => onValueChanged(_textEditingController.text),
+            onClear: () {
+              _textEditingController.clear();
+              onValueChanged('');
+            },
           ),
         ),
       ),
@@ -164,7 +110,7 @@ class _SettingsSearchPageState
                   return SliverPadding(
                     padding: const EdgeInsets.only(top: 12, bottom: 24),
                     sliver: SliverToBoxAdapter(
-                      child: MiuixGroupedCard(
+                      child: RevSettingsGroup(
                         dividerIndent: 16,
                         children: [
                           for (final item in _list) item.widget,
