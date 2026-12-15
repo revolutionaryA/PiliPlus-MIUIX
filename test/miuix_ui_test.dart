@@ -2,6 +2,7 @@ import 'dart:io' show Directory;
 
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/setting/common_setting.dart';
@@ -13,6 +14,7 @@ import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -411,5 +413,72 @@ void main() {
     await tester.tap(find.text('稍后再看'));
     await tester.pumpAndSettle();
     expect(picked, 'later');
+  });
+
+  test('MiuixSpringCurve presets and Android-only PlatformUtils are well-formed', () {
+    expect(PlatformUtils.isMobile, isTrue);
+    expect(PlatformUtils.isDesktop, isFalse);
+    expect(PlatformUtils.isDarwin, isFalse);
+
+    for (final curve in [
+      MiuixSpringCurve.page,
+      MiuixSpringCurve.sheet,
+      MiuixSpringCurve.bouncy,
+      MiuixSpringCurve.snappy,
+      MiuixSpringCurve.fluid,
+    ]) {
+      expect(curve.transform(0.0), 0.0);
+      expect(curve.transform(1.0), 1.0);
+      for (var t = 0.05; t < 1.0; t += 0.1) {
+        final v = curve.transform(t);
+        expect(v.isFinite, isTrue);
+        expect(v, greaterThan(0.0));
+      }
+    }
+  });
+
+  testWidgets('MiuixLiquidNavBar switches destinations with spring capsule & rim', (
+    tester,
+  ) async {
+    int selected = 0;
+    await tester.pumpWidget(
+      _wrapMiuix(
+        StatefulBuilder(
+          builder: (context, setState) => MainLayout(
+            sideBar: null,
+            body: const Center(child: Text('Home Feed')),
+            bottomNav: MiuixLiquidNavBar(
+              selectedIndex: selected,
+              onSelect: (idx) => setState(() => selected = idx),
+              items: const [
+                MiuixLiquidNavItem(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: '首页',
+                ),
+                MiuixLiquidNavItem(
+                  icon: Icon(Icons.explore_outlined),
+                  selectedIcon: Icon(Icons.explore_rounded),
+                  label: '动态',
+                ),
+                MiuixLiquidNavItem(
+                  icon: Icon(Icons.person_outline_rounded),
+                  selectedIcon: Icon(Icons.person_rounded),
+                  label: '我的',
+                ),
+              ],
+            ),
+          ),
+        ),
+        brightness: Brightness.dark,
+      ),
+    );
+
+    expect(find.text('首页'), findsOneWidget);
+    expect(find.text('动态'), findsOneWidget);
+    expect(find.text('我的'), findsOneWidget);
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    expect(selected, 2);
   });
 }

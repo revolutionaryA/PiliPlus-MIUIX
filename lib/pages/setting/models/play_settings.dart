@@ -15,10 +15,8 @@ import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
-import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/global_data.dart';
-import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -263,14 +261,6 @@ List<SettingsModel> get playSettings => [
     getSubtitle: () => '当前选择偏好：${Pref.subtitlePreferenceV2.desc}',
     onTap: _showSubtitleDialog,
   ),
-  if (PlatformUtils.isDesktop)
-    SwitchModel(
-      title: '最小化时暂停/还原时播放',
-      leading: const Icon(Icons.pause_circle_outline),
-      setKey: SettingBoxKey.pauseOnMinimize,
-      defaultVal: false,
-      onChanged: (value) => WindowController.instance.pauseOnMinimize = value,
-    ),
   const SwitchModel(
     title: '启用键盘控制',
     leading: Icon(Icons.keyboard_alt_outlined),
@@ -326,29 +316,25 @@ List<SettingsModel> get playSettings => [
     setKey: SettingBoxKey.enableLongShowControl,
     defaultVal: false,
   ),
-  if (PlatformUtils.isMobile)
-    const SwitchModel(
-      title: '后台继续播放',
-      subtitle: '切出应用时继续播放声音',
-      leading: Icon(Icons.motion_photos_pause_outlined),
-      setKey: SettingBoxKey.continuePlayInBackground,
-      defaultVal: false,
-    ),
-  if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
-      (Platform.isIOS && IOSPipHelper.isAvailable))
+  const SwitchModel(
+    title: '后台继续播放',
+    subtitle: '切出应用时继续播放声音',
+    leading: Icon(Icons.motion_photos_pause_outlined),
+    setKey: SettingBoxKey.continuePlayInBackground,
+    defaultVal: false,
+  ),
+  if (Platform.isAndroid && PiliAndroidHelper.isPipAvailable)
     SwitchModel(
       title: '退回桌面开启画中画',
       subtitle: '切出应用时自动以小窗（PiP）播放',
       leading: const Icon(Icons.picture_in_picture_outlined),
       setKey: SettingBoxKey.autoPiP,
       defaultVal: false,
-      onChanged: Platform.isAndroid
-          ? (val) {
-              if (val && !videoPlayerServiceHandler!.enableBackgroundPlay) {
-                SmartDialog.showToast('建议开启后台音频服务');
-              }
-            }
-          : null,
+      onChanged: (val) {
+        if (val && !videoPlayerServiceHandler!.enableBackgroundPlay) {
+          SmartDialog.showToast('建议开启后台音频服务');
+        }
+      },
     ),
   // PiP on iOS only shows the video frames, without danmaku.
   if (Platform.isAndroid)

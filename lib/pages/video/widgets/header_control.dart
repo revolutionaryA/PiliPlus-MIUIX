@@ -1,11 +1,13 @@
 import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/http/danmaku.dart';
 import 'package:PiliPlus/http/danmaku_block.dart';
@@ -42,7 +44,6 @@ import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
-import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -855,65 +856,93 @@ class HeaderControlState extends State<HeaderControl>
           );
         }
 
+        final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
         return Padding(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-          child: Material(
-            clipBehavior: Clip.antiAlias,
-            color: miuix.surface,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(22)),
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: 8),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: miuix.outline.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(2),
+          child: MiuixLiquidRimOverlay(
+            cornerRadius: 22,
+            intensity: isDark ? 1.0 : 0.8,
+            child: ClipPath(
+              clipper: const ShapeBorderClipper(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(22)),
+                ),
+              ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: Material(
+                  color: miuix.surface.withValues(
+                    alpha: isDark ? 0.88 : 0.93,
+                  ),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 8),
+                      Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: miuix.outline.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      if (showMoreTools)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+                          child: Row(
+                            children: [
+                              MiuixIconButton(
+                                minWidth: 32,
+                                minHeight: 32,
+                                onPressed: () =>
+                                    setState(() => showMoreTools = false),
+                                child: Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 16,
+                                  color: miuix.onSurface,
+                                ),
+                              ),
+                              Text(
+                                '更多工具',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: miuix.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        const SizedBox(height: 8),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          switchInCurve: MiuixSpringCurve.fluid,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) {
+                            final isMore =
+                                child.key == const ValueKey('more');
+                            final beginX = isMore ? 0.08 : -0.08;
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: Offset(beginX, 0),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: showMoreTools
+                              ? buildMoreToolsContent()
+                              : buildPrimaryContent(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                if (showMoreTools)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-                    child: Row(
-                      children: [
-                        MiuixIconButton(
-                          minWidth: 32,
-                          minHeight: 32,
-                          onPressed: () =>
-                              setState(() => showMoreTools = false),
-                          child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16,
-                            color: miuix.onSurface,
-                          ),
-                        ),
-                        Text(
-                          '更多工具',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: miuix.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  const SizedBox(height: 8),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    child: showMoreTools
-                        ? buildMoreToolsContent()
-                        : buildPrimaryContent(),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         );
@@ -1921,21 +1950,12 @@ class HeaderControlState extends State<HeaderControl>
             ),
           ),
         ],
-        if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
-            (Platform.isIOS && IOSPipHelper.isAvailable) ||
-            (PlatformUtils.isDesktop &&
-                (plPlayerController.isDesktopPip || !isFullScreen)))
+        if (Platform.isAndroid && PiliAndroidHelper.isPipAvailable)
           actionSlot(
             IconButton(
               tooltip: '画中画',
               style: btnStyle,
-              onPressed: () {
-                if (PlatformUtils.isDesktop) {
-                  plPlayerController.toggleDesktopPip();
-                } else {
-                  plPlayerController.enterPip();
-                }
-              },
+              onPressed: plPlayerController.enterPip,
               icon: const Icon(
                 Icons.picture_in_picture_outlined,
                 size: 18,

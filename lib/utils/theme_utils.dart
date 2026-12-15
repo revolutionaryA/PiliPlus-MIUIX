@@ -1,10 +1,10 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoThemeData, CupertinoPageTransitionsBuilder;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/foundation.dart' show PlatformDispatcher;
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
@@ -452,7 +452,7 @@ abstract final class ThemeUtils {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: MiuixFluidPageTransitionsBuilder(),
         },
       ),
     );

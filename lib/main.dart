@@ -1,12 +1,12 @@
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
-import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/common/widgets/scale_app.dart';
-import 'package:PiliPlus/common/widgets/scroll_behavior.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -17,31 +17,28 @@ import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
-import 'package:PiliPlus/utils/desktop/calc_window_position.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/core_palettes_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/global_data.dart';
-import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/json_file_handler.dart';
 import 'package:PiliPlus/utils/max_screen_size.dart';
+import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
-import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:catcher_2/catcher_2.dart';
 import 'package:collection/collection.dart';
 import 'package:dynamic_color/dynamic_color.dart' show DynamicColorPlugin;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show GestureBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -49,41 +46,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
-import 'package:window_manager/window_manager.dart';
-
-WebViewEnvironment? webViewEnvironment;
 
 EdgeInsets? tmpPadding;
 
 Future<void> _initDownPath() async {
-  if (PlatformUtils.isDesktop) {
-    final customDownPath = Pref.downloadPath;
-    if (customDownPath != null && customDownPath.isNotEmpty) {
-      try {
-        final dir = Directory(customDownPath);
-        if (!dir.existsSync()) {
-          await dir.create(recursive: true);
-        }
-        downloadPath = customDownPath;
-      } catch (e) {
-        downloadPath = defDownloadPath;
-        await GStorage.setting.delete(SettingBoxKey.downloadPath);
-        if (kDebugMode) {
-          debugPrint('download path error: $e');
-        }
-      }
-    } else {
-      downloadPath = defDownloadPath;
-    }
-  } else if (Platform.isAndroid) {
-    final externalStorageDirPath = (await getExternalStorageDirectory())?.path;
-    downloadPath = externalStorageDirPath != null
-        ? path.join(externalStorageDirPath, PathUtils.downloadDir)
-        : defDownloadPath;
-  } else {
-    downloadPath = defDownloadPath;
-  }
+  final externalStorageDirPath = (await getExternalStorageDirectory())?.path;
+  downloadPath = externalStorageDirPath != null
+      ? path.join(externalStorageDirPath, PathUtils.downloadDir)
+      : defDownloadPath;
 }
 
 Future<void> _initTmpPath() async {
@@ -96,6 +66,17 @@ Future<void> _initAppPath() async {
 
 void main() async {
   ScaledWidgetsFlutterBinding.ensureInitialized();
+
+  // Android low-level smoothness tuning:
+  // 1) VSync touch resampling eliminates micro-jitter on 90/120Hz panels.
+  // 2) Generous thumbnail ImageCache prevents mid-scroll re-decoding stalls.
+  // 3) Async GPU Liquid Glass shader pre-warming prevents first-frame hitches.
+  GestureBinding.instance.resamplingEnabled = true;
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 260
+    ..maximumSizeBytes = 128 << 20;
+  unawaited(MiuixLiquidGlassShader.preload());
+
   MediaKit.ensureInitialized();
   await _initAppPath();
   try {
@@ -117,24 +98,11 @@ void main() async {
     ..lazyPut(DownloadService.new);
   HttpOverrides.global = _CustomHttpOverrides();
 
-  if (PlatformUtils.isMobile) {
-    if (Platform.isAndroid) MaxScreenSize.init();
-    await Future.wait([
-      if (GlobalData().horizontalScreen) ?fullMode() else ?portraitUpMode(),
-      setupServiceLocator(),
-      if (Platform.isIOS) IOSPipHelper.init(),
-    ]);
-  } else if (Platform.isWindows) {
-    if (await WebViewEnvironment.getAvailableVersion() != null) {
-      webViewEnvironment = await WebViewEnvironment.create(
-        settings: WebViewEnvironmentSettings(
-          userDataFolder: path.join(appSupportDirPath, 'flutter_inappwebview'),
-        ),
-      );
-    }
-  } else if (Platform.isMacOS || Platform.isLinux) {
-    await setupServiceLocator();
-  }
+  MaxScreenSize.init();
+  await Future.wait([
+    if (GlobalData().horizontalScreen) ?fullMode() else ?portraitUpMode(),
+    setupServiceLocator(),
+  ]);
 
   Request();
   Request.setCookie();
@@ -142,42 +110,40 @@ void main() async {
 
   SmartDialog.config.toast = SmartConfigToast(displayType: .onlyRefresh);
 
-  FocusManager.instance.addEarlyKeyEventHandler(_onKeyEvent);
+  SystemChrome.setEnabledSystemUIMode(.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      statusBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
 
-  if (PlatformUtils.isMobile) {
-    SystemChrome.setEnabledSystemUIMode(.edgeToEdge);
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarDividerColor: Colors.transparent,
-        statusBarColor: Colors.transparent,
-        systemNavigationBarContrastEnforced: false,
-      ),
-    );
-    if (Platform.isAndroid) {
-      FlutterDisplayMode.supported.then((mode) {
-        final String? storageDisplay = GStorage.setting.get(
-          SettingBoxKey.displayMode,
+  // Unlock device's highest native refresh rate (90/120/144Hz) by default
+  // unless the user explicitly pinned a specific display mode.
+  unawaited(
+    FlutterDisplayMode.supported.then((modes) {
+      final String? storageDisplay = GStorage.setting.get(
+        SettingBoxKey.displayMode,
+      );
+      if (storageDisplay != null) {
+        final saved = modes.firstWhereOrNull(
+          (e) => e.toString() == storageDisplay,
         );
-        DisplayMode? displayMode;
-        if (storageDisplay != null) {
-          displayMode = mode.firstWhereOrNull(
-            (e) => e.toString() == storageDisplay,
-          );
+        if (saved != null) {
+          return FlutterDisplayMode.setPreferredMode(saved);
         }
-        FlutterDisplayMode.setPreferredMode(displayMode ?? DisplayMode.auto);
-      });
-    } else {
-      ScreenBrightnessPlatform.instance.setAutoReset(false);
-    }
-  }
+      }
+      return FlutterDisplayMode.setHighRefreshRate();
+    }).catchError((_) {}),
+  );
 
   if (Pref.dynamicColor) {
     await MyApp.initPlatformState();
   }
 
   if (Pref.enableLog) {
-    // 异常捕获 logo记录
     final customParameters = {
       'Build Time': DateFormatUtils.format(
         BuildConfig.buildTime,
@@ -197,63 +163,6 @@ void main() async {
     );
   } else {
     runApp(const MyApp());
-  }
-
-  if (PlatformUtils.isDesktop) {
-    final window = WindowManager.instance.getCurrent();
-    if (window != null) {
-      final showTitleBar = Pref.showWindowTitleBar;
-      // macOS 隐藏标题栏时改用 contentUnderTitleBar，保持窗口可拖动
-      final useContentUnderTitleBar = Platform.isMacOS && !showTitleBar;
-      window
-        ..titleBarStyle = useContentUnderTitleBar || showTitleBar
-            ? .normal
-            : .hidden
-        ..isWindowControlButtonsVisible = true
-        ..bounds = calcWindowBounds()
-        ..minimumSize = DeviceUtils.desktopMinSize
-        ..isVisibleInTaskbar = true
-        ..title = Constants.appName;
-      if (useContentUnderTitleBar) window.setContentUnderTitleBar(true);
-      if (Pref.isWindowMaximized) window.maximize();
-      void show([_]) => window
-        ..show()
-        ..focus();
-      switch (WidgetsBinding.instance.schedulerPhase) {
-        case .idle || .postFrameCallbacks:
-          WidgetsBinding.instance.scheduleFrameCallback(show);
-        case .transientCallbacks || .midFrameMicrotasks || .persistentCallbacks:
-          WidgetsBinding.instance.addPostFrameCallback(show);
-      }
-    }
-  }
-}
-
-KeyEventResult _onKeyEvent(KeyEvent event) {
-  if (event is KeyDownEvent && event.logicalKey == .escape) {
-    _onBack();
-    return .handled;
-  }
-  return .ignored;
-}
-
-void _onBack() {
-  if (SmartDialog.checkExist()) {
-    SmartDialog.dismiss();
-    return;
-  }
-
-  final route = Get.routing.route;
-  if (route is GetPageRoute) {
-    if (route.popDisposition == .doNotPop) {
-      route.onPopInvokedWithResult(false, null);
-      return;
-    }
-  }
-
-  final navigator = Get.key.currentState!;
-  if (navigator.canPop()) {
-    navigator.pop();
   }
 }
 
@@ -327,9 +236,6 @@ class MyApp extends StatelessWidget {
         routeObserver,
         FlutterSmartDialog.observer,
       ],
-      scrollBehavior: PlatformUtils.isDesktop
-          ? const CustomScrollBehavior()
-          : null,
     );
   }
 
@@ -338,7 +244,7 @@ class MyApp extends StatelessWidget {
     final mediaQuery = MediaQuery.of(context);
     final textScaler = TextScaler.linear(Pref.defaultTextScale);
     if (uiScale != 1.0) {
-      child = MediaQuery(
+      return MediaQuery(
         data: mediaQuery.copyWith(
           textScaler: textScaler,
           size: mediaQuery.size / uiScale,
@@ -349,29 +255,20 @@ class MyApp extends StatelessWidget {
         ),
         child: child!,
       );
-    } else {
-      child = MediaQuery(
-        data: mediaQuery.copyWith(
-          textScaler: textScaler,
-          padding: tmpPadding,
-          viewPadding: tmpPadding,
-        ),
-        child: child!,
-      );
     }
-    if (PlatformUtils.isDesktop) {
-      return BackDetector(
-        onBack: _onBack,
-        child: child,
-      );
-    }
-    return child;
+    return MediaQuery(
+      data: mediaQuery.copyWith(
+        textScaler: textScaler,
+        padding: tmpPadding,
+        viewPadding: tmpPadding,
+      ),
+      child: child!,
+    );
   }
 
   /// from [DynamicColorBuilderState.initPlatformState]
   static Future<bool> initPlatformState() async {
     if (_light != null || _dark != null) return true;
-    // Platform messages may fail, so we use a try/catch PlatformException.
     try {
       final colors = await DynamicColorPlugin.channel.invokeMethod(
         DynamicColorPlugin.methodName,
@@ -421,9 +318,6 @@ class _CustomHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     final client = super.createHttpClient(context);
-    // ..maxConnectionsPerHost = 32
-    /// The default value is 15 seconds.
-    //   ..idleTimeout = const Duration(seconds: 15);
     if (kDebugMode || Pref.badCertificateCallback) {
       client.badCertificateCallback = (cert, host, port) => true;
     }

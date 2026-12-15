@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/pages/common/common_page.dart';
@@ -117,17 +118,12 @@ class _HomePageState extends CommonPageState<HomePage>
       if (_homeController.showTopBar case final showTopBar?) {
         return Obx(() {
           final showSearchBar = showTopBar.value;
-          return AnimatedOpacity(
-            opacity: showSearchBar ? 1 : 0,
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            child: AnimatedContainer(
-              curve: Curves.easeOutCubic,
-              duration: const Duration(milliseconds: 260),
-              height: showSearchBar ? Style.topBarHeight : 0,
-              padding: padding,
-              child: child,
-            ),
+          return AnimatedContainer(
+            curve: MiuixSpringCurve.snappy,
+            duration: const Duration(milliseconds: 300),
+            height: showSearchBar ? Style.topBarHeight : 0,
+            padding: padding,
+            child: ClipRect(child: child),
           );
         });
       }
@@ -157,15 +153,25 @@ class _HomePageState extends CommonPageState<HomePage>
           shape: const StadiumBorder(),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: miuix.secondaryContainer.withValues(
-                alpha: isDark ? 0.85 : 0.92,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? [
+                        miuix.secondaryContainer.withValues(alpha: 0.94),
+                        miuix.secondaryContainer.withValues(alpha: 0.78),
+                      ]
+                    : [
+                        miuix.surfaceContainer.withValues(alpha: 0.96),
+                        miuix.secondaryContainer.withValues(alpha: 0.72),
+                      ],
               ),
               shape: StadiumBorder(
                 side: BorderSide(
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.07)
-                      : Colors.black.withValues(alpha: 0.04),
-                  width: 0.5,
+                      ? Colors.white.withValues(alpha: 0.09)
+                      : Colors.black.withValues(alpha: 0.05),
+                  width: 0.55,
                 ),
               ),
             ),

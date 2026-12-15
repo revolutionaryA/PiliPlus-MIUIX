@@ -1,7 +1,7 @@
 import 'dart:async' show StreamSubscription, Timer;
 import 'dart:convert' show ascii, utf8;
 import 'dart:io' show Platform;
-import 'dart:math' show max, min;
+import 'dart:math' show max;
 import 'dart:ui' as ui;
 
 import 'package:PiliPlus/common/assets.dart';
@@ -35,16 +35,13 @@ import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/asset_utils.dart';
-import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/box_ext.dart';
-import 'package:PiliPlus/utils/extension/native_geometry_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
-import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -66,11 +63,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:native_device_orientation/native_device_orientation.dart';
-import 'package:nativeapi/nativeapi.dart' as nativeapi show Size, Rectangle;
 import 'package:path/path.dart' as path;
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:window_manager/window_manager.dart';
 
 typedef PlayCallback = Future<void>? Function();
 typedef PlayOwner = ({String tag, Type? type});
@@ -204,144 +199,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       isLive ? enableShowLiveDanmaku : enableShowDanmaku;
 
   late final bool autoPiP = Pref.autoPiP;
-  bool get isPipMode =>
-      (Platform.isAndroid && AndroidHelper.isPipMode) ||
-      (PlatformUtils.isDesktop && isDesktopPip);
-  late bool isDesktopPip = false;
-  late nativeapi.Rectangle _lastWindowBounds;
-  static nativeapi.Rectangle? _lastPipBounds;
-
-  nativeapi.Rectangle _adjustPipBounds(
-    nativeapi.Rectangle lastRect,
-    nativeapi.Size size,
-    double aspectRatio,
-  ) {
-    final lastSize = lastRect.size;
-    final lastOrientation = lastSize.orientation;
-    final orientation = size.orientation;
-
-    if (lastOrientation != orientation) {
-      final double width, height;
-      switch (orientation) {
-        case .portrait:
-          if (lastSize.width > size.height) {
-            height = min(lastSize.width, _lastWindowBounds.size.height);
-            width = height * aspectRatio;
-          } else {
-            height = size.height;
-            width = size.width;
-          }
-        case .landscape:
-          if (lastSize.height > size.width) {
-            width = lastSize.height;
-            height = width / aspectRatio;
-          } else {
-            height = size.height;
-            width = size.width;
-          }
-      }
-
-      return _lastPipBounds = nativeapi.Rectangle(
-        x: lastRect.x,
-        y: lastRect.y,
-        width: width,
-        height: height,
-      );
-    }
-    return _lastPipBounds = nativeapi.Rectangle(
-      x: lastRect.x,
-      y: lastRect.y,
-      width: lastSize.width,
-      height: lastSize.width / aspectRatio,
-    );
-  }
-
-  bool updatePipBounds(Window window) {
-    if (isDesktopPip) {
-      _lastPipBounds = window.bounds;
-      return true;
-    }
-    return false;
-  }
-
-  late final showWindowTitleBar = Pref.showWindowTitleBar;
+  bool get isPipMode => Platform.isAndroid && AndroidHelper.isPipMode;
+  bool get isDesktopPip => false;
   late final RxBool isAlwaysOnTop = false.obs;
-  void setAlwaysOnTop(bool value, {Window? window}) {
-    window ??= WindowController.instance.window;
-    if (window == null) return;
-
-    isAlwaysOnTop.value = value;
-    window.isAlwaysOnTop = value;
-  }
-
-  void exitDesktopPip() {
-    final window = WindowController.instance.window;
-    if (window == null) return;
-
-    isDesktopPip = false;
-    isFullScreen.value = false;
-    if (showWindowTitleBar) window.titleBarStyle = .normal;
-    window
-      ..minimumSize = DeviceUtils.desktopMinSize
-      ..bounds = _lastWindowBounds
-      ..aspectRatio = 0;
-    setAlwaysOnTop(false, window: window);
-  }
-
-  void enterDesktopPip() {
-    final window = WindowController.instance.window;
-    if (window == null) return;
-
-    if (isFullScreen.value) return;
-
-    isDesktopPip = true;
-    isFullScreen.value = true;
-
-    _lastWindowBounds = window.bounds;
-
-    if (showWindowTitleBar) window.titleBarStyle = .hidden;
-
-    const shortSide = 280.0;
-    const minShortSide = 160.0;
-    final nativeapi.Size size;
-    final nativeapi.Size minimumSize;
-    final state = videoPlayerController!.state;
-    int width = state.width;
-    int height = state.height;
-    if (width == 0) width = this.width ?? 16;
-    if (height == 0) height = this.height ?? 9;
-    final aspectRatio = width / height;
-    if (height > width) {
-      size = nativeapi.Size(width: shortSide, height: shortSide / aspectRatio);
-      minimumSize = nativeapi.Size(
-        width: minShortSide,
-        height: minShortSide / aspectRatio,
-      );
-    } else {
-      size = nativeapi.Size(width: shortSide * aspectRatio, height: shortSide);
-      minimumSize = nativeapi.Size(
-        width: minShortSide * aspectRatio,
-        height: minShortSide,
-      );
-    }
-
-    window.minimumSize = minimumSize;
-    setAlwaysOnTop(true, window: window);
-    if (_lastPipBounds != null) {
-      window.bounds = _adjustPipBounds(_lastPipBounds!, size, aspectRatio);
-    } else {
-      window.contentSize = size;
-    }
-    window.aspectRatio = aspectRatio;
-  }
-
-  void toggleDesktopPip() {
-    if (isDesktopPip) {
-      exitDesktopPip();
-    } else {
-      enterDesktopPip();
-    }
-  }
+  void setAlwaysOnTop(bool value) {}
+  void exitDesktopPip() {}
+  void toggleDesktopPip() {}
 
   late bool _isAutoEnterPip = false;
   bool get isAutoEnterPip => _isAutoEnterPip;
@@ -360,18 +223,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void enterPip({bool autoEnter = false}) {
     if (videoPlayerController case NativePlayer(:final state)) {
-      if (Platform.isIOS) {
-        if (videoController?.id.value case final textureId?) {
-          IOSPipHelper.enter(
-            textureId,
-            width: state.width == 0 ? width : state.width,
-            height: state.height == 0 ? height : state.height,
-            autoEnter: autoEnter,
-            state: _iosPipState(state),
-          );
-        }
-        return;
-      }
       PageUtils.enterPip(
         autoEnter: autoEnter,
         width: state.width == 0 ? width : state.width,
@@ -384,32 +235,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void _disableAutoEnterPip() {
     if (_isAutoEnterPip) {
-      if (Platform.isIOS) {
-        IOSPipHelper.disableAutoEnter();
-      } else {
-        PiliAndroidHelper.disableAutoEnterPip();
-      }
+      PiliAndroidHelper.disableAutoEnterPip();
     }
   }
 
-  Map<String, Object> _iosPipState(PlayerState state, [Duration? position]) {
-    return {
-      'isPlaying': playerStatus.isPlaying,
-      'isBuffering': isBuffering.value,
-      'isLive': isLive,
-      'position': (position ?? state.position).inMilliseconds,
-      'duration': durationInMilliseconds,
-      'speed': state.rate,
-    };
-  }
-
-  void _updateIOSPip([Duration? position]) {
-    if (Platform.isIOS && IOSPipHelper.needsUpdate) {
-      if (_videoPlayerController case final player?) {
-        IOSPipHelper.update(_iosPipState(player.state, position));
-      }
-    }
-  }
+  void _updateIOSPip([Duration? position]) {}
 
   // 弹幕相关配置
   late final enableTapDm = PlatformUtils.isMobile && Pref.enableTapDm;
@@ -676,8 +506,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       } else {
         _isAutoEnterPip = true;
       }
-    } else if (Platform.isIOS && autoPiP && IOSPipHelper.isAvailable) {
-      _isAutoEnterPip = true;
     }
   }
 
@@ -1669,8 +1497,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
     if (Platform.isAndroid) {
       AndroidHelper$ToDart.onUserLeaveHint = null;
-    } else if (Platform.isIOS) {
-      IOSPipHelper.dispose();
     }
     _timer?.cancel();
     // _position.close();
@@ -1685,10 +1511,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     // playerStatus.close();
     // dataStatus.close();
-
-    if (PlatformUtils.isDesktop && isAlwaysOnTop.value) {
-      WindowController.instance.window?.isAlwaysOnTop = false;
-    }
 
     _removeListeners();
     _positionListeners.clear();

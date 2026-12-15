@@ -1,13 +1,9 @@
-import 'dart:io' show Platform;
-
+/// Android-only compile-time platform flags so Dart AOT tree-shaking eliminates
+/// all legacy desktop/iOS code paths at compile time.
 abstract final class PlatformUtils {
-  @pragma("vm:platform-const")
-  static final bool isMobile = Platform.isAndroid || Platform.isIOS;
+  static const bool isMobile = true;
 
-  @pragma("vm:platform-const")
-  static final bool isDesktop =
-      Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+  static const bool isDesktop = false;
 
-  @pragma("vm:platform-const")
-  static final bool isDarwin = Platform.isIOS || Platform.isMacOS;
+  static const bool isDarwin = false;
 }

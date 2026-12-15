@@ -50,6 +50,7 @@ class MiuixCard extends StatelessWidget {
     this.onPressed,
     this.onLongPress,
     this.feedbackType = MiuixPressFeedbackType.none,
+    this.sinkAmount = 0.975,
     this.child,
   });
 
@@ -70,6 +71,9 @@ class MiuixCard extends StatelessWidget {
 
   /// 按压反馈类型（sink/tilt）。
   final MiuixPressFeedbackType feedbackType;
+
+  /// 下沉反馈缩放比例。
+  final double sinkAmount;
 
   final Widget? child;
 
@@ -99,6 +103,7 @@ class MiuixCard extends StatelessWidget {
         onPressed: onPressed,
         onLongPress: onLongPress,
         feedbackType: feedbackType,
+        sinkAmount: sinkAmount,
         shape: cornerRadius > 0 ? shape : null,
         child: content,
       );
@@ -107,6 +112,7 @@ class MiuixCard extends StatelessWidget {
       content = MiuixPressable(
         onPressed: null,
         feedbackType: feedbackType,
+        sinkAmount: sinkAmount,
         shape: cornerRadius > 0 ? shape : null,
         child: content,
       );

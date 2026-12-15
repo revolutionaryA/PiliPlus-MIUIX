@@ -85,6 +85,7 @@ class NetworkImgLayer extends StatelessWidget {
       fit: fit,
       alignment: alignment,
       fadeInDuration: fadeInDuration,
+      fadeInCurve: Curves.easeOutCubic,
       filterQuality: .low,
       placeholder: (_, _) => placeHolder != null
           ? placeHolder!()
@@ -101,24 +102,37 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isEmote,
     required bool isAvatar,
   }) {
+    final surface = ColorScheme.of(context).onInverseSurface;
     return Container(
       width: width,
       height: height,
       clipBehavior: isEmote ? .none : .antiAlias,
       decoration: BoxDecoration(
         shape: isAvatar ? .circle : .rectangle,
-        color: ColorScheme.of(context).onInverseSurface.withValues(alpha: 0.4),
+        gradient: isAvatar || isEmote
+            ? null
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  surface.withValues(alpha: 0.48),
+                  surface.withValues(alpha: 0.24),
+                ],
+              ),
+        color: isAvatar || isEmote ? surface.withValues(alpha: 0.36) : null,
         borderRadius: isEmote || isAvatar ? null : borderRadius,
       ),
-      child: Image.asset(
-        gaplessPlayback: true,
-        isAvatar ? Assets.avatarPlaceHolder : Assets.loading,
-        width: width,
-        height: height,
-        cacheWidth: width?.cacheSize(context),
-        colorBlendMode: reduce ? .modulate : null,
-        color: reduce ? reduceLuxColor : null,
-      ),
+      child: isAvatar
+          ? Image.asset(
+              gaplessPlayback: true,
+              Assets.avatarPlaceHolder,
+              width: width,
+              height: height,
+              cacheWidth: width?.cacheSize(context),
+              colorBlendMode: reduce ? .modulate : null,
+              color: reduce ? reduceLuxColor : null,
+            )
+          : null,
     );
   }
 }

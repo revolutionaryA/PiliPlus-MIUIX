@@ -10,7 +10,6 @@ import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +37,7 @@ class VideoCardH extends StatelessWidget {
       videoItem: videoItem,
       onRemove: onRemove,
     );
-    Widget card = MiuixCard(
+    final card = MiuixCard(
       cornerRadius: 15,
       onPressed: onTap ?? () => pushVideoH(videoItem),
       onLongPress: onLongPress,
@@ -103,15 +102,14 @@ class VideoCardH extends StatelessWidget {
         ],
       ),
     );
-    if (!PlatformUtils.isMobile) {
-      card = GestureDetector(onSecondaryTap: onLongPress, child: card);
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Style.safeSpace,
-        vertical: 4,
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Style.safeSpace,
+          vertical: 4,
+        ),
+        child: card,
       ),
-      child: card,
     );
   }
 
