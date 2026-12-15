@@ -82,6 +82,11 @@ void main() async {
   await _initAppPath();
   try {
     await GStorage.init();
+    // The old certificate bypass is no longer exposed in settings.
+    // Do not retain a silently insecure configuration after upgrading.
+    if (GStorage.setting.get(SettingBoxKey.badCertificateCallback) == true) {
+      await GStorage.setting.put(SettingBoxKey.badCertificateCallback, false);
+    }
     miuixHapticsEnabled = () => Pref.feedBackEnable;
     MotionRoute.swipeEnabled = () => Pref.slideDismissReplyPage;
     final motion = GStorage.setting.get(SettingBoxKey.motionStyle);

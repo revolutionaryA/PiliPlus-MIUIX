@@ -42,6 +42,20 @@ void main() {
       await GStorage.setting.put(SettingBoxKey.defaultPicQa, 30);
       expect(Pref.picQuality, 30);
     });
+    test('invalid stored page transition falls back to native', () async {
+      await GStorage.setting.put(SettingBoxKey.pageTransition, -1);
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.put(SettingBoxKey.pageTransition, 99999);
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.put(SettingBoxKey.pageTransition, 'invalid');
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.put(
+        SettingBoxKey.pageTransition,
+        Transition.native.index,
+      );
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.delete(SettingBoxKey.pageTransition);
+    });
     testWidgets(
       'navigation choices filter dependent controls on a narrow screen',
       (tester) async {
@@ -103,6 +117,7 @@ void main() {
       expect(RefreshRates.decode(other.toString()), 120);
       expect(RefreshRates.decode('invalid'), 0);
       expect(RefreshRates.decode(90), 90);
+      expect(RefreshRates.decode(-1), 0);
       expect(RefreshRates.label(120), '120 Hz');
       expect(RefreshRates.label(0), '自动');
     },

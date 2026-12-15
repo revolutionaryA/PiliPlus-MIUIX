@@ -778,11 +778,12 @@ abstract final class Pref {
   static bool get enableMYBar =>
       _setting.get(SettingBoxKey.enableMYBar, defaultValue: true);
 
-  static Transition get pageTransition =>
-      Transition.values[_setting.get(
-        SettingBoxKey.pageTransition,
-        defaultValue: Transition.native.index,
-      )];
+  static Transition get pageTransition {
+    final index = _setting.get(SettingBoxKey.pageTransition);
+    return index is int && index >= 0 && index < Transition.values.length
+        ? Transition.values[index]
+        : Transition.native;
+  }
 
   static bool get enableQuickDouble =>
       _setting.get(SettingBoxKey.enableQuickDouble, defaultValue: true);

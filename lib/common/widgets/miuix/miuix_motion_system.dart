@@ -112,6 +112,7 @@ abstract final class MiuixLiquidGlassShader {
   static const String _assetPath = 'shaders/liquid_glass_rim.frag';
   static ui.FragmentProgram? _program;
   static Future<void>? _loading;
+  static bool _finished = false;
   static final List<VoidCallback> _listeners = [];
 
   static ui.FragmentProgram? get program => _program;
@@ -124,18 +125,22 @@ abstract final class MiuixLiquidGlassShader {
   static Future<void> _load() async {
     try {
       _program = await ui.FragmentProgram.fromAsset(_assetPath);
-      final callbacks = List<VoidCallback>.of(_listeners);
-      _listeners.clear();
+    } catch (_) {
+      // Headless tests or GPUs without runtime shaders fall back gracefully.
+    } finally {
+      _finished = true;
+    }
+    final callbacks = List<VoidCallback>.of(_listeners);
+    _listeners.clear();
+    if (_program != null) {
       for (final cb in callbacks) {
         cb();
       }
-    } catch (_) {
-      // Headless tests or GPUs without runtime shaders fall back gracefully.
     }
   }
 
   static void addReadyListener(VoidCallback cb) {
-    if (_program != null) return;
+    if (_finished) return;
     _listeners.add(cb);
     preload();
   }
@@ -172,14 +177,21 @@ class MiuixLiquidRimOverlay extends StatefulWidget {
 }
 
 class _MiuixLiquidRimOverlayState extends State<MiuixLiquidRimOverlay> {
+  ui.FragmentShader? _shader;
+
   void _onShaderReady() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {
+        _shader ??= MiuixLiquidGlassShader.program?.fragmentShader();
+      });
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    if (!MiuixLiquidGlassShader.isReady) {
+    _shader = MiuixLiquidGlassShader.program?.fragmentShader();
+    if (_shader == null) {
       MiuixLiquidGlassShader.addReadyListener(_onShaderReady);
     }
   }
@@ -187,6 +199,7 @@ class _MiuixLiquidRimOverlayState extends State<MiuixLiquidRimOverlay> {
   @override
   void dispose() {
     MiuixLiquidGlassShader.removeReadyListener(_onShaderReady);
+    _shader?.dispose();
     super.dispose();
   }
 
@@ -199,7 +212,7 @@ class _MiuixLiquidRimOverlayState extends State<MiuixLiquidRimOverlay> {
     return RepaintBoundary(
       child: CustomPaint(
         foregroundPainter: _LiquidRimPainter(
-          program: MiuixLiquidGlassShader.program,
+          shader: _shader,
           cornerRadius: widget.cornerRadius,
           isDark: isDark,
           focusX: widget.focusX,
@@ -215,7 +228,7 @@ class _MiuixLiquidRimOverlayState extends State<MiuixLiquidRimOverlay> {
 
 class _LiquidRimPainter extends CustomPainter {
   const _LiquidRimPainter({
-    required this.program,
+    required this.shader,
     required this.cornerRadius,
     required this.isDark,
     required this.focusX,
@@ -224,7 +237,7 @@ class _LiquidRimPainter extends CustomPainter {
     required this.intensity,
   });
 
-  final ui.FragmentProgram? program;
+  final ui.FragmentShader? shader;
   final double cornerRadius;
   final bool isDark;
   final double focusX;
@@ -237,8 +250,9 @@ class _LiquidRimPainter extends CustomPainter {
     if (size.isEmpty || intensity <= 0.01) return;
     final rect = Offset.zero & size;
 
-    if (program != null) {
-      final shader = program!.fragmentShader()
+    final shader = this.shader;
+    if (shader != null) {
+      shader
         ..setFloat(0, size.width)
         ..setFloat(1, size.height)
         ..setFloat(2, cornerRadius)
@@ -278,7 +292,7 @@ class _LiquidRimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LiquidRimPainter oldDelegate) {
-    return program != oldDelegate.program ||
+    return shader != oldDelegate.shader ||
         cornerRadius != oldDelegate.cornerRadius ||
         isDark != oldDelegate.isDark ||
         (focusX - oldDelegate.focusX).abs() > 0.002 ||

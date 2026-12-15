@@ -11,7 +11,7 @@ abstract final class RefreshRates {
   static bool _busy = false;
 
   static int decode(dynamic saved) {
-    if (saved is int) return saved;
+    if (saved is int) return saved < 0 ? 0 : saved;
     if (saved is String) {
       final match = RegExp(r'@\s*([\d.]+)Hz').firstMatch(saved);
       return double.tryParse(match?[1] ?? '')?.round() ?? 0;
@@ -86,7 +86,7 @@ abstract final class RefreshRates {
       try {
         await FlutterDisplayMode.setPreferredMode(modes[picked]!);
         await GStorage.setting.put(_key, picked);
-        refresh();
+        if (context.mounted) refresh();
       } catch (_) {
         await FlutterDisplayMode.setPreferredMode(previous);
         rethrow;
