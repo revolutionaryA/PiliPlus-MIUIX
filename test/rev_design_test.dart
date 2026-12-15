@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/pages/mine/widgets/item_layout.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
@@ -11,6 +12,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('Rev grouped settings preserve row actions and disabled state', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(
+      child: RevSettingsGroup(children: [
+        RevSettingsRow(title: '播放设置', summary: '清晰度', disclosure: true, onClick: () => taps++),
+        RevSettingsRow(title: '禁用项', enabled: false, onClick: () => taps++),
+      ]),
+    ))));
+    expect(find.text('清晰度'), findsOneWidget);
+    await tester.tap(find.text('播放设置'));
+    await tester.tap(find.text('禁用项'));
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Rev settings group adapts to narrow screens and large text', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(
+      child: SizedBox(width: 280, child: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+        child: RevSettingsGroup(children: [
+          RevSettingsRow(title: '显示底栏文字', summary: '默认仅显示图标', endActions: [
+            Switch(value: false, onChanged: (_) {}),
+          ]),
+        ]),
+      )),
+    ))));
+    expect(find.text('显示底栏文字'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('profile shortcuts wrap on compact screens without losing taps', (tester) async {
     var taps = 0;
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(

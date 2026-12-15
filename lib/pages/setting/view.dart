@@ -194,19 +194,10 @@ class _SettingPageState extends State<SettingPage> {
         dividerIndent: 54,
         children: [
           _buildPreferenceItem(_webdavItem),
-          MiuixArrowPreference(
+          RevSettingsRow(
             title: '切换账号',
-            insideMargin: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 9.5,
-            ),
-            startAction: MiuixIconBadge(
-              icon: const Icon(Icons.switch_account_outlined),
-              color: miuix.primaryVariant,
-              size: 28,
-              iconSize: 16,
-              cornerRadius: 7.5,
-            ),
+            disclosure: true,
+            startAction: Icon(Icons.switch_account_outlined, size: 22, color: miuix.onSurface),
             onClick: () => LoginPageController.switchAccountDialog(context),
           ),
           _buildPreferenceItem(_aboutItem),
@@ -219,23 +210,11 @@ class _SettingPageState extends State<SettingPage> {
                 padding: const EdgeInsets.only(top: 20),
                 child: RevSettingsGroup(
                   children: [
-                    MiuixArrowPreference(
+                    RevSettingsRow(
                       title: '退出登录',
-                      insideMargin: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9.5,
-                      ),
-                      titleColor: MiuixBasicComponentColors(
-                        color: miuix.error,
-                        disabledColor: miuix.error.withValues(alpha: 0.4),
-                      ),
-                      startAction: MiuixIconBadge(
-                        icon: const Icon(Icons.logout_rounded),
-                        color: miuix.error,
-                        size: 28,
-                        iconSize: 16,
-                        cornerRadius: 7.5,
-                      ),
+                      disclosure: true,
+                      titleStyle: TextStyle(color: miuix.error),
+                      startAction: Icon(Icons.logout_rounded, size: 22, color: miuix.error),
                       onClick: () => _logoutDialog(context),
                     ),
                   ],

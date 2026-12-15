@@ -123,7 +123,7 @@ Widget videoSeasonWidget(
           Text(
             title,
             maxLines: isDetail ? null : 1,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.w500),
             overflow: isDetail ? null : TextOverflow.ellipsis,
           ),
       ],

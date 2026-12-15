@@ -105,6 +105,7 @@ class _MemberPageState extends State<MemberPage> {
     if (response != null) {
       return [
         DynamicSliverAppBar.medium(
+          leading: const RevBackButton(),
           actions: _actions(),
           title: Text(_userController.username ?? ''),
           flexibleSpace: Obx(

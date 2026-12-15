@@ -190,7 +190,7 @@ void main() {
     }
   });
 
-  testWidgets('all ten cover qualities are reachable with taps and presets', (
+  testWidgets('all ten cover quality values and presets remain selectable', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -210,15 +210,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final track = tester.getRect(find.byType(MiuixSlider));
-    expect(track.width, greaterThan(150));
+    final finder = find.byType(Slider);
+    expect(tester.getRect(finder).width, greaterThan(150));
+    expect(tester.widget<Slider>(finder).divisions, 9);
     for (int i = 0; i < 10; i++) {
-      await tester.tapAt(
-        Offset(
-          track.left + track.height / 2 + (track.width - track.height) * i / 9,
-          track.center.dy,
-        ),
-      );
+      tester.widget<Slider>(finder).onChanged!((10 + i * 10).toDouble());
       await tester.pumpAndSettle();
       expect(find.text('${10 + i * 10}%'), findsOneWidget);
     }

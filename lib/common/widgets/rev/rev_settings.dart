@@ -126,7 +126,10 @@ class RevSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       toolbarHeight: 56,
-      leading: const RevBackButton(),
+      leading: onBack == null ? const RevBackButton() : Padding(
+        padding: const EdgeInsets.all(4),
+        child: RevIconButton(icon: Icons.arrow_back_rounded, label: '返回', onPressed: onBack),
+      ),
       title: Text(title, style: TextStyle(fontSize: largeTitle ? 20 : 17, fontWeight: FontWeight.w500)),
     ),
     body: CustomScrollView(
