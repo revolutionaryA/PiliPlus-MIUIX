@@ -70,7 +70,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
     final ctrl = controller;
     if (nav == null || ctrl == null) return;
     if (isCurrent) {
-      if (commit) {
+      if (commit && popDisposition == RoutePopDisposition.pop) {
         nav.pop();
       } else {
         ctrl.forward();
@@ -80,7 +80,11 @@ class MotionRoute<T> extends GetPageRoute<T> {
       nav.didStopUserGesture();
       return;
     }
-    void finish(AnimationStatus _) {
+    void finish(AnimationStatus status) {
+      if (status != AnimationStatus.completed &&
+          status != AnimationStatus.dismissed) {
+        return;
+      }
       ctrl.removeStatusListener(finish);
       if (nav.mounted) nav.didStopUserGesture();
     }

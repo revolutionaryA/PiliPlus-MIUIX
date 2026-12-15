@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:get/get.dart';
@@ -68,7 +70,7 @@ final class CoverFlight {
 }
 
 /// Keep only the image in the overlay. The actual video texture stays mounted.
-class PlayerCover extends StatelessWidget {
+class PlayerCover extends StatefulWidget {
   const PlayerCover({
     super.key,
     required this.flight,
@@ -80,19 +82,60 @@ class PlayerCover extends StatelessWidget {
   final bool autoplay;
 
   @override
+  State<PlayerCover> createState() => _PlayerCoverState();
+}
+
+class _PlayerCoverState extends State<PlayerCover> {
+  Timer? _timeout;
+  bool _expired = false;
+
+  void _startTimeout() {
+    _timeout?.cancel();
+    _expired = false;
+    if (widget.autoplay) {
+      _timeout = Timer(const Duration(seconds: 10), () {
+        if (mounted) setState(() => _expired = true);
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimeout();
+  }
+
+  @override
+  void didUpdateWidget(covariant PlayerCover oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.flight != widget.flight ||
+        oldWidget.autoplay != widget.autoplay) {
+      _startTimeout();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timeout?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: flight.wrap(
+    child: widget.flight.wrap(
       FutureBuilder<void>(
-        future: firstFrame,
+        future: widget.firstFrame,
         builder: (context, snapshot) {
-          final show =
-              autoplay && snapshot.connectionState != ConnectionState.done;
+          final show = widget.autoplay &&
+              !_expired &&
+              !snapshot.hasError &&
+              snapshot.connectionState != ConnectionState.done;
           return AnimatedSwitcher(
             duration: AppMotion.duration(160),
             child: show
                 ? SizedBox.expand(
                     child: NetworkImgLayer.adaptive(
-                      src: flight.url,
+                      src: widget.flight.url,
                       borderRadius: BorderRadius.zero,
                       fadeInDuration: Duration.zero,
                     ),

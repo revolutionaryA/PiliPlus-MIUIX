@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -21,6 +22,49 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('performance profiles preserve manual choice and handle missing data', () {
+    PerformanceMode auto(int gib, {bool lowRam = false}) =>
+        AppPerformance.resolve(PerformanceMode.automatic,
+            lowRam: lowRam, memoryBytes: gib << 30);
+    expect(auto(0), PerformanceMode.full);
+    expect(auto(4), PerformanceMode.lite);
+    expect(auto(6), PerformanceMode.balanced);
+    expect(auto(8), PerformanceMode.full);
+    expect(auto(8, lowRam: true), PerformanceMode.lite);
+    expect(AppPerformance.resolve(PerformanceMode.full,
+        lowRam: true, memoryBytes: 2 << 30), PerformanceMode.full);
+    expect(AppPerformance.decode('invalid'), PerformanceMode.automatic);
+    expect(AppPerformance.decode('balanced'), PerformanceMode.balanced);
+  });
+
+  test('lite and balanced change blur without changing full mode', () {
+    final previous = AppPerformance.effective;
+    addTearDown(() => AppPerformance.effective = previous);
+    AppPerformance.effective = PerformanceMode.lite;
+    expect(AppPerformance.useRimShader, false);
+    expect(AppPerformance.blur(14), 0.0);
+    expect(AppPerformance.tint(const Color(0x80445566)).a, 1.0);
+    AppPerformance.effective = PerformanceMode.balanced;
+    expect(AppPerformance.blur(10), 6.0);
+    AppPerformance.effective = PerformanceMode.full;
+    expect(AppPerformance.blur(14), 14.0);
+  });
+
+  test('MIUIX library budget scales capture and texture independently', () {
+    final previous = MiuixRenderBudget.quality;
+    addTearDown(() => MiuixRenderBudget.quality = previous);
+    MiuixRenderBudget.quality = MiuixRenderQuality.full;
+    expect(MiuixRenderBudget.captureRatio(3), 3);
+    expect(MiuixRenderBudget.textureRatio(1), 1);
+    MiuixRenderBudget.quality = MiuixRenderQuality.balanced;
+    expect(MiuixRenderBudget.captureRatio(3), closeTo(1.95, 0.001));
+    expect(MiuixRenderBudget.captureRatio(0.25), 0.25);
+    expect(MiuixRenderBudget.textureRatio(1), 0.75);
+    expect(MiuixRenderBudget.blur(20), 12);
+    MiuixRenderBudget.quality = MiuixRenderQuality.lite;
+    expect(MiuixRenderBudget.captureEnabled, false);
+  });
+
   group('Appearance', () {
     late Directory tmp;
     setUpAll(() async {
@@ -41,6 +85,20 @@ void main() {
       expect(Pref.previewQ, 100);
       await GStorage.setting.put(SettingBoxKey.defaultPicQa, 30);
       expect(Pref.picQuality, 30);
+    });
+    test('invalid stored page transition falls back to native', () async {
+      await GStorage.setting.put(SettingBoxKey.pageTransition, -1);
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.put(SettingBoxKey.pageTransition, 99999);
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.put(SettingBoxKey.pageTransition, 'invalid');
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.put(
+        SettingBoxKey.pageTransition,
+        Transition.native.index,
+      );
+      expect(Pref.pageTransition, Transition.native);
+      await GStorage.setting.delete(SettingBoxKey.pageTransition);
     });
     testWidgets(
       'navigation choices filter dependent controls on a narrow screen',
@@ -103,6 +161,7 @@ void main() {
       expect(RefreshRates.decode(other.toString()), 120);
       expect(RefreshRates.decode('invalid'), 0);
       expect(RefreshRates.decode(90), 90);
+      expect(RefreshRates.decode(-1), 0);
       expect(RefreshRates.label(120), '120 Hz');
       expect(RefreshRates.label(0), '自动');
     },
@@ -249,6 +308,51 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     Get.toNamed('/detail?q=again', arguments: 8);
     await tester.pumpAndSettle();
+    Get.back();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('edge swipe rechecks PopScope before committing', (tester) async {
+    final allowPop = ValueNotifier<bool>(true);
+    addTearDown(allowPop.dispose);
+    MotionRoute.swipeEnabled = () => true;
+    addTearDown(() => MotionRoute.swipeEnabled = () => false);
+    await tester.pumpWidget(
+      MotionApp(
+        defaultTransition: Transition.native,
+        initialRoute: '/',
+        getPages: [
+          GetPage(name: '/', page: () => const Scaffold(body: Text('home'))),
+          GetPage(
+            name: '/protected',
+            page: () => ValueListenableBuilder<bool>(
+              valueListenable: allowPop,
+              builder: (context, value, child) => PopScope(
+                canPop: value,
+                child: child!,
+              ),
+              child: const Scaffold(body: Text('protected')),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    Get.toNamed('/protected');
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(const Offset(5, 280));
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(450, 0));
+    await tester.pump();
+    allowPop.value = false;
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('protected'), findsOneWidget);
+    allowPop.value = true;
+    await tester.pump();
     Get.back();
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);

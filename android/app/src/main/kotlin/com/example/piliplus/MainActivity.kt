@@ -1,13 +1,48 @@
 package com.example.piliplus
 
+import android.app.ActivityManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager.LayoutParams
 import androidx.core.view.WindowCompat
 import com.ryanheise.audioservice.AudioServiceActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.piliplus.miuix/performance"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "memoryInfo") {
+                val manager = getSystemService(ActivityManager::class.java)
+                if (manager == null) {
+                    result.success(null)
+                    return@setMethodCallHandler
+                }
+                val info = ActivityManager.MemoryInfo()
+                manager.getMemoryInfo(info)
+                result.success(mapOf(
+                    "lowRam" to manager.isLowRamDevice,
+                    "totalBytes" to info.totalMem
+                ))
+            } else {
+                result.notImplemented()
+            }
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.piliplus.miuix/performance"
+        ).setMethodCallHandler(null)
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (AndroidHelper.isFoldable) {

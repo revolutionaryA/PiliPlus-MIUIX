@@ -25,6 +25,8 @@ class _SettingsSearchPageState
 
   @override
   void onValueChanged(String value) {
+    // Ignore a queued debounce event after the input has changed.
+    if (value != _textEditingController.text) return;
     final trimmed = value.trim().toLowerCase();
     _query.value = trimmed;
     if (trimmed.isEmpty) {
@@ -109,6 +111,7 @@ class _SettingsSearchPageState
                         : MiuixIconButton(
                             onPressed: () {
                               _textEditingController.clear();
+                              ctr?.add('');
                               _query.value = '';
                               _list.clear();
                             },

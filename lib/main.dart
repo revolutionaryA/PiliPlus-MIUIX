@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:async' show unawaited;
 import 'dart:io';
 
@@ -73,15 +74,23 @@ void main() async {
   // 2) Generous thumbnail ImageCache prevents mid-scroll re-decoding stalls.
   // 3) Async GPU Liquid Glass shader pre-warming prevents first-frame hitches.
   GestureBinding.instance.resamplingEnabled = true;
-  PaintingBinding.instance.imageCache
-    ..maximumSize = 260
-    ..maximumSizeBytes = 128 << 20;
-  unawaited(MiuixLiquidGlassShader.preload());
+  // Choose cache and rendering budgets after reading the saved preference.
 
   MediaKit.ensureInitialized();
   await _initAppPath();
   try {
     await GStorage.init();
+    await AppPerformance.initialize(
+      GStorage.setting.get(SettingBoxKey.performanceMode),
+    );
+    if (AppPerformance.useRimShader) {
+      unawaited(MiuixLiquidGlassShader.preload());
+    }
+    // The old certificate bypass is no longer exposed in settings.
+    // Do not retain a silently insecure configuration after upgrading.
+    if (GStorage.setting.get(SettingBoxKey.badCertificateCallback) == true) {
+      await GStorage.setting.put(SettingBoxKey.badCertificateCallback, false);
+    }
     miuixHapticsEnabled = () => Pref.feedBackEnable;
     MotionRoute.swipeEnabled = () => Pref.slideDismissReplyPage;
     final motion = GStorage.setting.get(SettingBoxKey.motionStyle);

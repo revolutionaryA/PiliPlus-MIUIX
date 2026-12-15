@@ -1,0 +1,86 @@
+import 'dart:io';
+import 'dart:ui' show Color;
+
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart' show MiuixRenderBudget, MiuixRenderQuality;
+
+enum PerformanceMode {
+  automatic('自动'),
+  full('完整'),
+  balanced('均衡'),
+  lite('轻量');
+
+  const PerformanceMode(this.label);
+  final String label;
+}
+
+/// Startup-only profile. Memory class is a conservative heuristic, not a GPU
+/// benchmark. Users may override it and restart without losing other settings.
+abstract final class AppPerformance {
+  static const _channel = MethodChannel('io.piliplus.miuix/performance');
+  static PerformanceMode effective = PerformanceMode.full;
+
+  static PerformanceMode decode(Object? saved) => PerformanceMode.values
+      .firstWhere((mode) => mode.name == saved,
+          orElse: () => PerformanceMode.automatic);
+
+  static PerformanceMode resolve(
+    PerformanceMode requested, {
+    required bool lowRam,
+    required int memoryBytes,
+  }) {
+    if (requested != PerformanceMode.automatic) return requested;
+    if (lowRam || (memoryBytes > 0 && memoryBytes <= (4 << 30))) {
+      return PerformanceMode.lite;
+    }
+    if (memoryBytes > 0 && memoryBytes <= (6 << 30)) {
+      return PerformanceMode.balanced;
+    }
+    return PerformanceMode.full;
+  }
+
+  static Future<void> initialize(Object? saved) async {
+    final requested = decode(saved);
+    var lowRam = false;
+    var bytes = 0;
+    if (Platform.isAndroid && requested == PerformanceMode.automatic) {
+      try {
+        final info = await _channel
+            .invokeMapMethod<String, dynamic>('memoryInfo')
+            .timeout(const Duration(milliseconds: 400));
+        lowRam = info?['lowRam'] == true;
+        final memory = info?['totalBytes'];
+        if (memory is int) bytes = memory;
+      } catch (_) {
+        // Older APKs, test environments or unavailable channel: preserve UI.
+      }
+    }
+    effective = resolve(requested, lowRam: lowRam, memoryBytes: bytes);
+    MiuixRenderBudget.quality = switch (effective) {
+      PerformanceMode.lite => MiuixRenderQuality.lite,
+      PerformanceMode.balanced => MiuixRenderQuality.balanced,
+      _ => MiuixRenderQuality.full,
+    };
+    final (count, budgetMiB) = switch (effective) {
+      PerformanceMode.lite => (100, 48),
+      PerformanceMode.balanced => (180, 80),
+      _ => (260, 128),
+    };
+    PaintingBinding.instance.imageCache
+      ..maximumSize = count
+      ..maximumSizeBytes = budgetMiB << 20;
+  }
+
+  static bool get useRimShader => effective != PerformanceMode.lite;
+  static bool get useBlur => effective != PerformanceMode.lite;
+  static double blur(double sigma) => switch (effective) {
+    PerformanceMode.lite => 0.0,
+    PerformanceMode.balanced => sigma * 0.6,
+    _ => sigma,
+  };
+
+  static Color tint(Color color) => useBlur
+      ? color
+      : color.withValues(alpha: 1.0);
+}

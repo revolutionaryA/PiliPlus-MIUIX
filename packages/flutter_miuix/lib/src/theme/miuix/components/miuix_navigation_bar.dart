@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../foundation/miuix_squircle.dart';
 import '../theme/miuix_text_styles.dart';
 import '../theme/miuix_theme.dart';
+import '../theme/miuix_render_budget.dart';
 import 'miuix_divider.dart';
 
 /// 导航项显示模式。对应 Kotlin `NavigationBarDisplayMode`。
@@ -431,10 +432,17 @@ class MiuixFloatingNavigationBar extends StatelessWidget {
                 child: ClipPath(
                   clipper: ShapeBorderClipper(shape: shape),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                    enabled: MiuixRenderBudget.captureEnabled,
+                    filter: ImageFilter.blur(
+                      sigmaX: MiuixRenderBudget.blur(26),
+                      sigmaY: MiuixRenderBudget.blur(26),
+                    ),
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: color ?? resolvedColors.floatingBackground,
+                        color: MiuixRenderBudget.captureEnabled
+                            ? color ?? resolvedColors.floatingBackground
+                            : (color ?? resolvedColors.floatingBackground)
+                                .withValues(alpha: 1),
                         shape: RoundedSuperellipseBorder(
                           borderRadius: BorderRadius.all(
                             Radius.circular(cornerRadius),

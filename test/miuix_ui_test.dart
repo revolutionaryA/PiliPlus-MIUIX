@@ -305,7 +305,20 @@ void main() {
         );
       }
     }
-    expect(seenTitles.length, lessThanOrEqualTo(75));
+    // Restored playback controls and the performance selector are deliberate.
+    // Keep a bounded budget, while verifying that critical controls remain.
+    expect(seenTitles.length, lessThanOrEqualTo(85));
+    for (final title in [
+      '渲染性能档位',
+      '页面过渡动画',
+      '流量默认音质',
+      '点播缓冲大小',
+      '点播缓冲时长',
+      '音画自动同步',
+      '显示视频评论',
+    ]) {
+      expect(seenTitles, contains(title));
+    }
     expect(seenTitles.contains('B站定向流量支持'), isFalse);
     expect(seenTitles.contains('Wi-Fi 默认画质'), isTrue);
     expect(seenTitles.contains('默认播放倍速'), isTrue);

@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 
 import 'miuix_backdrop.dart';
 import 'miuix_blur_defaults.dart';
+import '../theme/miuix_render_budget.dart';
 
 /// 对 [backdrop] 提供的背景做模糊并叠加子内容。对应 Kotlin `Modifier.textureBlur`。
 ///
@@ -38,7 +39,7 @@ class MiuixTextureBlur extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = this.child ?? const SizedBox.expand();
-    if (!enabled) {
+    if (!enabled || !MiuixRenderBudget.captureEnabled) {
       // 禁用：直接画子内容（可能带 shape 裁剪）。
       return _maybeClip(child);
     }
@@ -46,7 +47,7 @@ class MiuixTextureBlur extends StatelessWidget {
     return _maybeClip(
       _TextureBlurRenderWidget(
         backdrop: backdrop,
-        blurRadius: blurRadius,
+        blurRadius: MiuixRenderBudget.blur(blurRadius),
         colors: colors,
         devicePixelRatio: dpr,
         child: child,
@@ -100,16 +101,15 @@ class _RenderTextureBlur extends RenderProxyBox {
     required this._blurRadius,
     required this._colors,
     required this._devicePixelRatio,
-  }) {
-    _backdrop.addListener(markNeedsPaint);
-  }
+  });
 
   MiuixBackdrop _backdrop;
   MiuixBackdrop get backdrop => _backdrop;
   set backdrop(MiuixBackdrop value) {
     if (identical(_backdrop, value)) return;
-    _backdrop.removeListener(markNeedsPaint);
-    _backdrop = value..addListener(markNeedsPaint);
+    if (attached) _backdrop.removeListener(markNeedsPaint);
+    _backdrop = value;
+    if (attached) _backdrop.addListener(markNeedsPaint);
     markNeedsPaint();
   }
 
@@ -144,12 +144,6 @@ class _RenderTextureBlur extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _backdrop.addListener(markNeedsPaint);
-  }
-
-  @override
-  void dispose() {
-    _backdrop.removeListener(markNeedsPaint);
-    super.dispose();
   }
 
   @override
