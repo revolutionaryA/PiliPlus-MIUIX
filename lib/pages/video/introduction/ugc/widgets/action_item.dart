@@ -5,11 +5,14 @@ import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum RevActionEffect { like, coin, favorite }
+
 class ActionItem extends StatelessWidget {
   const ActionItem({
     super.key,
     required this.icon,
     this.selectIcon,
+    this.effect,
     this.onTap,
     this.onLongPress,
     this.text,
@@ -24,6 +27,7 @@ class ActionItem extends StatelessWidget {
 
   final Icon icon;
   final Icon? selectIcon;
+  final RevActionEffect? effect;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final String? text;
@@ -52,16 +56,38 @@ class ActionItem extends StatelessWidget {
     final policy = RevMotionPolicy.of(context);
     if (selectIcon != null && !policy.reduceMotion) {
       child = AnimatedSwitcher(
-        duration: const Duration(milliseconds: 140),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeIn,
-        transitionBuilder: (icon, animation) => FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: .94, end: 1).animate(animation),
+        duration: const Duration(milliseconds: 220),
+        reverseDuration: const Duration(milliseconds: 100),
+        transitionBuilder: (icon, progress) {
+          final selected = icon.key == const ValueKey(true);
+          return AnimatedBuilder(
+            animation: progress,
             child: icon,
-          ),
-        ),
+            builder: (context, child) {
+              final t = progress.value;
+              final pulse = selected && progress.status != AnimationStatus.reverse
+                  ? 4 * t * (1 - t) : 0.0;
+              final angle = switch (effect) {
+                RevActionEffect.like => -.14 * pulse,
+                RevActionEffect.favorite => .12 * pulse,
+                _ => 0.0,
+              };
+              return Opacity(
+                opacity: Curves.easeOutCubic.transform(t),
+                child: Transform.translate(
+                  offset: Offset(0, effect == RevActionEffect.coin ? -3 * pulse : 0),
+                  child: Transform.rotate(
+                    angle: angle,
+                    child: Transform.scale(
+                      scale: .96 + .04 * t + .16 * pulse,
+                      child: child,
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
         child: KeyedSubtree(key: ValueKey(selectStatus), child: child),
       );
     }
@@ -96,7 +122,25 @@ class ActionItem extends StatelessWidget {
         child: expand
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [child, _buildText(theme)],
+                children: [
+                  child,
+                  if (policy.reduceMotion)
+                    _buildText(theme)
+                  else
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 140),
+                      transitionBuilder: (label, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, .18), end: Offset.zero,
+                          ).animate(animation),
+                          child: label,
+                        ),
+                      ),
+                      child: _buildText(theme),
+                    ),
+                ],
               )
             : child,
       ),

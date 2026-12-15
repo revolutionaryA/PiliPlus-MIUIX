@@ -1912,7 +1912,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           Expanded(
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(begin: 0.0, end: 1.0),
-                              duration: const Duration(milliseconds: 500),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
                               builder: (context, value, child) => Opacity(
                                 opacity: value,
                                 child: child,
@@ -1933,7 +1936,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           Expanded(
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(begin: 0.0, end: 1.0),
-                              duration: const Duration(milliseconds: 500),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
                               builder: (context, value, child) => Opacity(
                                 opacity: value,
                                 child: child,

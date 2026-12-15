@@ -18,7 +18,7 @@ class AppBarAni extends StatelessWidget {
   final bool removeSafeArea;
 
   static final _topPos = Tween<Offset>(
-    begin: const Offset(0.0, -.12),
+    begin: const Offset(0.0, -.08),
     end: Offset.zero,
   );
 
@@ -34,7 +34,7 @@ class AppBarAni extends StatelessWidget {
   );
 
   static final _bottomPos = Tween<Offset>(
-    begin: const Offset(0, .12),
+    begin: const Offset(0, .08),
     end: Offset.zero,
   );
 
@@ -69,9 +69,9 @@ class AppBarAni extends StatelessWidget {
               ),
       ),
       builder: (context, child) => IgnorePointer(
-        ignoring: progress.value <= .01,
+        ignoring: progress.value <= .08,
         child: ExcludeSemantics(
-          excluding: progress.value <= .01,
+          excluding: progress.value <= .08,
           child: FadeTransition(
             opacity: progress,
             child: SlideTransition(
