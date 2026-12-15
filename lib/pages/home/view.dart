@@ -18,7 +18,6 @@ import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -163,8 +162,10 @@ class _HomePageState extends CommonPageState<HomePage>
 
   Widget searchBar() {
     return Expanded(
-      child: SearchFieldFlight(
-        child: Obx(() => RevSearchTrigger(
+      child: Obx(() => SearchFieldFlight(
+        label: _homeController.defaultSearch.value.isEmpty
+            ? '搜索视频' : _homeController.defaultSearch.value,
+        child: RevSearchTrigger(
           label: _homeController.defaultSearch.value.isEmpty
               ? '搜索视频'
               : _homeController.defaultSearch.value,
@@ -181,7 +182,7 @@ class _HomePageState extends CommonPageState<HomePage>
 }
 
 void _showHomeQuickSheet(BuildContext context, MainController mainController) {
-  HapticFeedback.mediumImpact();
+  feedBack();
   final isAnonymity = MineController.anonymity.value;
   MineController? mineCtr;
   try {

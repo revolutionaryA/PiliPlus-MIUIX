@@ -62,7 +62,7 @@ class _SearchPageState extends State<SearchPage> {
 
     return SimpleScaffold(
       appBar: _buildAppBar,
-      body: ViewSafeArea.horizontal(
+      body: _SearchContent(child: ViewSafeArea.horizontal(
         child: ViewInsetsSafeArea(
           child: CustomScrollView(
             physics: const BouncingScrollPhysics(
@@ -88,7 +88,7 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   PreferredSizeWidget get _buildAppBar {
@@ -126,6 +126,7 @@ class _SearchPageState extends State<SearchPage> {
         ),
       ],
       title: SearchFieldFlight(
+        label: _searchController.hintText ?? '搜索视频',
         child: RevSearchField(
           controller: _searchController.controller,
           focusNode: _searchController.searchFocusNode,
@@ -461,5 +462,24 @@ class _SearchPageState extends State<SearchPage> {
       ),
       _ => const SliverToBoxAdapter(),
     };
+  }
+}
+
+class _SearchContent extends StatelessWidget {
+  const _SearchContent({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final route = ModalRoute.of(context)?.animation;
+    if (route == null || AppMotion.reduced(context) ||
+        AppMotion.style == MotionStyle.simple) return child;
+    return SlideTransition(
+      position: route.drive(CurveTween(curve: const Interval(.12, 1,
+          curve: Curves.easeOutCubic))).drive(Tween<Offset>(
+            begin: const Offset(0, .018), end: Offset.zero,
+          )),
+      child: child,
+    );
   }
 }

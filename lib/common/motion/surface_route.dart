@@ -28,7 +28,20 @@ class RevSurfaceRoute<T> extends PopupRoute<T> {
   bool _dragging = false;
 
   @override
-  Color get barrierColor => scrim;
+  Color get barrierColor => _nested && scrim == const Color(0x52000000)
+      ? const Color(0x24000000) : scrim;
+
+  bool _nested = false;
+
+  @override
+  void didChangePrevious(Route<dynamic>? previousRoute) {
+    super.didChangePrevious(previousRoute);
+    final nested = previousRoute is RevSurfaceRoute;
+    if (_nested != nested) {
+      _nested = nested;
+      changedInternalState();
+    }
+  }
   @override
   bool get barrierDismissible => dismissible;
   @override
@@ -40,8 +53,8 @@ class RevSurfaceRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => reduceMotion
       ? Duration.zero
       : kind == RevSurfaceKind.dialog
-      ? const Duration(milliseconds: 260)
-      : const Duration(milliseconds: 350);
+      ? const Duration(milliseconds: 250)
+      : const Duration(milliseconds: 340);
   @override
   Duration get reverseTransitionDuration => reduceMotion
       ? Duration.zero
@@ -88,7 +101,8 @@ class RevSurfaceRoute<T> extends PopupRoute<T> {
     final ctrl = controller;
     final nav = navigator;
     if (ctrl == null || nav == null || !isCurrent) return;
-    if (!cancel && (ctrl.value < .65 || velocity < -1.3)) {
+    final projected = ctrl.value + velocity * .12;
+    if (!cancel && (velocity < -1.3 || (velocity < 1.3 && projected < .65))) {
       _releaseVelocity = velocity;
       try {
         await nav.maybePop();
@@ -160,8 +174,8 @@ class RevSurfaceTransition extends StatelessWidget {
   }
 }
 
-/// Only the dedicated handle owns dismissal drags. Nested lists and sliders
-/// continue receiving their own gestures, including long scrolling menus.
+/// The handle and the outer menu's leading overscroll share route progress.
+/// Horizontal controls and nested lists retain their own gesture arenas.
 class _RevActionSheetHost extends StatefulWidget {
   const _RevActionSheetHost({
     required this.route, required this.animation, required this.child,
@@ -178,6 +192,39 @@ class _RevActionSheetHostState extends State<_RevActionSheetHost> {
   final _sheet = GlobalKey();
   double _height = 1;
   bool _drag = false;
+  bool _pull = false;
+
+  void _measure() {
+    final box = _sheet.currentContext?.findRenderObject();
+    _height = box is RenderBox && box.hasSize && box.size.height > 0
+        ? box.size.height : 1;
+  }
+
+  bool _onScroll(ScrollNotification event) {
+    if (event.depth != 0 || event.metrics.axisDirection != AxisDirection.down ||
+        _drag || widget.route.reduceMotion) return false;
+    if (event is OverscrollNotification &&
+        event.dragDetails != null && event.overscroll < 0 &&
+        event.metrics.extentBefore == 0) {
+      if (!_pull) {
+        _pull = widget.route.startDrag();
+        if (_pull) _measure();
+      }
+      if (_pull) widget.route.dragBy(-event.overscroll, _height);
+    } else if (_pull && event is ScrollUpdateNotification &&
+        event.dragDetails != null && (event.scrollDelta ?? 0) > 0) {
+      _endPull(cancel: true);
+    } else if (event is ScrollEndNotification) {
+      _endPull();
+    }
+    return false;
+  }
+
+  void _endPull({bool cancel = false}) {
+    if (!_pull) return;
+    _pull = false;
+    widget.route.finishDrag(0, cancel: cancel);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,9 +233,7 @@ class _RevActionSheetHostState extends State<_RevActionSheetHost> {
       behavior: HitTestBehavior.opaque,
       onVerticalDragStart: (_) {
         _drag = widget.route.startDrag();
-        final box = _sheet.currentContext?.findRenderObject();
-        _height = box is RenderBox && box.hasSize && box.size.height > 0
-            ? box.size.height : 1;
+        _measure();
       },
       onVerticalDragUpdate: (details) {
         if (_drag) widget.route.dragBy(details.delta.dy, _height);
@@ -220,7 +265,17 @@ class _RevActionSheetHostState extends State<_RevActionSheetHost> {
     final sheet = Column(
       key: _sheet,
       mainAxisSize: MainAxisSize.min,
-      children: [if (!widget.route.reduceMotion) handle, Flexible(child: widget.child)],
+      children: [
+        if (!widget.route.reduceMotion) handle,
+        Flexible(child: Listener(
+          onPointerCancel: (_) => _endPull(cancel: true),
+          onPointerUp: (_) => _endPull(),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: widget.child,
+          ),
+        )),
+      ],
     );
     return Align(
       alignment: Alignment.bottomCenter,

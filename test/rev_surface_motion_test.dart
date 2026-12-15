@@ -1,12 +1,67 @@
 import 'package:PiliPlus/common/motion/surface_route.dart';
+import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:PiliPlus/common/motion/motion_tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('selection and counts settle after rapid changes', (tester) async {
+    Widget build(bool active) => MaterialApp(home: Scaffold(body: Row(
+      children: [
+        for (final effect in RevActionEffect.values)
+          ActionItem(
+            icon: const Icon(Icons.star_border),
+            selectIcon: const Icon(Icons.star),
+            selectStatus: active, text: active ? '2' : '1', effect: effect,
+          ),
+      ],
+    )));
+    await tester.pumpWidget(build(false));
+    await tester.pumpWidget(build(true));
+    await tester.pump(const Duration(milliseconds: 55));
+    await tester.pumpWidget(build(false));
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsNWidgets(3));
+    expect(find.text('2'), findsNothing);
+    expect(find.byIcon(Icons.star_border), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('menu ignores scrolling away from the top and dismisses on pull', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(
+      builder: (context) => TextButton(
+        onPressed: () => Navigator.of(context).push<void>(RevSurfaceRoute<void>(
+          kind: RevSurfaceKind.actionSheet, reduceMotion: false,
+          pageBuilder: (_, _, _) => const Material(
+            child: SizedBox(width: 300, height: 260,
+              child: SingleChildScrollView(
+                physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                child: SizedBox(height: 900),
+              )),
+          ),
+        )),
+        child: const Text('open menu'),
+      ),
+    ))));
+    await tester.tap(find.text('open menu'));
+    await tester.pumpAndSettle();
+    final menu = find.byType(SingleChildScrollView);
+    final scrollable = tester.state<ScrollableState>(
+        find.descendant(of: menu, matching: find.byType(Scrollable)));
+    scrollable.position.jumpTo(300);
+    await tester.drag(menu, const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(menu, findsOneWidget);
+    scrollable.position.jumpTo(0);
+    await tester.drag(menu, const Offset(0, 190));
+    await tester.pumpAndSettle();
+    expect(menu, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('surface tokens use restrained spring damping', () {
     expect(RevMotionTokens.sheet.dampingRatio, .92);
-    expect(RevMotionTokens.dialog.dampingRatio, .98);
+    expect(RevMotionTokens.dialog.dampingRatio, .96);
   });
 
   testWidgets('dialog returns typed value and keeps route content mounted', (tester) async {

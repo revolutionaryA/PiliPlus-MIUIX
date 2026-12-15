@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -1383,7 +1385,8 @@ class _MiuixLiquidTabBarState extends State<MiuixLiquidTabBar> {
 
 /// The live text field stays mounted so its focus and keyboard don't travel.
 class SearchFieldFlight extends StatelessWidget {
-  const SearchFieldFlight({super.key, required this.child});
+  const SearchFieldFlight({super.key, required this.child, this.label = ''});
+  final String label;
   final Widget child;
 
   @override
@@ -1391,29 +1394,29 @@ class SearchFieldFlight extends StatelessWidget {
     if (AppMotion.reduced(context) || AppMotion.style == MotionStyle.simple) {
       return child;
     }
-    final colors = MiuixTheme.of(context).colors;
+    final palette = RevPalette.of(context);
     return Hero(
       tag: SearchFieldFlight,
+      createRectTween: (begin, end) => RectTween(begin: begin, end: end),
       transitionOnUserGestures: true,
       placeholderBuilder: (_, size, child) => SizedBox.fromSize(
         size: size,
         child: Opacity(opacity: 0, child: child),
       ),
-      flightShuttleBuilder: (_, _, _, _, _) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: colors.secondaryContainer,
-          shape: const StadiumBorder(),
+      flightShuttleBuilder: (_, _, _, _, _) => Material(
+        color: palette.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
         ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Icon(
-              Icons.search_rounded,
-              size: 18,
-              color: colors.onSurfaceVariantSummary,
-            ),
-          ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(children: [
+            Icon(RevIcons.search, size: 21, color: palette.muted),
+            const SizedBox(width: 8),
+            Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, color: palette.muted))),
+          ]),
         ),
       ),
       child: child,
