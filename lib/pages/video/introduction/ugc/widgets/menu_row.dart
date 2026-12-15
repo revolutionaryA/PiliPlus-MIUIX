@@ -21,8 +21,7 @@ class ActionRowLineItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
     return Material(
-      color: selectStatus ? palette.selected : null,
-      type: selectStatus ? MaterialType.canvas : MaterialType.transparency,
+      color: selectStatus ? palette.selected : palette.surface,
       borderRadius: const BorderRadius.all(Radius.circular(30)),
       child: InkWell(
         borderRadius: const BorderRadius.all(Radius.circular(30)),
@@ -35,9 +34,8 @@ class ActionRowLineItem extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(30)),
             border: Border.all(
-              color: selectStatus
-                  ? Colors.transparent
-                  : palette.outline,
+              color: selectStatus ? palette.text.withAlpha(75) : Colors.transparent,
+              width: RevTokens.borderWidth,
             ),
           ),
           child: Row(

@@ -81,16 +81,19 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           ),
         );
 
-        const EdgeInsets sliderPadding = .symmetric(vertical: 16);
+        const EdgeInsets sliderPadding = .symmetric(vertical: 9);
+        final palette = RevPalette.of(context);
 
         final sliderTheme = SliderThemeData(
-          trackHeight: 4,
-          padding: const .symmetric(horizontal: 6),
+          trackHeight: 3,
+          padding: const .symmetric(horizontal: 8),
           trackShape: const MSliderTrackShape(),
           thumbColor: theme.colorScheme.primary,
           activeTrackColor: theme.colorScheme.primary,
-          inactiveTrackColor: theme.colorScheme.onInverseSurface,
-          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
+          inactiveTrackColor: palette.selected,
+          activeTickMarkColor: Colors.transparent,
+          inactiveTickMarkColor: Colors.transparent,
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.0),
         );
 
         void updateLineHeight(double val) {
@@ -170,10 +173,10 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: RevPalette.of(context).surface,
+            color: palette.background,
             borderRadius: RevTokens.surfaceCorners,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SliderTheme(
                 data: sliderTheme,
                 child: ListView(
@@ -182,7 +185,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     const SizedBox(
                       height: 45,
                       child: Center(
-                        child: Text('弹幕设置', style: TextStyle(fontSize: 14)),
+                        child: Text('弹幕设置', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -221,12 +224,12 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         ),
                       ),
                     ],
-                    const Text('按类型屏蔽'),
-                    SingleChildScrollView(
-                      scrollDirection: .horizontal,
-                      padding: const .symmetric(vertical: 10),
-                      child: Row(
-                        spacing: 10,
+                    Text('按类型屏蔽', style: TextStyle(color: palette.muted, fontSize: 12, fontWeight: FontWeight.w500)),
+                    Padding(
+                      padding: const .symmetric(vertical: 8),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: blockTypesList.map(
                           (e) {
                             final blocked = DanmakuOptions.blockTypes.contains(
@@ -241,12 +244,12 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         ).toList(),
                       ),
                     ),
-                    const Text('其他'),
-                    SingleChildScrollView(
-                      scrollDirection: .horizontal,
-                      padding: const .symmetric(vertical: 10),
-                      child: Row(
-                        spacing: 10,
+                    Text('其他', style: TextStyle(color: palette.muted, fontSize: 12, fontWeight: FontWeight.w500)),
+                    Padding(
+                      padding: const .symmetric(vertical: 8),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
                           ActionRowLineItem(
                             selectStatus: DanmakuOptions.danmakuMassiveMode,

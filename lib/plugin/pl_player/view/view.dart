@@ -870,17 +870,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       if (!plPlayerController.isDesktopPip) .fullscreen,
     ];
     return PlayerBar(
-      left: RevPlayerPill(
-        child: Row(
-          mainAxisSize: .min,
-          children: userSpecifyItemLeft.map(progressWidget).toList(),
-        ),
+      left: Row(
+        mainAxisSize: .min,
+        children: userSpecifyItemLeft.map(progressWidget).toList(),
       ),
-      right: RevPlayerPill(
-        child: Row(
-          mainAxisSize: .min,
-          children: userSpecifyItemRight.map(progressWidget).toList(),
-        ),
+      right: Row(
+        mainAxisSize: .min,
+        children: userSpecifyItemRight.map(progressWidget).toList(),
       ),
     );
   }
@@ -1772,14 +1768,14 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FractionalTranslation(
-                  translation: const Offset(1, -0.4),
+                  translation: const Offset(0.5, -0.4),
                   child: Obx(
                     () => Offstage(
                       offstage: !plPlayerController.showControls.value,
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
-                          color: Color(0x45000000),
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          color: RevPlayerStyle.control,
+                          shape: BoxShape.circle,
                         ),
                         child: Obx(() {
                           final controlsLock =
@@ -1817,13 +1813,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 () => Align(
                   alignment: Alignment.centerRight,
                   child: FractionalTranslation(
-                    translation: const Offset(-1, -0.4),
+                    translation: const Offset(-0.5, -0.4),
                     child: Offstage(
                       offstage: !plPlayerController.showControls.value,
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
-                          color: Color(0x45000000),
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          color: RevPlayerStyle.control,
+                          shape: BoxShape.circle,
                         ),
                         child: ComBtn(
                           tooltip: '截图',

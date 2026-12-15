@@ -1802,8 +1802,8 @@ class HeaderControlState extends State<HeaderControl>
             tooltip: '返回',
             style: btnStyle,
             icon: const Icon(
-              FontAwesomeIcons.arrowLeft,
-              size: 15,
+              Icons.arrow_back_rounded,
+              size: 20,
               color: Colors.white,
             ),
             onPressed: () =>
@@ -1818,8 +1818,8 @@ class HeaderControlState extends State<HeaderControl>
               tooltip: '返回主页',
               style: btnStyle,
               icon: const Icon(
-                FontAwesomeIcons.house,
-                size: 15,
+                Icons.home_outlined,
+                size: 20,
                 color: Colors.white,
               ),
               onPressed: plPlayerController.onCloseAll,
@@ -1955,10 +1955,10 @@ class HeaderControlState extends State<HeaderControl>
             () => ActionItem(
               expand: false,
               icon: const Icon(
-                FontAwesomeIcons.thumbsUp,
+                Icons.thumb_up_outlined,
                 color: Colors.white,
               ),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              selectIcon: const Icon(Icons.thumb_up_rounded),
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               animation: introController.tripleAnimation,
@@ -2001,10 +2001,10 @@ class HeaderControlState extends State<HeaderControl>
               expand: false,
               animation: introController.tripleAnimation,
               icon: const Icon(
-                FontAwesomeIcons.star,
+                Icons.star_border_rounded,
                 color: Colors.white,
               ),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              selectIcon: const Icon(Icons.star_rounded),
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -2032,7 +2032,7 @@ class HeaderControlState extends State<HeaderControl>
           child: ActionItem(
             expand: false,
             icon: const Icon(
-              FontAwesomeIcons.shareFromSquare,
+              Icons.ios_share_rounded,
               color: Colors.white,
             ),
             onTap: () => introController.actionShareVideo(context),
@@ -2068,7 +2068,7 @@ class HeaderControlState extends State<HeaderControl>
     }
 
     return Padding(
-      padding: const .symmetric(vertical: 12),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: HeaderLayout(
         leading: _buildLeading(),
         title: title,

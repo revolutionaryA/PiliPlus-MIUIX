@@ -81,12 +81,12 @@ class BottomControl extends StatelessWidget {
         !controller.isFileSource;
 
     return Padding(
-      padding: const .symmetric(horizontal: 10, vertical: 12),
+      padding: const .symmetric(horizontal: 12, vertical: 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 7),
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
             child: Obx(
               () => Offstage(
                 offstage: !controller.showControls.value,
@@ -104,8 +104,8 @@ class BottomControl extends StatelessWidget {
                         bufferedBarColor: bufferedBarColor,
                         thumbColor: Colors.white,
                         thumbGlowColor: thumbGlowColor,
-                        barHeight: 4.0,
-                        thumbRadius: 6.0,
+                        barHeight: 3.0,
+                        thumbRadius: 5.0,
                         thumbGlowRadius: 16,
                         onDragStart: onDragStart,
                         onDragUpdate: onDragUpdate,

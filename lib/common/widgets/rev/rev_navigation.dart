@@ -186,7 +186,7 @@ class RevBottomBar extends StatelessWidget {
       color: floating ? palette.surface : palette.background,
       shape: floating
           ? StadiumBorder(side: BorderSide(color: palette.outline, width: RevTokens.borderWidth))
-          : null,
+          : Border(top: BorderSide(color: palette.outline, width: RevTokens.borderWidth)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         height: showLabels ? 60 : 52,
@@ -210,11 +210,11 @@ class RevBottomBar extends StatelessWidget {
                               duration: MediaQuery.disableAnimationsOf(context)
                                   ? Duration.zero
                                   : RevTokens.fastMotion,
-                              width: 54,
-                              height: showLabels ? 30 : 34,
+                              width: showLabels ? 42 : 38,
+                              height: showLabels ? 28 : 38,
                               decoration: BoxDecoration(
                                 color: selectedIndex == i ? palette.selected : Colors.transparent,
-                                borderRadius: RevTokens.pillCorners,
+                                borderRadius: const BorderRadius.all(Radius.circular(19)),
                               ),
                               alignment: Alignment.center,
                               child: IconTheme(

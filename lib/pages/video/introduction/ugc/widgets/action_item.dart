@@ -73,11 +73,13 @@ class ActionItem extends StatelessWidget {
     }
 
     child = Material(
-      type: expand && selectStatus ? MaterialType.canvas : MaterialType.transparency,
-      color: expand && selectStatus ? RevPalette.of(context).selected : null,
-      borderRadius: RevTokens.pillCorners,
+      type: expand ? MaterialType.canvas : MaterialType.transparency,
+      color: expand
+          ? (selectStatus ? RevPalette.of(context).selected : RevPalette.of(context).surface)
+          : null,
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
       child: InkWell(
-        borderRadius: RevTokens.pillCorners,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         onTap: _isThumbsUp ? null : onTap,
         onLongPress: _isThumbsUp ? null : onLongPress,
         onSecondaryTap: PlatformUtils.isMobile || _isThumbsUp
