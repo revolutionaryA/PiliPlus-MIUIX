@@ -15,10 +15,10 @@ abstract final class MiuixRenderBudget {
     MiuixRenderQuality.lite => 0.0,
   };
 
-  static double captureRatio(double ratio) =>
-      quality == MiuixRenderQuality.balanced
-          ? ratio > 0.5 ? (ratio * 0.65).clamp(0.5, ratio).toDouble() : ratio
-          : ratio;
+  static double captureRatio(double ratio) {
+    if (quality != MiuixRenderQuality.balanced || ratio <= 0.5) return ratio;
+    return (ratio * 0.65).clamp(0.5, ratio).toDouble();
+  }
 
   static double textureRatio(double ratio) =>
       quality == MiuixRenderQuality.balanced ? ratio * 0.75 : ratio;
