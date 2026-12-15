@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/images/logo/logo.png" width="112" alt="PiliPlus MIUIX" />
-  <h1>PiliPlus MIUIX</h1>
+  <img src="assets/images/logo/logo.png" width="112" alt="PiliRev" />
+  <h1>PiliRev</h1>
   <p>A modern, configurable Bilibili client for Android</p>
 
   <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="Development" src="https://img.shields.io/badge/Status-development-666666" /></a>
@@ -13,9 +13,9 @@
 
 ## About
 
-PiliPlus MIUIX is an Android-focused fork of [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). It brings MIUIX continuous corners, liquid-glass surfaces and Folme-inspired spring motion together with configurable rendering quality and the core video experience.
+PiliRev is an Android-focused video client based on [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). Its new visual direction uses neutral colors, rounded outline icons, pill controls and restrained blur while retaining a video-first layout and the existing playback features.
 
-**The legacy beta1 is being retired while PiliRev is refactored.** No new public APK is available yet.
+**The legacy beta1 release is being retired.** The PiliRev UI migration is in preparation; no new public APK is available yet. See the [UI refactor roadmap](docs/pilirev-ui-refactor.md).
 
 ## Download
 
@@ -29,7 +29,7 @@ Visit [Releases](https://github.com/revolutionaryA/PiliRev/releases) for future 
 
 Verify APKs using the release's `SHA256SUMS.txt`. The package ID is `io.piliplus.miuix`, allowing coexistence with upstream. Updating an existing installation also requires matching signatures. Back up settings before testing.
 
-## Features
+## Existing features (retained during migration)
 
 - **Liquid glass:** GPU rim highlights, frosted floating navigation, dialogs and continuous corners.
 - **Spring motion:** elastic transitions, interactive edge-swipe back, liquid tabs and video cover transitions.

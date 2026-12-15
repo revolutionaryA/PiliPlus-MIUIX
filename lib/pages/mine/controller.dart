@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -51,38 +50,42 @@ class MineController extends GetxController with AccountMixin {
       (Accounts.account.isNotEmpty && !Accounts.heartbeat.isLogin).obs;
 
   late final list = <MineAction>[
-    (
-      icon: CustomIcons.folderDownloadOutline,
-      title: '离线缓存',
-      onTap: () => Get.toNamed('/download'),
-    ),
-    (
-      icon: CustomIcons.history,
-      title: '观看记录',
-      onTap: () {
+    (icon: Icons.history_rounded, title: '观看记录', onTap: () {
         if (isLogin) {
           Get.toNamed('/history');
+        } else {
+          onLogin();
         }
-      },
-    ),
-    (
-      icon: CustomIcons.subscriptions_outlined,
-      title: '我的订阅',
-      onTap: () {
+      }),
+    (icon: Icons.bookmark_border_rounded, title: '我的收藏', onTap: () {
         if (isLogin) {
-          Get.toNamed('/subscription');
+          Get.toNamed('/fav');
+        } else {
+          onLogin();
         }
-      },
-    ),
-    (
-      icon: CustomIcons.watch_later_outlined,
-      title: '稍后再看',
-      onTap: () {
+      }),
+    (icon: Icons.watch_later_outlined, title: '稍后再看', onTap: () {
         if (isLogin) {
           Get.toNamed('/later');
+        } else {
+          onLogin();
         }
-      },
-    ),
+      }),
+    (icon: Icons.download_outlined, title: '离线缓存', onTap: () => Get.toNamed('/download')),
+    (icon: Icons.people_outline_rounded, title: '我的关注', onTap: () {
+        if (isLogin) {
+          push('follow');
+        } else {
+          onLogin();
+        }
+      }),
+    (icon: Icons.subscriptions_outlined, title: '我的订阅', onTap: () {
+        if (isLogin) {
+          Get.toNamed('/subscription');
+        } else {
+          onLogin();
+        }
+      }),
   ];
 
   late final Set<MineTabType> mineTabs;

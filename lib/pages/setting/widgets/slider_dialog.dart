@@ -1,7 +1,6 @@
-import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:flutter_miuix/miuix.dart' show miuixHapticsEnabled;
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -45,56 +44,34 @@ class _SliderDialogState extends State<SliderDialog> {
         .toPrecision(widget.precise)
         .clamp(widget.min, widget.max);
     if (next == _tempValue) return;
-    if (widget.qualityPresets && miuixHapticsEnabled()) {
-      HapticFeedback.selectionClick();
-    }
     setState(() => _tempValue = next);
   }
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixDialogShell(
+    final scheme = ColorScheme.of(context);
+    return RevDialogShell(
       titleWidget: widget.title,
       contentPadding: const EdgeInsets.only(top: 16, bottom: 4),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedSwitcher(
-              duration: AppMotion.duration(160),
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, .25),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: Text(
-                '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
-                key: ValueKey(_tempValue),
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: miuix.primaryVariant,
-                ),
+            Text(
+              '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: scheme.tertiary,
               ),
             ),
             const SizedBox(height: 16),
-            MiuixSlider(
+            Slider(
               value: _tempValue,
-              hapticEffect: widget.qualityPresets
-                  ? MiuixSliderHapticEffect.none
-                  : MiuixSliderDefaults.defaultHapticEffect,
               min: widget.min,
               max: widget.max,
-              steps: widget.divisions != null && widget.divisions! > 1
-                  ? widget.divisions! - 1
-                  : 0,
-              onValueChanged: _change,
+              divisions: widget.divisions != null && widget.divisions! > 1 ? widget.divisions! : null,
+              onChanged: _change,
             ),
             if (widget.qualityPresets) ...[
               const SizedBox(height: 12),
@@ -107,11 +84,16 @@ class _SliderDialogState extends State<SliderDialog> {
                     100: '高清',
                   }.entries)
                     TextButton(
-                      onPressed: () => _change(entry.key.toDouble()),
+                      onPressed: () {
+                        if (_tempValue != entry.key && miuixHapticsEnabled()) {
+                          HapticFeedback.selectionClick();
+                        }
+                        _change(entry.key.toDouble());
+                      },
                       style: TextButton.styleFrom(
                         foregroundColor: _tempValue == entry.key
-                            ? miuix.primaryVariant
-                            : miuix.onSurface,
+                            ? scheme.tertiary
+                            : scheme.onSurface,
                       ),
                       child: Text(entry.value),
                     ),
@@ -120,7 +102,7 @@ class _SliderDialogState extends State<SliderDialog> {
               Text(
                 '10% – 100%',
                 style: TextStyle(
-                  color: miuix.onSurfaceVariantSummary,
+                  color: scheme.onSurfaceVariant,
                   fontSize: 12,
                 ),
               ),
@@ -129,11 +111,11 @@ class _SliderDialogState extends State<SliderDialog> {
         ),
       ),
       actions: [
-        MiuixDialogSecondaryButton(
+        RevDialogSecondaryButton(
           text: '取消',
           onPressed: () => Navigator.of(context).pop(),
         ),
-        MiuixDialogPrimaryButton(
+        RevDialogPrimaryButton(
           text: '确定',
           onPressed: () => Navigator.pop(context, _tempValue),
         ),

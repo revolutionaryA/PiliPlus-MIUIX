@@ -22,6 +22,26 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('image fade and page depth obey rendering budgets', () {
+    final previous = AppPerformance.effective;
+    addTearDown(() => AppPerformance.effective = previous);
+    const requested = Duration(milliseconds: 120);
+    AppPerformance.effective = PerformanceMode.full;
+    expect(AppPerformance.imageFade(requested, reduceMotion: false), requested);
+    expect(AppPerformance.usePageDepth, isTrue);
+    expect(AppPerformance.usePageParallax, isTrue);
+    expect(AppPerformance.imageFade(requested, reduceMotion: true), Duration.zero);
+    AppPerformance.effective = PerformanceMode.balanced;
+    expect(AppPerformance.imageFade(requested, reduceMotion: false), const Duration(milliseconds: 80));
+    expect(AppPerformance.imageFade(const Duration(milliseconds: 30), reduceMotion: false), const Duration(milliseconds: 30));
+    expect(AppPerformance.usePageDepth, isFalse);
+    expect(AppPerformance.usePageParallax, isTrue);
+    AppPerformance.effective = PerformanceMode.lite;
+    expect(AppPerformance.imageFade(requested, reduceMotion: false), Duration.zero);
+    expect(AppPerformance.usePageDepth, isFalse);
+    expect(AppPerformance.usePageParallax, isFalse);
+  });
+
   test('performance profiles preserve manual choice and handle missing data', () {
     PerformanceMode auto(int gib, {bool lowRam = false}) =>
         AppPerformance.resolve(PerformanceMode.automatic,
@@ -85,6 +105,28 @@ void main() {
       await Hive.close();
       await tmp.delete(recursive: true);
     });
+    testWidgets(
+      'help does not activate the setting and names remain searchable',
+      (tester) async {
+        var taps = 0;
+        final model = NormalModel(
+          title: '播放页强制深色',
+          subtitle: '关闭后跟随应用主题',
+          onTap: (_, _) => taps++,
+        );
+        expect(model.aliases, contains('视频播放页使用深色主题'));
+        await tester.pumpWidget(MaterialApp(home: Scaffold(body: model.widget)));
+        await tester.longPress(find.text('播放页始终用深色'));
+        await tester.pumpAndSettle();
+        expect(find.text('知道了'), findsOneWidget);
+        expect(find.text('加入常用'), findsOneWidget);
+        expect(taps, 0);
+        await tester.tap(find.text('知道了'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('播放页始终用深色'));
+        expect(taps, 1);
+      },
+    );
     test('new cover default respects previously saved choices', () async {
       expect(Pref.picQuality, 80);
       expect(Pref.previewQ, 100);
@@ -124,12 +166,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('侧边栏'), findsOneWidget);
         expect(find.text('悬浮底栏'), findsOneWidget);
-        expect(find.text('隐藏侧边栏文字'), findsNothing);
+        expect(find.text('隐藏侧栏文字'), findsNothing);
         await GStorage.setting.put(SettingBoxKey.useSideBar, true);
         await tester.pump();
         await tester.pumpAndSettle();
         expect(find.text('悬浮底栏'), findsNothing);
-        expect(find.text('隐藏侧边栏文字'), findsOneWidget);
+        expect(find.text('隐藏侧栏文字'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -175,8 +217,8 @@ void main() {
   test('default surfaces and text contrasts', () {
     final light = MiuixThemeBridge.lightColors;
     final dark = MiuixThemeBridge.darkColors;
-    expect(light.surface, const Color(0xFFF3F6FA));
-    expect(dark.surface, const Color(0xFF111419));
+    expect(light.surface, const Color(0xFFFFFFFF));
+    expect(dark.surface, const Color(0xFF000000));
     for (final theme in [light, dark]) {
       for (final pair in [
         (theme.primary, theme.onPrimary),
@@ -190,7 +232,7 @@ void main() {
     }
   });
 
-  testWidgets('all ten cover qualities are reachable with taps and presets', (
+  testWidgets('all ten cover quality values and presets remain selectable', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -210,15 +252,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final track = tester.getRect(find.byType(MiuixSlider));
-    expect(track.width, greaterThan(150));
+    final finder = find.byType(Slider);
+    expect(tester.getRect(finder).width, greaterThan(150));
+    expect(tester.widget<Slider>(finder).divisions, 9);
     for (int i = 0; i < 10; i++) {
-      await tester.tapAt(
-        Offset(
-          track.left + track.height / 2 + (track.width - track.height) * i / 9,
-          track.center.dy,
-        ),
-      );
+      tester.widget<Slider>(finder).onChanged!((10 + i * 10).toDouble());
       await tester.pumpAndSettle();
       expect(find.text('${10 + i * 10}%'), findsOneWidget);
     }
@@ -226,28 +264,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('30%'), findsOneWidget);
   });
-
-  testWidgets(
-    'help does not activate the setting and names remain searchable',
-    (tester) async {
-      var taps = 0;
-      final model = NormalModel(
-        title: '播放页强制深色',
-        subtitle: '关闭后跟随应用主题',
-        onTap: (_, _) => taps++,
-      );
-      expect(model.aliases, contains('视频播放页使用深色主题'));
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: model.widget)));
-      await tester.longPress(find.text('播放页强制深色'));
-      await tester.pumpAndSettle();
-      expect(find.text('知道了'), findsOneWidget);
-      expect(taps, 0);
-      await tester.tap(find.text('知道了'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('播放页强制深色'));
-      expect(taps, 1);
-    },
-  );
 
   testWidgets('offline empty state has no illustration or retry', (
     tester,

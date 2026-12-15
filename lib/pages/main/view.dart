@@ -1,10 +1,11 @@
-import 'dart:ui' show ImageFilter;
-
+import 'package:PiliPlus/common/motion/selection_motion.dart';
+import 'package:PiliPlus/common/motion/tab_reveal.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
@@ -125,97 +126,66 @@ class _MainAppState extends PopScopeState<MainApp>
     );
   }
 
-  Widget? get _bottomNav {
-    Widget? bottomNav;
+  Widget? _bottomNav(RevSelectionMotion motion) {
     final navBars = _mainController.navigationBars;
-    if (navBars.length >= 2 && navBars.length <= 5) {
-      final miuixTheme = MiuixTheme.of(context);
-      final miuixColors = miuixTheme.colors;
-      final isDark = miuixTheme.brightness == Brightness.dark;
-      final navColors = MiuixNavigationBarColors(
-        background: miuixColors.surface.withValues(alpha: isDark ? 0.76 : 0.84),
-        floatingBackground: miuixColors.surfaceContainer.withValues(
-          alpha: isDark ? 0.76 : 0.86,
-        ),
-        content: miuixColors.onSurfaceContainer,
-        divider: miuixColors.dividerLine.withValues(alpha: 0.45),
-      );
-      if (_mainController.floatingNavBar) {
-        bottomNav = Obx(() {
-          final currentIdx = _mainController.selectedIndex.value;
-          return MiuixLiquidNavBar(
-            selectedIndex: currentIdx,
-            onSelect: _mainController.setIndex,
-            showLabels: _mainController.enableMYBar,
-            items: [
-              for (int i = 0; i < navBars.length; i++)
-                MiuixLiquidNavItem(
-                  icon: navBars[i].icon,
-                  selectedIcon: navBars[i].selectIcon,
-                  label: navBars[i].label,
-                  badge: _buildNavBadge(navBars[i]),
-                ),
-            ],
-          );
-        });
-      } else {
-        bottomNav = RepaintBoundary(
-          child: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-              child: Obx(() {
-                final currentIdx = _mainController.selectedIndex.value;
-                return MiuixNavigationBar(
-                  colors: navColors,
-                  showDivider: true,
-                  mode: _mainController.enableMYBar
-                      ? MiuixNavigationBarDisplayMode.iconAndText
-                      : MiuixNavigationBarDisplayMode.iconWithSelectedLabel,
-                  children: [
-                    for (int i = 0; i < navBars.length; i++)
-                      MiuixNavigationBarItem(
-                        selected: currentIdx == i,
-                        onPressed: () => _mainController.setIndex(i),
-                        icon: currentIdx == i
-                            ? navBars[i].selectIcon
-                            : navBars[i].icon,
-                        label: navBars[i].label,
-                        badge: _buildNavBadge(navBars[i]),
-                      ),
-                  ],
-                );
-              }),
+    if (navBars.length < 2 || navBars.length > 5) return null;
+
+    final bar = Obx(() => RevBottomBar(
+      selectedIndex: _mainController.selectedIndex.value,
+      motion: motion,
+      onSelect: _mainController.setIndex,
+      floating: _mainController.floatingNavBar,
+      showLabels: _mainController.enableMYBar.value,
+      includeBottomInset: false,
+      items: [
+        for (final item in navBars)
+          RevNavItem(
+            icon: item.icon,
+            selectedIcon: item.selectIcon,
+            label: item.label,
+            badge: _buildNavBadge(item),
+          ),
+      ],
+    ));
+
+    Widget content = bar;
+    if (_mainController.hideBottomBar) {
+      if (_mainController.barOffset case final barOffset?) {
+        content = Obx(() => ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: (1 - barOffset.value / Style.topBarHeight)
+                .clamp(0.0, 1.0)
+                .toDouble(),
+            child: bar,
+          ),
+        ));
+      } else if (_mainController.showBottomBar case final showBottomBar?) {
+        content = Obx(() => TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: showBottomBar.value ? 1.0 : 0.0),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : RevTokens.pageMotion,
+          curve: Curves.easeOutCubic,
+          child: bar,
+          builder: (context, factor, child) => ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: factor,
+              child: child,
             ),
           ),
-        );
-      }
-
-      if (_mainController.hideBottomBar) {
-        if (_mainController.barOffset case final barOffset?) {
-          return Obx(
-            () => FractionalTranslation(
-              translation: Offset(
-                0.0,
-                barOffset.value / Style.topBarHeight,
-              ),
-              child: bottomNav,
-            ),
-          );
-        }
-        if (_mainController.showBottomBar case final showBottomBar?) {
-          return Obx(
-            () => AnimatedSlide(
-              curve: MiuixSpringCurve.snappy,
-              duration: const Duration(milliseconds: 300),
-              offset: Offset(0, showBottomBar.value ? 0 : 1),
-              child: bottomNav,
-            ),
-          );
-        }
+        ));
       }
     }
 
-    return bottomNav;
+    return ColoredBox(
+      color: RevPalette.of(context).background,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: _padding.bottom),
+        child: content,
+      ),
+    );
   }
 
   Widget _sideBar() {
@@ -252,15 +222,25 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Obx(() => RevSelectionHost(
+    selectedIndex: _mainController.selectedIndex.value,
+    builder: _buildLayout,
+  ));
+
+  Widget _buildLayout(BuildContext context, RevSelectionMotion motion) {
     Widget child;
     if (_mainController.mainTabBarView) {
-      child = TabBarView(
+      final pages = PageView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
         scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
         children: _mainController.navigationBars.map((i) => i.page).toList(),
       );
+      child = Obx(() => RevTabReveal(
+        selectedIndex: _mainController.selectedIndex.value,
+        motion: motion,
+        child: pages,
+      ));
     } else {
       child = PageView(
         controller: _mainController.controller,
@@ -273,7 +253,7 @@ class _MainAppState extends PopScopeState<MainApp>
     Widget? bottomNav;
     final EdgeInsets padding;
     if (_mainController.useBottomNav) {
-      bottomNav = _bottomNav;
+      bottomNav = _bottomNav(motion);
       if (bottomNav != null) {
         bottomNav = MediaQuery.removePadding(
           context: context,
@@ -281,7 +261,10 @@ class _MainAppState extends PopScopeState<MainApp>
           child: bottomNav,
         );
       }
-      padding = _padding.copyWith(bottom: 0);
+      padding = _padding.copyWith(bottom: bottomNav == null ? _padding.bottom : 0);
+      if (bottomNav != null) {
+        child = MediaQuery.removePadding(context: context, removeBottom: true, child: child);
+      }
     } else {
       sideBar = _sideBar();
       padding = .only(top: _padding.top, right: _padding.right);

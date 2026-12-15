@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -11,71 +12,49 @@ abstract final class MiuixThemeBridge {
   static MiuixColors lightColors = _minimalistLightBase();
   static MiuixColors darkColors = _minimalistDarkBase();
 
-  static MiuixColors _minimalistLightBase() {
-    return lightColorScheme().copy(
-      primary: const Color(0xFF82BBF8),
-      onPrimary: const Color(0xFF14283C),
-      primaryVariant: const Color(0xFF2869AB),
-      primaryContainer: const Color(0xFF82BBF8),
-      onPrimaryContainer: const Color(0xFF14283C),
-      secondary: const Color(0xFFE5E5EA),
-      onSecondary: const Color(0xFF14283C),
-      secondaryContainer: const Color(0xFFE9EFF6),
-      onSecondaryContainer: const Color(0xFF1C2027),
-      secondaryVariant: const Color(0xFFE9EFF6),
-      onSecondaryVariant: const Color(0xFF1C2027),
-      tertiaryContainer: const Color(0xFFEAF3FF),
-      onTertiaryContainer: const Color(0xFF2869AB),
-      surface: const Color(0xFFF3F6FA),
-      onSurface: const Color(0xFF202631),
-      surfaceContainer: const Color(0xFFFCFDFE),
-      onSurfaceContainer: const Color(0xFF202631),
-      surfaceContainerHigh: const Color(0xFFE9EFF6),
-      surfaceContainerHighest: const Color(0xFFE5E5EA),
-      background: const Color(0xFFFCFDFE),
-      onBackground: const Color(0xFF202631),
-      surfaceVariant: const Color(0xFFFCFDFE),
-      onSurfaceSecondary: const Color(0xFF3C3C43),
-      onSurfaceVariantSummary: const Color(0xFF697585),
-      onSurfaceVariantActions: const Color(0xFF697585),
-      dividerLine: const Color(0xFFE5E5EA),
-      outline: const Color(0xFFD1D1D6),
-      error: const Color(0xFFFF3B30),
-      sliderBackground: const Color(0xFFE5E5EA),
-    );
-  }
+  static MiuixColors _minimalistLightBase() =>
+      _neutralSurfaces(lightColorScheme(), RevPalette.light, useDefaultAccent: true);
 
-  static MiuixColors _minimalistDarkBase() {
-    return darkColorScheme().copy(
-      primary: const Color(0xFF91C5FF),
-      onPrimary: const Color(0xFF14283C),
-      primaryVariant: const Color(0xFF9DCEFF),
-      primaryContainer: const Color(0xFF91C5FF),
-      onPrimaryContainer: const Color(0xFF14283C),
-      secondary: const Color(0xFF39393D),
-      onSecondary: const Color(0xFF14283C),
-      secondaryContainer: const Color(0xFF272D36),
-      onSecondaryContainer: const Color(0xFFE9EDF4),
-      secondaryVariant: const Color(0xFF272D36),
-      onSecondaryVariant: const Color(0xFFE9EDF4),
-      tertiaryContainer: const Color(0xFF162B45),
-      onTertiaryContainer: const Color(0xFF9DCEFF),
-      surface: const Color(0xFF111419),
-      onSurface: const Color(0xFFE9EDF4),
-      surfaceContainer: const Color(0xFF1C2027),
-      onSurfaceContainer: const Color(0xFFE9EDF4),
-      surfaceContainerHigh: const Color(0xFF272D36),
-      surfaceContainerHighest: const Color(0xFF3A3A3C),
-      background: const Color(0xFF1C2027),
-      onBackground: const Color(0xFFE9EDF4),
-      surfaceVariant: const Color(0xFF1C2027),
-      onSurfaceSecondary: const Color(0xFFEBEBF5),
-      onSurfaceVariantSummary: const Color(0xFFA0AABB),
-      onSurfaceVariantActions: const Color(0xFFA0AABB),
-      dividerLine: const Color(0xFF38383A),
-      outline: const Color(0xFF48484A),
-      error: const Color(0xFFFF453A),
-      sliderBackground: const Color(0xFF272D36),
+  static MiuixColors _minimalistDarkBase() =>
+      _neutralSurfaces(darkColorScheme(), RevPalette.dark, useDefaultAccent: true);
+
+  // A single neutral surface mapping keeps Material and the remaining MIUIX
+  // widgets consistent while custom/dynamic accent colors remain available.
+  static MiuixColors _neutralSurfaces(
+    MiuixColors base,
+    RevPalette palette, {
+    required bool useDefaultAccent,
+  }) {
+    final onAccent = palette == RevPalette.dark ? Colors.black : Colors.white;
+    return base.copy(
+      primary: useDefaultAccent ? palette.accent : base.primary,
+      onPrimary: useDefaultAccent ? onAccent : base.onPrimary,
+      primaryVariant: useDefaultAccent ? palette.accent : base.primaryVariant,
+      primaryContainer: useDefaultAccent ? palette.accent : base.primaryContainer,
+      onPrimaryContainer: useDefaultAccent ? onAccent : base.onPrimaryContainer,
+      secondary: palette.selected,
+      onSecondary: palette.text,
+      secondaryContainer: palette.surface,
+      onSecondaryContainer: palette.text,
+      secondaryVariant: palette.selected,
+      onSecondaryVariant: palette.text,
+      tertiaryContainer: palette.selected,
+      onTertiaryContainer: palette.text,
+      surface: palette.background,
+      onSurface: palette.text,
+      surfaceContainer: palette.surface,
+      onSurfaceContainer: palette.text,
+      surfaceContainerHigh: palette.surface,
+      surfaceContainerHighest: palette.selected,
+      background: palette.background,
+      onBackground: palette.text,
+      surfaceVariant: palette.surface,
+      onSurfaceSecondary: palette.text,
+      onSurfaceVariantSummary: palette.muted,
+      onSurfaceVariantActions: palette.muted,
+      dividerLine: palette.outline,
+      outline: palette.outline,
+      sliderBackground: palette.selected,
     );
   }
 
@@ -85,68 +64,24 @@ abstract final class MiuixThemeBridge {
     required bool isDynamic,
     required bool isPureBlack,
   }) {
-    final bool useDefaultMinimalist = !isDynamic && Pref.customColor == 0;
-    MiuixColors base;
-    if (useDefaultMinimalist) {
-      base = isDark ? _minimalistDarkBase() : _minimalistLightBase();
-    } else {
-      final seed = sourceScheme.primary;
-      base = miuixColorsFromSeed(seed: seed, dark: isDark);
-      // Preserve grouped surface hierarchy even for custom/Monet seeds.
-      if (isDark) {
-        base = base.copy(
-          surface: const Color(0xFF111419),
-          surfaceContainer: const Color(0xFF1C2027),
-          surfaceContainerHigh: const Color(0xFF272D36),
-          surfaceContainerHighest: const Color(0xFF3A3A3C),
-          background: const Color(0xFF1C2027),
-          surfaceVariant: const Color(0xFF1C2027),
-          secondaryContainer: const Color(0xFF272D36),
-          onSurface: const Color(0xFFE9EDF4),
-          onBackground: const Color(0xFFE9EDF4),
-          onSurfaceContainer: const Color(0xFFE9EDF4),
-          onSurfaceSecondary: const Color(0xFFEBEBF5),
-          onSurfaceVariantSummary: const Color(0xFFA0AABB),
-          onSurfaceVariantActions: const Color(0xFFA0AABB),
-          dividerLine: const Color(0xFF38383A),
-          outline: const Color(0xFF48484A),
-          error: const Color(0xFFFF453A),
-        );
-      } else {
-        base = base.copy(
-          surface: const Color(0xFFF3F6FA),
-          surfaceContainer: const Color(0xFFFCFDFE),
-          surfaceContainerHigh: const Color(0xFFE9EFF6),
-          surfaceContainerHighest: const Color(0xFFE5E5EA),
-          background: const Color(0xFFFCFDFE),
-          surfaceVariant: const Color(0xFFFCFDFE),
-          secondaryContainer: const Color(0xFFE9EFF6),
-          onSurface: const Color(0xFF202631),
-          onBackground: const Color(0xFF202631),
-          onSurfaceContainer: const Color(0xFF202631),
-          onSurfaceSecondary: const Color(0xFF3C3C43),
-          onSurfaceVariantSummary: const Color(0xFF697585),
-          onSurfaceVariantActions: const Color(0xFF697585),
-          dividerLine: const Color(0xFFE5E5EA),
-          outline: const Color(0xFFD1D1D6),
-          error: const Color(0xFFFF3B30),
-        );
-      }
-    }
-
+    final palette = isDark ? RevPalette.dark : RevPalette.light;
+    final useDefault = !isDynamic && Pref.customColor == 0;
+    var base = useDefault
+        ? (isDark ? _minimalistDarkBase() : _minimalistLightBase())
+        : _neutralSurfaces(
+            miuixColorsFromSeed(seed: sourceScheme.primary, dark: isDark),
+            palette,
+            useDefaultAccent: false,
+          );
     if (isDark && isPureBlack) {
       base = base.copy(
-        surface: const Color(0xFF000000),
-        background: const Color(0xFF121214),
-        surfaceVariant: const Color(0xFF121214),
-        surfaceContainer: const Color(0xFF121214),
-        surfaceContainerHigh: const Color(0xFF1C1C1E),
-        surfaceContainerHighest: const Color(0xFF252528),
-        secondaryContainer: const Color(0xFF1E1E22),
-        dividerLine: const Color(0xFF28282C),
+        surfaceContainer: const Color(0xFF181818),
+        surfaceContainerHigh: const Color(0xFF222222),
+        surfaceContainerHighest: const Color(0xFF303030),
+        surfaceVariant: const Color(0xFF181818),
+        secondaryContainer: const Color(0xFF222222),
       );
     }
-
     if (isDark) {
       darkColors = base;
     } else {
@@ -163,7 +98,7 @@ abstract final class MiuixThemeBridge {
     required MiuixColors miuix,
     required bool isDark,
   }) {
-    final pillFill = isDark ? const Color(0xFF2C2C2E) : const Color(0xFFECECF1);
+    final pillFill = (isDark ? RevPalette.dark : RevPalette.light).selected;
     return baseScheme.copyWith(
       brightness: isDark ? Brightness.dark : Brightness.light,
       primary: miuix.primary,
@@ -245,7 +180,7 @@ abstract final class MiuixThemeBridge {
             surfaceContainer: animated.surfaceContainer,
             surfaceContainerHigh: animated.surfaceContainerHigh,
             surfaceContainerHighest: animated.surfaceContainerHighest,
-            background: animated.surfaceContainer,
+            background: animated.surface,
             surfaceVariant: animated.surfaceContainer,
             secondaryContainer: animated.surfaceContainerHigh,
             onSurface: animated.onSurface,

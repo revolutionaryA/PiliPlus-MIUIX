@@ -1,6 +1,7 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/skeleton/video_reply.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
-import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -68,6 +69,7 @@ class VideoReplyReplyPanel extends CommonSlidePage {
       },
       () => SimpleScaffold(
         appBar: AppBar(
+          leading: const RevBackButton(),
           title: const Text('评论详情'),
           actions: [
             IconButton(
@@ -254,7 +256,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 final count = controller.count.value;
                 return count != -1
                     ? Text(
-                        '相关回复共${NumUtils.numFormat(count)}条',
+                        '回复 ${NumUtils.numFormat(count)}',
                         style: const TextStyle(fontSize: 13),
                       )
                     : const SizedBox.shrink();
@@ -303,25 +305,19 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
               color: colorScheme.outline,
               tooltip: '线程化展示',
             ),
-            Expanded(
-              child: Obx(
-                () => LinearProgressIndicator(
-                  // ignore: deprecated_member_use
-                  year2023: true,
-                  borderRadius: const .all(.circular(4)),
-                  value: controller.progress.value,
-                  stopIndicatorColor: Colors.transparent,
-                ),
-              ),
-            ),
+            const Spacer(),
             TextButton.icon(
-              style: Style.buttonStyle,
+              style: TextButton.styleFrom(
+                backgroundColor: RevPalette.of(context).surface,
+                foregroundColor: RevPalette.of(context).text,
+                shape: const StadiumBorder(),
+              ),
               onPressed: controller.queryBySort,
-              icon: Icon(Icons.sort, size: 16, color: colorScheme.secondary),
+              icon: Icon(Icons.sort, size: 16, color: RevPalette.of(context).text),
               label: Obx(
                 () => Text(
                   controller.sortType.value.label,
-                  style: TextStyle(fontSize: 13, color: colorScheme.secondary),
+                  style: TextStyle(fontSize: 13, color: RevPalette.of(context).text),
                 ),
               ),
             ),

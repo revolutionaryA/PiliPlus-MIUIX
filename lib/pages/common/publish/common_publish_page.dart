@@ -53,7 +53,7 @@ abstract class CommonPublishPageState<T extends CommonPublishPage>
     controller = ChatBottomPanelContainerController<PanelType>(
       data: panelType,
       uiScale: Pref.uiScale,
-      currentPanelType: panelType == .none ? .none : .other,
+      currentPanelType: panelType == .none || panelType == .keyboard ? .none : .other,
     );
 
     focusNode = FocusNode();
@@ -65,7 +65,19 @@ abstract class CommonPublishPageState<T extends CommonPublishPage>
     initPubState();
 
     if (widget.autofocus) {
-      _requestFocus(duration: const Duration(milliseconds: 300));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || (panelType != PanelType.none &&
+            panelType != PanelType.keyboard)) return;
+        final route = ModalRoute.of(context);
+        final animation = route?.animation;
+        if (animation == null || animation.isCompleted ||
+            MediaQuery.disableAnimationsOf(context)) {
+          _focusOnEntry();
+          return;
+        }
+        _entry = animation;
+        animation.addStatusListener(_onEntry);
+      });
     }
   }
 
@@ -75,12 +87,30 @@ abstract class CommonPublishPageState<T extends CommonPublishPage>
     initTheme();
   }
 
+  Animation<double>? _entry;
+
+  void _onEntry(AnimationStatus status) {
+    if (status == AnimationStatus.forward) return;
+    _entry?.removeStatusListener(_onEntry);
+    _entry = null;
+    if (status == AnimationStatus.completed) _focusOnEntry();
+  }
+
+  void _focusOnEntry() {
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false ||
+        focusNode.hasFocus || controller.currentPanelType == ChatBottomPanelType.other) {
+      return;
+    }
+    focusNode.requestFocus();
+  }
+
   void initTheme() {
     theme = Theme.of(context);
   }
 
   @override
   void dispose() {
+    _entry?.removeStatusListener(_onEntry);
     if (!hasPub) {
       onSave();
     }

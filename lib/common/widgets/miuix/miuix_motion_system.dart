@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -375,9 +377,9 @@ class _FluidTransitionState extends State<_FluidTransition> {
       animation: secondary,
       builder: (context, child) {
         final s = secondary.value.clamp(0.0, 1.0);
-        if (s <= 0.0005) return child!;
+        if (s <= 0.0005 || !AppPerformance.usePageParallax) return child!;
         final dx = (isRtl ? 0.26 : -0.26) * s;
-        final scale = 1.0 - 0.04 * s;
+        final scale = AppPerformance.usePageDepth ? 1.0 - 0.04 * s : 1.0;
         return FractionalTranslation(
           translation: Offset(dx, 0),
           child: Transform.scale(
@@ -421,7 +423,7 @@ class _FluidTransitionState extends State<_FluidTransition> {
         );
 
         Widget decorated = child!;
-        if (cornerRadius > 0.5) {
+        if (AppPerformance.usePageDepth && cornerRadius > 0.5) {
           decorated = ClipRRect(
             borderRadius: BorderRadius.horizontal(
               left: isRtl ? Radius.zero : Radius.circular(cornerRadius),
@@ -434,7 +436,7 @@ class _FluidTransitionState extends State<_FluidTransition> {
         return FractionalTranslation(
           translation: Offset(dx, 0),
           child: DecoratedBox(
-            decoration: shadowAlpha > 0.004
+            decoration: AppPerformance.usePageDepth && shadowAlpha > 0.004
                 ? BoxDecoration(
                     boxShadow: [
                       BoxShadow(
@@ -469,10 +471,19 @@ class MiuixFluidPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (AppMotion.reduced(context)) return child;
-    if (AppMotion.style == MotionStyle.simple) {
+    final linear = route.popGestureInProgress;
+    if (AppMotion.style == MotionStyle.simple && !linear) {
       return FadeTransition(opacity: animation, child: child);
     }
-    final linear = route.popGestureInProgress;
+    if (AppPerformance.effective == PerformanceMode.lite) {
+      return SlideTransition(
+        position: animation.drive(CurveTween(curve: linear ? Curves.linear : Curves.easeOutCubic)).drive(
+          Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero),
+        ),
+        textDirection: Directionality.of(context),
+        child: child,
+      );
+    }
     return _FluidTransition(
       animation: animation,
       secondaryAnimation: secondaryAnimation,
@@ -1374,7 +1385,8 @@ class _MiuixLiquidTabBarState extends State<MiuixLiquidTabBar> {
 
 /// The live text field stays mounted so its focus and keyboard don't travel.
 class SearchFieldFlight extends StatelessWidget {
-  const SearchFieldFlight({super.key, required this.child});
+  const SearchFieldFlight({super.key, required this.child, this.label = ''});
+  final String label;
   final Widget child;
 
   @override
@@ -1382,29 +1394,29 @@ class SearchFieldFlight extends StatelessWidget {
     if (AppMotion.reduced(context) || AppMotion.style == MotionStyle.simple) {
       return child;
     }
-    final colors = MiuixTheme.of(context).colors;
+    final palette = RevPalette.of(context);
     return Hero(
       tag: SearchFieldFlight,
+      createRectTween: (begin, end) => RectTween(begin: begin, end: end),
       transitionOnUserGestures: true,
       placeholderBuilder: (_, size, child) => SizedBox.fromSize(
         size: size,
         child: Opacity(opacity: 0, child: child),
       ),
-      flightShuttleBuilder: (_, _, _, _, _) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: colors.secondaryContainer,
-          shape: const StadiumBorder(),
+      flightShuttleBuilder: (_, _, _, _, _) => Material(
+        color: palette.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
         ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Icon(
-              Icons.search_rounded,
-              size: 18,
-              color: colors.onSurfaceVariantSummary,
-            ),
-          ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(children: [
+            Icon(RevIcons.search, size: 21, color: palette.muted),
+            const SizedBox(width: 8),
+            Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, color: palette.muted))),
+          ]),
         ),
       ),
       child: child,

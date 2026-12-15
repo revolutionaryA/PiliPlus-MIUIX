@@ -1,5 +1,6 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
@@ -65,7 +66,7 @@ class _AppearanceHeroCardState extends State<AppearanceHeroCard> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: MiuixGroupedCard(
+      child: RevSettingsGroup(
         showDividers: false,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 11),
         children: [
@@ -165,8 +166,8 @@ class _AppearanceOptionTile extends StatelessWidget {
   final VoidCallback onTap;
 
   Widget _buildMiniHalf({required bool dark}) {
-    final bg = dark ? const Color(0xFF111419) : const Color(0xFFF3F6FA);
-    final card = dark ? const Color(0xFF1C2027) : const Color(0xFFFCFDFE);
+    final bg = (dark ? RevPalette.dark : RevPalette.light).background;
+    final card = (dark ? RevPalette.dark : RevPalette.light).surface;
     final bar = dark ? const Color(0xFF3A3A3C) : const Color(0xFFD1D1D6);
     return Container(
       color: bg,

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/avatars.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -122,16 +123,15 @@ class DynamicPanel extends StatelessWidget {
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
     }
+    final palette = RevPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: MiuixCard(
-        cornerRadius: 16,
-        child: ClipPath(
-          clipper: const ShapeBorderClipper(
-            shape: MiuixSquircleBorder(cornerRadius: 16),
-          ),
-          child: child,
-        ),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          Divider(height: 1, thickness: 0.6, color: palette.outline),
+        ],
       ),
     );
   }

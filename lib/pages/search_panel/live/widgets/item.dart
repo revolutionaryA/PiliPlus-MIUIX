@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -19,23 +21,23 @@ class LiveItem extends StatelessWidget {
       title: liveItem.title.map((item) => item.text).join(),
       cover: liveItem.cover,
     );
-    return Card(
-      child: InkWell(
+    return RevMediaSurface(
         onTap: () => PageUtils.toLiveRoom(liveItem.roomid),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        borderRadius: const .all(.circular(12)),
         child: Column(
           crossAxisAlignment: .start,
           children: [
-            Stack(
+            ClipRRect(
+              borderRadius: RevTokens.coverCorners,
+              child: Stack(
               clipBehavior: Clip.none,
               children: [
                 AspectRatio(
                   aspectRatio: Style.aspectRatio,
                   child: NetworkImgLayer.adaptive(
                     src: liveItem.cover,
-                    borderRadius: const .vertical(top: .circular(12)),
+                    borderRadius: RevTokens.coverCorners,
                   ),
                 ),
                 Positioned(
@@ -48,22 +50,25 @@ class LiveItem extends StatelessWidget {
                   ),
                 ),
               ],
+              ),
             ),
             liveContent(theme),
           ],
         ),
-      ),
     );
   }
 
   Widget liveContent(ThemeData theme) => Expanded(
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(9, 8, 9, 6),
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Text.rich(
+          Flexible(child: Text.rich(
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: RevTokens.videoTitleSize, height: RevTokens.videoTitleHeight),
             TextSpan(
               children: liveItem.title
                   .map(
@@ -78,7 +83,8 @@ class LiveItem extends StatelessWidget {
                   )
                   .toList(),
             ),
-          ),
+          )),
+          const SizedBox(height: 4),
           Text(
             liveItem.uname!,
             maxLines: 1,

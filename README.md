@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/images/logo/logo.png" width="112" alt="PiliPlus MIUIX" />
-  <h1>PiliPlus MIUIX</h1>
+  <img src="assets/images/logo/logo.png" width="112" alt="PiliRev" />
+  <h1>PiliRev</h1>
   <p>为 Android 打造的轻量、流畅、现代化 Bilibili 第三方客户端</p>
 
   <a href="https://github.com/revolutionaryA/PiliRev/releases"><img alt="Development" src="https://img.shields.io/badge/Status-development-666666" /></a>
@@ -13,9 +13,9 @@
 
 ## 关于项目
 
-PiliPlus MIUIX 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)，专注 Android 上的界面、交互与性能。融合 MIUIX 的连续圆角、iOS 风格液态玻璃与 Folme 弹性动效，在保留核心视频体验的同时提供可配置的渲染质量。
+PiliRev 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)，以 Android 视频浏览与播放体验为中心。新设计方向采用中性色、圆润线性图标、胶囊控件和克制的局部磨砂，保留视频客户端原有的信息布局与业务功能。
 
-**旧 beta1 已进入退役流程，PiliRev 正在重构。** 当前暂无新的公开安装包。
+**旧品牌 beta1 已进入退役流程。** PiliRev UI 正在准备迁移，目前暂无新的公开安装包。详见 [UI 重构路线](docs/pilirev-ui-refactor.md)。
 
 ## 下载
 
@@ -29,7 +29,7 @@ PiliPlus MIUIX 基于开源项目 [PiliPlus](https://github.com/bggRGjQaUbCoE/Pi
 
 下载后可通过发布页的 `SHA256SUMS.txt` 校验文件完整性。应用包名为 `io.piliplus.miuix`，可与原版共存；覆盖安装还要求签名一致。建议先备份设置，勿将 Beta 当作唯一可用版本。
 
-## 核心特性
+## 现有功能（迁移期间保留）
 
 - **液态玻璃**：GPU 边缘高光、毛玻璃悬浮底栏、弹窗和连续圆角。
 - **物理动效**：弹性页面转场、跟手侧滑返回、液态标签切换与视频封面转场。
@@ -71,7 +71,7 @@ flutter test --no-pub
 flutter build apk --release --split-per-abi --no-pub
 ```
 
-Linux 测试依赖及正式版本生成步骤见 [Build 工作流](.github/workflows/build.yml)。主分支推送及 PR 会触发质量检查，正式发布需完成构建和测试。源码仍保留历史版本号 `2.2.1-beta1`，不代表有对应公开发布。
+Linux 测试依赖及正式版本生成步骤见 [Build 工作流](.github/workflows/build.yml)。主分支推送及 PR 会触发质量检查，正式发布需完成构建和测试。源码暂保留历史版本号 `2.2.1-beta1`，不代表存在对应公开发布。
 
 ## 致谢与声明
 

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -44,6 +45,7 @@ class MemberFavItem extends StatelessWidget {
                 src: item.cover,
                 width: 160,
                 height: 100,
+                borderRadius: RevTokens.coverCorners,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -56,7 +58,7 @@ class MemberFavItem extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 6),
                     Text(
                       '${item.count}个内容 · ${item.isPublic == 1 ? '私密' : '公开'}',
                       style: TextStyle(

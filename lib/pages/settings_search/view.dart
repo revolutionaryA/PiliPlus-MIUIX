@@ -1,9 +1,12 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/pages/search/controller.dart' show DebounceStreamState;
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/setting_registry.dart';
+import 'package:PiliPlus/pages/setting/setting_labels.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,10 +21,11 @@ class SettingsSearchPage extends StatefulWidget {
 class _SettingsSearchPageState
     extends DebounceStreamState<SettingsSearchPage, String> {
   final _textEditingController = TextEditingController();
+  final _focusNode = FocusNode();
   final RxList<SettingsModel> _list = <SettingsModel>[].obs;
   final RxString _query = ''.obs;
-  late final List<SettingsModel> _settings =
-      SettingRegistry.allSearchableSettings;
+  late final _entries = SettingRegistry.index;
+  late final _paths = {for (final entry in _entries) entry.item: entry.path};
 
   @override
   void onValueChanged(String value) {
@@ -32,19 +36,21 @@ class _SettingsSearchPageState
     if (trimmed.isEmpty) {
       _list.clear();
     } else {
-      _list.value = _settings
-          .where(
-            (item) =>
-                item.effectiveTitle.toLowerCase().contains(trimmed) ||
-                item.aliases.contains(trimmed) ||
-                item.effectiveSubtitle?.toLowerCase().contains(trimmed) == true,
-          )
-          .toList();
+      _list.value = _entries.where((entry) {
+        final item = entry.item;
+        final needle = SettingLabels.normalize(trimmed);
+        final source = SettingLabels.normalize(
+            '${item.displayTitle} ${item.effectiveTitle} ${item.aliases} '
+            '${SettingLabels.keywords(item.effectiveTitle)} ${entry.path} '
+            '${item.effectiveSubtitle ?? ''}');
+        return needle.isNotEmpty && source.contains(needle);
+      }).map((entry) => entry.item).toList();
     }
   }
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _textEditingController.dispose();
     _query.close();
     _list.close();
@@ -59,78 +65,20 @@ class _SettingsSearchPageState
       appBar: AppBar(
         backgroundColor: miuix.surface,
         surfaceTintColor: Colors.transparent,
-        leading: MiuixIconButton(
-          onPressed: Get.back,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 19,
-            color: miuix.onSurface,
-          ),
-        ),
-        titleSpacing: 0,
+        leading: const RevBackButton(),
+        titleSpacing: 4,
         title: Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: SizedBox(
-            height: 38,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: miuix.secondaryContainer,
-                shape: const RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(13)),
-                ),
-              ),
-              child: TextField(
-                autofocus: true,
-                controller: _textEditingController,
-                textAlignVertical: TextAlignVertical.center,
-                style: TextStyle(fontSize: 15, color: miuix.onSurface),
-                onChanged: ctr!.add,
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: false,
-                  hintText: '搜索设置',
-                  hintStyle: TextStyle(
-                    fontSize: 14.5,
-                    color: miuix.onSurfaceVariantSummary,
-                  ),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.only(left: 12, right: 6),
-                    child: MiuixIcon(
-                      vector: MiuixIcons.basic.search,
-                      size: 16,
-                      tint: miuix.onSurfaceVariantSummary,
-                    ),
-                  ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 34,
-                    minHeight: 34,
-                  ),
-                  suffixIcon: Obx(
-                    () => _query.value.isEmpty
-                        ? const SizedBox.shrink()
-                        : MiuixIconButton(
-                            onPressed: () {
-                              _textEditingController.clear();
-                              ctr?.add('');
-                              _query.value = '';
-                              _list.clear();
-                            },
-                            minWidth: 32,
-                            minHeight: 32,
-                            child: Icon(
-                              Icons.cancel_rounded,
-                              size: 17,
-                              color: miuix.onSurfaceVariantActions,
-                            ),
-                          ),
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                ),
-              ),
-            ),
+          padding: const EdgeInsets.only(right: 12),
+          child: RevSearchField(
+            controller: _textEditingController,
+            focusNode: _focusNode,
+            hint: '搜索设置',
+            onChanged: ctr!.add,
+            onSubmit: () => onValueChanged(_textEditingController.text),
+            onClear: () {
+              _textEditingController.clear();
+              onValueChanged('');
+            },
           ),
         ),
       ),
@@ -145,7 +93,17 @@ class _SettingsSearchPageState
               ViewSliverSafeArea.bottom(
                 sliver: Obx(() {
                   if (_query.value.isEmpty) {
-                    return const SliverToBoxAdapter(child: SizedBox.shrink());
+                    return SliverToBoxAdapter(child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Wrap(spacing: 8, runSpacing: 6, children: [
+                        for (final term in ['画质', '小窗', '手势', '字幕', '动画', '震动'])
+                          ActionChip(label: Text(term), onPressed: () {
+                            _textEditingController.text = term;
+                            _focusNode.unfocus();
+                            onValueChanged(term);
+                          }),
+                      ]),
+                    ));
                   }
                   if (_list.isEmpty) {
                     return SliverFillRemaining(
@@ -164,10 +122,19 @@ class _SettingsSearchPageState
                   return SliverPadding(
                     padding: const EdgeInsets.only(top: 12, bottom: 24),
                     sliver: SliverToBoxAdapter(
-                      child: MiuixGroupedCard(
+                      child: RevSettingsGroup(
                         dividerIndent: 16,
                         children: [
-                          for (final item in _list) item.widget,
+                          for (final item in _list)
+                            Column(
+                              key: ValueKey(item.effectiveTitle),
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                RevSettingsHeading(_paths[item] ?? '',
+                                  padding: const EdgeInsets.fromLTRB(15, 10, 15, 0)),
+                                item.widget,
+                              ],
+                            ),
                         ],
                       ),
                     ),

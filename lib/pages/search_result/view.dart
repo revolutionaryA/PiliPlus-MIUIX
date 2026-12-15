@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -66,16 +68,13 @@ class _SearchResultPageState extends State<SearchResultPage>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
-        shape: Border(
-          bottom: BorderSide(
-            color: theme.dividerColor.withValues(alpha: 0.08),
-            width: 1,
-          ),
-        ),
-        title: GestureDetector(
+        leading: const RevBackButton(),
+        toolbarHeight: 56,
+        titleSpacing: 4,
+        title: RevSearchTrigger(
+          label: _searchResultController.keyword,
           onTap: () {
             if (_isFromSearch) {
               Get.back(result: true);
@@ -86,70 +85,26 @@ class _SearchResultPageState extends State<SearchResultPage>
               );
             }
           },
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox(
-            width: double.infinity,
-            child: Text(
-              _searchResultController.keyword,
-              style: theme.textTheme.titleMedium,
-              maxLines: 1,
-            ),
-          ),
         ),
       ),
       body: ViewSafeArea.horizontal(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TabBar(
-              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              splashFactory: NoSplash.splashFactory,
-              padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
+            Obx(() => RevChannelBar(
               controller: _tabController,
-              tabs: SearchType.actives
-                  .map(
-                    (item) => Obx(
-                      () {
-                        int count = _searchResultController.count[item.index];
-                        return Tab(
-                          text:
-                              '${item.label}${count != -1 ? ' ${count > 99 ? '99+' : count}' : ''}',
-                        );
-                      },
-                    ),
-                  )
-                  .toList(),
-              isScrollable: true,
-              indicatorWeight: 0,
-              indicatorPadding: const EdgeInsets.symmetric(
-                horizontal: 3,
-                vertical: 8,
-              ),
-              indicator: BoxDecoration(
-                color: theme.colorScheme.secondaryContainer,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: theme.colorScheme.onSecondaryContainer,
-              labelStyle:
-                  TabBarTheme.of(
-                    context,
-                  ).labelStyle?.copyWith(fontSize: 13) ??
-                  const TextStyle(fontSize: 13),
-              dividerColor: Colors.transparent,
-              dividerHeight: 0,
-              unselectedLabelColor: theme.colorScheme.outline,
-              tabAlignment: TabAlignment.start,
-              onTap: (index) {
-                if (!_tabController.indexIsChanging) {
-                  if (_searchResultController.toTopIndex.value == index) {
-                    _searchResultController.toTopIndex.refresh();
-                  } else {
-                    _searchResultController.toTopIndex.value = index;
-                  }
+              tabs: SearchType.actives.map((item) {
+                final count = _searchResultController.count[item.index];
+                return '${item.label}${count != -1 ? ' ${count > 99 ? '99+' : count}' : ''}';
+              }).toList(),
+              onReselect: (index) {
+                if (_searchResultController.toTopIndex.value == index) {
+                  _searchResultController.toTopIndex.refresh();
+                } else {
+                  _searchResultController.toTopIndex.value = index;
                 }
               },
-            ),
+            )),
             Expanded(
               child: tabBarView(
                 controller: _tabController,

@@ -1,6 +1,9 @@
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
-import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
@@ -8,7 +11,6 @@ import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/http/danmaku.dart';
 import 'package:PiliPlus/http/danmaku_block.dart';
 import 'package:PiliPlus/http/live.dart';
@@ -58,7 +60,6 @@ import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -260,43 +261,27 @@ class HeaderControlState extends State<HeaderControl>
     required VoidCallback onTap,
     bool selected = false,
   }) {
-    final miuix = MiuixTheme.of(context).colors;
-    final bgColor = selected
-        ? miuix.tertiaryContainer
-        : miuix.surfaceContainer;
-    final fgColor = selected ? miuix.primary : miuix.onSurfaceContainer;
+    final palette = RevPalette.of(context);
+    final fgColor = selected ? Theme.of(context).colorScheme.primary : palette.text;
     return Expanded(
-      child: MiuixPressable(
-        onPressed: onTap,
-        feedbackType: MiuixPressFeedbackType.sink,
-        sinkAmount: 0.95,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+      child: Material(
+        color: selected ? palette.selected : palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: RevTokens.surfaceCorners,
+          side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
         ),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: bgColor,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
-          ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 19, color: fgColor),
+                Icon(icon, size: 20, color: fgColor),
                 const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: fgColor,
-                  ),
-                ),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: fgColor)),
               ],
             ),
           ),
@@ -314,28 +299,24 @@ class HeaderControlState extends State<HeaderControl>
     VoidCallback? onClick,
     bool isDestructive = false,
   }) {
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixArrowPreference(
+    final scheme = ColorScheme.of(context);
+    return RevSettingsRow(
       title: title,
       summary: summary,
-      titleColor: isDestructive
-          ? MiuixBasicComponentColors(
-              color: miuix.error,
-              disabledColor: miuix.error.withValues(alpha: 0.4),
-            )
-          : null,
+      disclosure: onClick != null,
+      titleStyle: isDestructive ? TextStyle(color: scheme.error) : null,
       insideMargin: const EdgeInsets.symmetric(horizontal: 15, vertical: 9.5),
       endActions: [
         if (trailing != null)
           trailing
         else if (trailingText != null)
-          Text(
-            trailingText,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              color: miuix.onSurfaceVariantSummary,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 128),
+            child: Text(
+              trailingText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
             ),
           ),
       ],
@@ -348,7 +329,7 @@ class HeaderControlState extends State<HeaderControl>
     var showMoreTools = false;
     showBottomSheet_(
       (context, setState) {
-        final miuix = MiuixTheme.of(context).colors;
+        final scheme = ColorScheme.of(context);
         final canOnlyPlayAudio =
             (isFileSource &&
                 !(plPlayerController.dataSource as FileSource).isMp4) ||
@@ -426,7 +407,7 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   if (!isFileSource) ...[
                     _buildSheetRow(
@@ -480,7 +461,7 @@ class HeaderControlState extends State<HeaderControl>
                               text == null ? '已结束' : '剩余 $text',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: miuix.primary,
+                                color: scheme.primary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -492,7 +473,7 @@ class HeaderControlState extends State<HeaderControl>
                             '关闭',
                             style: TextStyle(
                               fontSize: 13,
-                              color: miuix.onSurfaceVariantSummary,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                     onClick: () {
@@ -503,7 +484,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
               ),
               const SizedBox(height: 10),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -551,7 +532,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
               ),
               const SizedBox(height: 10),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -611,7 +592,7 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   Obx(
                     () => _buildSheetRow(
@@ -691,7 +672,7 @@ class HeaderControlState extends State<HeaderControl>
               ),
               if (!isFileSource) ...[
                 const SizedBox(height: 10),
-                MiuixGroupedCard(
+                RevSettingsGroup(
                   children: [
                     _buildSheetRow(
                       context: context,
@@ -745,7 +726,7 @@ class HeaderControlState extends State<HeaderControl>
                 ),
               ],
               const SizedBox(height: 10),
-              MiuixGroupedCard(
+              RevSettingsGroup(
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -856,93 +837,75 @@ class HeaderControlState extends State<HeaderControl>
           );
         }
 
-        final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+        final palette = RevPalette.of(context);
         return Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-          child: MiuixLiquidRimOverlay(
-            cornerRadius: 22,
-            intensity: isDark ? 1.0 : 0.8,
-            child: ClipPath(
-              clipper: const ShapeBorderClipper(
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(22)),
-                ),
-              ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: Material(
-                  color: miuix.surface.withValues(
-                    alpha: isDark ? 0.88 : 0.93,
+          padding: const EdgeInsets.all(10),
+          child: Material(
+            color: palette.background,
+            clipBehavior: Clip.antiAlias,
+            shape: const RoundedRectangleBorder(
+              borderRadius: RevTokens.surfaceCorners,
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: scheme.outlineVariant.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: miuix.outline.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(2),
+                ),
+                if (showMoreTools)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+                    child: Row(
+                      children: [
+                        RevIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          label: '返回',
+                          onPressed: () => setState(() => showMoreTools = false),
                         ),
-                      ),
-                      if (showMoreTools)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-                          child: Row(
-                            children: [
-                              MiuixIconButton(
-                                minWidth: 32,
-                                minHeight: 32,
-                                onPressed: () =>
-                                    setState(() => showMoreTools = false),
-                                child: Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 16,
-                                  color: miuix.onSurface,
-                                ),
-                              ),
-                              Text(
-                                '更多工具',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: miuix.onSurface,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          '更多工具',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurface,
                           ),
-                        )
-                      else
-                        const SizedBox(height: 8),
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 300),
-                          switchInCurve: MiuixSpringCurve.fluid,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            final isMore =
-                                child.key == const ValueKey('more');
-                            final beginX = isMore ? 0.08 : -0.08;
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: Offset(beginX, 0),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: showMoreTools
-                              ? buildMoreToolsContent()
-                              : buildPrimaryContent(),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  )
+                else
+                  const SizedBox(height: 8),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.duration(240),
+                    switchInCurve: AppMotion.curve(MiuixSpringCurve.fluid),
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      final isMore =
+                          child.key == const ValueKey('more');
+                      final beginX = isMore ? 0.08 : -0.08;
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: Offset(beginX, 0),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: showMoreTools
+                        ? buildMoreToolsContent()
+                        : buildPrimaryContent(),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         );
@@ -1069,8 +1032,8 @@ class HeaderControlState extends State<HeaderControl>
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
@@ -1131,6 +1094,8 @@ class HeaderControlState extends State<HeaderControl>
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
                       ),
+                      selected: isCurr,
+                      selectedTileColor: RevPalette.of(context).selected,
                       title: Text(item.newDesc!),
                       trailing: isCurr
                           ? Icon(
@@ -1163,8 +1128,8 @@ class HeaderControlState extends State<HeaderControl>
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(
@@ -1494,8 +1459,8 @@ class HeaderControlState extends State<HeaderControl>
           padding: const EdgeInsets.all(12),
           child: Material(
             clipBehavior: Clip.hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: RevPalette.of(context).surface,
+            borderRadius: RevTokens.surfaceCorners,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: SliderTheme(
@@ -1659,8 +1624,8 @@ class HeaderControlState extends State<HeaderControl>
       return Container(
         margin: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          color: RevPalette.of(context).surface,
+          borderRadius: RevTokens.surfaceCorners,
         ),
         child: Column(
           children: [
@@ -1790,7 +1755,7 @@ class HeaderControlState extends State<HeaderControl>
   late final isFileSource = videoDetailCtr.isFileSource;
 
   static const btnWidth = 42.0;
-  static const btnHeight = 34.0;
+  static const btnHeight = 38.0;
   static const btnStyle = ButtonStyle(padding: WidgetStatePropertyAll(.zero));
 
   Widget _titleBuilder() {
@@ -1838,8 +1803,8 @@ class HeaderControlState extends State<HeaderControl>
             tooltip: '返回',
             style: btnStyle,
             icon: const Icon(
-              FontAwesomeIcons.arrowLeft,
-              size: 15,
+              Icons.arrow_back_rounded,
+              size: 20,
               color: Colors.white,
             ),
             onPressed: () =>
@@ -1854,8 +1819,8 @@ class HeaderControlState extends State<HeaderControl>
               tooltip: '返回主页',
               style: btnStyle,
               icon: const Icon(
-                FontAwesomeIcons.house,
-                size: 15,
+                Icons.home_outlined,
+                size: 20,
                 color: Colors.white,
               ),
               onPressed: plPlayerController.onCloseAll,
@@ -1991,10 +1956,10 @@ class HeaderControlState extends State<HeaderControl>
             () => ActionItem(
               expand: false,
               icon: const Icon(
-                FontAwesomeIcons.thumbsUp,
+                Icons.thumb_up_outlined,
                 color: Colors.white,
               ),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              selectIcon: const Icon(Icons.thumb_up_rounded),
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               animation: introController.tripleAnimation,
@@ -2037,10 +2002,10 @@ class HeaderControlState extends State<HeaderControl>
               expand: false,
               animation: introController.tripleAnimation,
               icon: const Icon(
-                FontAwesomeIcons.star,
+                Icons.star_border_rounded,
                 color: Colors.white,
               ),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              selectIcon: const Icon(Icons.star_rounded),
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -2068,7 +2033,7 @@ class HeaderControlState extends State<HeaderControl>
           child: ActionItem(
             expand: false,
             icon: const Icon(
-              FontAwesomeIcons.shareFromSquare,
+              Icons.ios_share_rounded,
               color: Colors.white,
             ),
             onTap: () => introController.actionShareVideo(context),
@@ -2104,12 +2069,12 @@ class HeaderControlState extends State<HeaderControl>
     }
 
     return Padding(
-      padding: const .symmetric(vertical: 12),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: HeaderLayout(
-        leading: _buildLeading(),
+        leading: RevPlayerPill(child: _buildLeading()),
         title: title,
         subtitle: subtitle,
-        actions: _buildActions(),
+        actions: RevPlayerPill(child: _buildActions()),
         subactions: showFSActionItem ? _buildSubactions() : null,
       ),
     );

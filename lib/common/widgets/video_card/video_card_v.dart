@@ -1,8 +1,10 @@
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
-import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/home/rcmd/result.dart';
@@ -15,7 +17,6 @@ import 'package:PiliPlus/utils/extension/dimension_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,26 +107,22 @@ class VideoCardV extends StatelessWidget {
     final hasDuration = videoItem.duration > 0;
     final showScrim = (viewCount != null && viewCount > 0) || hasDuration;
 
-    Widget card = MiuixCard(
-      cornerRadius: 16,
-      onPressed: () => onPushDetail(flight),
-      onLongPress: onLongPress,
-      feedbackType: MiuixPressFeedbackType.sink,
-      sinkAmount: 0.968,
-      child: Column(
+    Widget card = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: RevTokens.coverCorners,
+        onTap: () => onPushDetail(flight),
+        onLongPress: onLongPress,
+        child: Column(
         crossAxisAlignment: .start,
         children: [
-          Stack(
+          ClipRRect(
+            borderRadius: RevTokens.coverCorners,
+            child: Stack(
             children: [
               AspectRatio(
                 aspectRatio: Style.aspectRatio,
-                child: CoverFlight.source(
-                  flight,
-                  NetworkImgLayer.adaptive(
-                    src: videoItem.cover,
-                    borderRadius: const .vertical(top: .circular(16)),
-                  ),
-                ),
+                child: CoverFlight.poster(videoItem.cover),
               ),
               if (showScrim)
                 Positioned(
@@ -146,7 +143,7 @@ class VideoCardV extends StatelessWidget {
                         children: [
                           if (viewCount != null && viewCount > 0) ...[
                             const Icon(
-                              Icons.play_arrow_rounded,
+                              RevIcons.play,
                               size: 13,
                               color: Colors.white,
                             ),
@@ -178,16 +175,17 @@ class VideoCardV extends StatelessWidget {
                   ),
                 ),
             ],
+            ),
           ),
           content(context),
         ],
+        ),
       ),
     );
     return RepaintBoundary(child: card);
   }
 
   Widget content(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
     final dateText = videoItem is RcmdVideoItemModel
         ? DateFormatUtils.dateFormat(
             videoItem.pubdate,
@@ -201,21 +199,16 @@ class VideoCardV extends StatelessWidget {
 
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
         child: Column(
           crossAxisAlignment: .start,
           children: [
-            Expanded(
+            Flexible(
               child: Text(
                 videoItem.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.3,
-                  fontWeight: FontWeight.w500,
-                  color: miuix.onSurfaceContainer,
-                ),
+                style: RevMediaText.title(context),
               ),
             ),
             const SizedBox(height: 4),
@@ -251,11 +244,7 @@ class VideoCardV extends StatelessWidget {
                     maxLines: 1,
                     overflow: .ellipsis,
                     semanticsLabel: 'UP：${videoItem.owner.name}',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.2,
-                      color: miuix.onSurfaceVariantSummary,
-                    ),
+                    style: RevMediaText.meta(context),
                   ),
                 ),
               ],

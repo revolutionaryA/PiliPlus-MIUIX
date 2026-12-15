@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/router/motion_route.dart';
@@ -8,6 +10,7 @@ import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/about/view.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/setting/common_setting.dart';
+import 'package:PiliPlus/pages/setting/quick_settings.dart';
 import 'package:PiliPlus/pages/setting/setting_layout.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
@@ -95,7 +98,7 @@ class _SettingPageState extends State<SettingPage> {
     final miuix = MiuixTheme.of(context).colors;
 
     if (_isPortrait) {
-      return MiuixSliverPage(
+      return RevSettingsPage(
         title: '设置',
         onBack: Get.back,
         slivers: [
@@ -115,14 +118,7 @@ class _SettingPageState extends State<SettingPage> {
       backgroundColor: miuix.surface,
       appBar: AppBar(
         backgroundColor: miuix.surface,
-        leading: MiuixIconButton(
-          onPressed: Get.back,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 19,
-            color: miuix.onSurface,
-          ),
-        ),
+        leading: const RevBackButton(),
         title: Text(_type.title),
       ),
       body: ViewSafeArea.horizontal(
@@ -168,16 +164,10 @@ class _SettingPageState extends State<SettingPage> {
   Widget _buildPreferenceItem(_SettingsModel item) {
     final selected = !_isPortrait && item.type == _type;
     final miuix = MiuixTheme.of(context).colors;
-    final pref = MiuixArrowPreference(
+    final pref = RevSettingsRow(
       title: item.type.title,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 9.5),
-      startAction: MiuixIconBadge(
-        icon: item.icon,
-        color: miuix.primaryVariant,
-        size: 28,
-        iconSize: 16,
-        cornerRadius: 7.5,
-      ),
+      startAction: IconTheme.merge(data: IconThemeData(size: 22, color: miuix.onSurface), child: item.icon),
+      disclosure: true,
       onClick: () => _toPage(item.type),
     );
     if (!selected) return pref;
@@ -190,34 +180,26 @@ class _SettingPageState extends State<SettingPage> {
   List<Widget> _buildGroupedSections() {
     final miuix = MiuixTheme.of(context).colors;
     return [
+      QuickSettings(compact: !_isPortrait),
       const SizedBox(height: 10),
-      MiuixGroupedCard(
+      RevSettingsGroup(
         dividerIndent: 54,
         children: _coreItems.map(_buildPreferenceItem).toList(),
       ),
       const SizedBox(height: 14),
-      MiuixGroupedCard(
+      RevSettingsGroup(
         dividerIndent: 54,
         children: _contentSystemItems.map(_buildPreferenceItem).toList(),
       ),
       const SizedBox(height: 14),
-      MiuixGroupedCard(
+      RevSettingsGroup(
         dividerIndent: 54,
         children: [
           _buildPreferenceItem(_webdavItem),
-          MiuixArrowPreference(
+          RevSettingsRow(
             title: '切换账号',
-            insideMargin: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 9.5,
-            ),
-            startAction: MiuixIconBadge(
-              icon: const Icon(Icons.switch_account_outlined),
-              color: miuix.primaryVariant,
-              size: 28,
-              iconSize: 16,
-              cornerRadius: 7.5,
-            ),
+            disclosure: true,
+            startAction: Icon(Icons.switch_account_outlined, size: 22, color: miuix.onSurface),
             onClick: () => LoginPageController.switchAccountDialog(context),
           ),
           _buildPreferenceItem(_aboutItem),
@@ -228,25 +210,13 @@ class _SettingPageState extends State<SettingPage> {
             ? const SizedBox.shrink()
             : Padding(
                 padding: const EdgeInsets.only(top: 20),
-                child: MiuixGroupedCard(
+                child: RevSettingsGroup(
                   children: [
-                    MiuixArrowPreference(
+                    RevSettingsRow(
                       title: '退出登录',
-                      insideMargin: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9.5,
-                      ),
-                      titleColor: MiuixBasicComponentColors(
-                        color: miuix.error,
-                        disabledColor: miuix.error.withValues(alpha: 0.4),
-                      ),
-                      startAction: MiuixIconBadge(
-                        icon: const Icon(Icons.logout_rounded),
-                        color: miuix.error,
-                        size: 28,
-                        iconSize: 16,
-                        cornerRadius: 7.5,
-                      ),
+                      disclosure: true,
+                      titleStyle: TextStyle(color: miuix.error),
+                      startAction: Icon(Icons.logout_rounded, size: 22, color: miuix.error),
                       onClick: () => _logoutDialog(context),
                     ),
                   ],
@@ -333,46 +303,8 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
-  Widget _buildSearchItem() {
-    final miuix = MiuixTheme.of(context).colors;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
-      child: MiuixPressable(
-        onPressed: () => Get.toNamed('/settingsSearch'),
-        feedbackType: MiuixPressFeedbackType.sink,
-        sinkAmount: 0.985,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(22)),
-        ),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: miuix.secondaryContainer,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(22)),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-            child: Row(
-              children: [
-                MiuixIcon(
-                  vector: MiuixIcons.basic.search,
-                  size: 16,
-                  tint: miuix.onSurfaceVariantSummary,
-                ),
-                const SizedBox(width: 7),
-                Text(
-                  '搜索',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    color: miuix.onSurfaceVariantSummary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSearchItem() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+    child: RevSearchTrigger(label: '搜索设置', onTap: () => Get.toNamed('/settingsSearch')),
+  );
 }

@@ -1,3 +1,6 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 
 import 'dart:convert';
@@ -19,7 +22,6 @@ import 'package:PiliPlus/utils/em.dart' show Em;
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/utils.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +35,8 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final _tag = Utils.generateRandomString(6);
   late final SSearchController _searchController;
+  // Keep the editable subtree alive when Hero swaps in its placeholder.
+  final _fieldKey = GlobalKey();
   late ThemeData theme;
   late bool isPortrait;
 
@@ -90,96 +94,51 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   PreferredSizeWidget get _buildAppBar {
-    final miuix = MiuixTheme.of(context).colors;
+    final palette = RevPalette.of(context);
+    final keyword = _searchController.hintText;
+    final hint = keyword == null || keyword.trim().isEmpty ? '搜索视频' : keyword;
     return AppBar(
-      titleSpacing: 0,
+      toolbarHeight: 56,
+      leading: Padding(
+        padding: const EdgeInsets.all(4),
+        child: RevIconButton(
+          icon: RevIcons.back,
+          label: '返回',
+          onPressed: () => Get.back(),
+        ),
+      ),
+      titleSpacing: 4,
       actions: [
         Obx(
           () => _searchController.showUidBtn.value
-              ? MiuixIconButton(
+              ? IconButton(
+                  tooltip: '访问用户',
                   onPressed: () => Get.toNamed(
                     '/member?mid=${_searchController.controller.text}',
                   ),
-                  child: const Icon(Icons.person_outline, size: 20),
+                  icon: const Icon(RevIcons.person, size: 22),
                 )
               : const SizedBox.shrink(),
         ),
         Padding(
-          padding: const EdgeInsets.only(right: 10, left: 2),
-          child: MiuixPressable(
+          padding: const EdgeInsets.only(right: 8, left: 4),
+          child: TextButton(
             onPressed: _searchController.submit,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: Text(
-                '搜索',
-                style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                  color: miuix.primaryVariant,
-                ),
-              ),
-            ),
+            style: TextButton.styleFrom(foregroundColor: palette.text),
+            child: const Text('搜索'),
           ),
         ),
       ],
       title: SearchFieldFlight(
-        child: SizedBox(
-          height: 40,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: miuix.secondaryContainer,
-              shape: const StadiumBorder(),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                MiuixIcon(
-                  vector: MiuixIcons.basic.search,
-                  size: 17,
-                  tint: miuix.onSurfaceVariantActions,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    autofocus: true,
-                    focusNode: _searchController.searchFocusNode,
-                    controller: _searchController.controller,
-                    textInputAction: TextInputAction.search,
-                    onChanged: _searchController.onChange,
-                    style: TextStyle(fontSize: 15, color: miuix.onSurface),
-                    decoration: InputDecoration(
-                      filled: false,
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      hintText: _searchController.hintText ?? '搜索',
-                      hintStyle: TextStyle(
-                        fontSize: 15,
-                        color: miuix.onSurfaceVariantSummary,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                    onSubmitted: (value) => _searchController.submit(),
-                  ),
-                ),
-                MiuixIconButton(
-                  minWidth: 32,
-                  minHeight: 32,
-                  onPressed: _searchController.onClear,
-                  child: Icon(
-                    Icons.close_rounded,
-                    size: 18,
-                    color: miuix.onSurfaceVariantActions,
-                  ),
-                ),
-                const SizedBox(width: 4),
-              ],
-            ),
-          ),
+        label: hint,
+        child: RevSearchField(
+          key: _fieldKey,
+          controller: _searchController.controller,
+          focusNode: _searchController.searchFocusNode,
+          hint: hint,
+          onChanged: _searchController.onChange,
+          onSubmit: _searchController.submit,
+          onClear: _searchController.onClear,
         ),
       ),
     );
@@ -239,7 +198,7 @@ class _SearchPageState extends State<SearchPage> {
       strutStyle: const StrutStyle(leading: 0, height: 1),
       style: theme.textTheme.titleMedium!.copyWith(
         height: 1,
-        fontWeight: .bold,
+        fontWeight: FontWeight.w600,
       ),
     );
     final outline = theme.colorScheme.outline;
@@ -314,7 +273,7 @@ class _SearchPageState extends State<SearchPage> {
                         ? _searchController.queryTrendingList
                         : _searchController.queryRecommendList,
                     icon: Icon(
-                      Icons.refresh_outlined,
+                      RevIcons.refresh,
                       size: 18,
                       color: secondary,
                     ),
@@ -341,7 +300,7 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
-  late final mainAxisExtent = 16 + MediaQuery.textScalerOf(context).scale(14);
+  double get mainAxisExtent => 16 + MediaQuery.textScalerOf(context).scale(14);
   Widget get _buildHistory {
     return Obx(
       () {
@@ -373,7 +332,7 @@ class _SearchPageState extends State<SearchPage> {
                         strutStyle: const StrutStyle(leading: 0, height: 1),
                         style: theme.textTheme.titleMedium!.copyWith(
                           height: 1,
-                          fontWeight: .bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -422,7 +381,7 @@ class _SearchPageState extends State<SearchPage> {
                       maxLines: 1,
                       fontSize: 14,
                       overflow: .ellipsis,
-                      padding: const .fromLTRB(11, 8, 11, 0),
+                      padding: const .symmetric(horizontal: 12, vertical: 7),
                     ),
                   ),
                 ),
@@ -443,7 +402,7 @@ class _SearchPageState extends State<SearchPage> {
         icon: DisabledIcon(
           disable: !enable,
           child: Icon(
-            Icons.history,
+            RevIcons.history,
             color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
           ),
         ),

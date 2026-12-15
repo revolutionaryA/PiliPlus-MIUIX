@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -70,6 +71,7 @@ class HistoryItem extends StatelessWidget {
                         NetworkImgLayer(
                           width: 160,
                           height: 100,
+                          borderRadius: RevTokens.coverCorners,
                           src: item.cover?.isNotEmpty == true
                               ? item.cover
                               : item.covers?.firstOrNull ?? '',
@@ -170,10 +172,9 @@ class HistoryItem extends StatelessWidget {
         children: [
           Text(
             item.title!,
-            style: TextStyle(
-              fontSize: theme.textTheme.bodyMedium!.fontSize,
-              height: 1.42,
-              letterSpacing: 0.3,
+            style: const TextStyle(
+              fontSize: RevTokens.videoTitleSize,
+              height: RevTokens.videoTitleHeight,
             ),
             maxLines: item.videos! > 1 ? 1 : 2,
             overflow: TextOverflow.ellipsis,
@@ -189,7 +190,7 @@ class HistoryItem extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-          const Spacer(),
+          const SizedBox(height: 5),
           if (item.authorName?.isNotEmpty == true)
             Text(
               item.authorName!,

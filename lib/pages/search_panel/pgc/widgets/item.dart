@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -46,6 +47,7 @@ class SearchPgcItem extends StatelessWidget {
                     width: 111,
                     height: 148,
                     src: item.cover,
+                    borderRadius: RevTokens.coverCorners,
                   ),
                   PBadge(
                     text: item.seasonTypeName,

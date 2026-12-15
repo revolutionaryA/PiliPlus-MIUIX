@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/motion/rev_motion.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/app_performance.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
@@ -8,38 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Controls minimalist iOS row styling inside settings pages: hides redundant
-/// per-row icons and collapses noisy subtitles into single-line iOS value rows.
-class MinimalistSettingScope extends InheritedWidget {
-  const MinimalistSettingScope({
-    super.key,
-    required this.hideLeadingIcons,
-    this.compactIosRows = true,
-    required super.child,
-  });
-
-  final bool hideLeadingIcons;
-  final bool compactIosRows;
-
-  static bool shouldHideLeadingIcons(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
-            ?.hideLeadingIcons ??
-        false;
-  }
-
-  static bool isCompactIos(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
-            ?.compactIosRows ??
-        false;
-  }
-
-  @override
-  bool updateShouldNotify(MinimalistSettingScope oldWidget) =>
-      hideLeadingIcons != oldWidget.hideLeadingIcons ||
-      compactIosRows != oldWidget.compactIosRows;
-}
+export 'package:PiliPlus/common/widgets/rev/rev_settings.dart' show MinimalistSettingScope;
 
 /// Single-pass iOS × MIUIX large-title sliver navigation bar.
 ///
@@ -658,221 +629,11 @@ class MiuixTabBarBridge extends StatelessWidget {
 
 /// Reusable minimalist iOS × MIUIX Liquid Glass dialog shell with Folme spring
 /// entrance, 26dp continuous superellipse corners, and GPU Fresnel specular rim.
-class MiuixDialogShell extends StatelessWidget {
-  const MiuixDialogShell({
-    super.key,
-    this.title,
-    this.titleWidget,
-    this.summary,
-    this.content,
-    this.contentPadding = const EdgeInsets.only(top: 12),
-    this.actions,
-    this.maxWidth = 380,
-  });
-
-  final String? title;
-  final Widget? titleWidget;
-  final String? summary;
-  final Widget? content;
-  final EdgeInsetsGeometry contentPadding;
-  final List<Widget>? actions;
-  final double maxWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = MiuixTheme.of(context);
-    final colors = theme.colors;
-    final isDark = theme.brightness == Brightness.dark;
-
-    return MiuixSpringDialogEntrance(
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(30)),
-              ),
-              shadows: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.08),
-                  blurRadius: 32,
-                  spreadRadius: -4,
-                  offset: const Offset(0, 14),
-                ),
-              ],
-            ),
-            child: MiuixLiquidRimOverlay(
-              cornerRadius: 30,
-              intensity: 0.12,
-              child: ClipPath(
-                clipper: const ShapeBorderClipper(
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(30)),
-                  ),
-                ),
-                child: BackdropFilter(
-                  enabled: AppPerformance.useBlur,
-                  filter: ImageFilter.blur(
-                    sigmaX: AppPerformance.blur(14),
-                    sigmaY: AppPerformance.blur(14),
-                  ),
-                  child: Material(
-                    color: AppPerformance.tint(colors.background.withValues(
-                      alpha: isDark ? 0.86 : 0.92,
-                    )),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (title != null)
-                            Text(
-                              title!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                                color: colors.onBackground,
-                              ),
-                            )
-                          else if (titleWidget != null)
-                            DefaultTextStyle.merge(
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
-                                color: colors.onBackground,
-                              ),
-                              child: titleWidget!,
-                            ),
-                          if (summary != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              summary!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                color: colors.onSurfaceVariantSummary,
-                                height: 1.45,
-                              ),
-                            ),
-                          ],
-                          if (content != null)
-                            Flexible(
-                              child: Padding(
-                                padding: contentPadding,
-                                child: content,
-                              ),
-                            ),
-                          if (actions != null && actions!.isNotEmpty) ...[
-                            const SizedBox(height: 18),
-                            Row(
-                              children: [
-                                for (int i = 0; i < actions!.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 10),
-                                  Expanded(child: actions![i]),
-                                ],
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Primary (filled accent) squircle button for dialogs and forms.
-class MiuixDialogPrimaryButton extends StatelessWidget {
-  const MiuixDialogPrimaryButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-    this.isDestructive = false,
-  });
-
-  final String text;
-  final VoidCallback? onPressed;
-  final bool isDestructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    final colors = isDestructive
-        ? MiuixButtonColors(
-            color: miuix.error,
-            disabledColor: miuix.error.withValues(alpha: 0.4),
-            contentColor: miuix.onError,
-            disabledContentColor: miuix.onError.withValues(alpha: 0.6),
-          )
-        : MiuixButtonDefaults.buttonColorsPrimary(context);
-    return MiuixTextButton(
-      text,
-      onPressed: onPressed,
-      colors: colors,
-      cornerRadius: 14,
-      minHeight: 44,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      textStyle: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-}
-
-/// Secondary (neutral fill) squircle button for dialogs and forms.
-class MiuixDialogSecondaryButton extends StatelessWidget {
-  const MiuixDialogSecondaryButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-    this.textColor,
-  });
-
-  final String text;
-  final VoidCallback? onPressed;
-  final Color? textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final defaults = MiuixButtonDefaults.buttonColors(context);
-    final colors = textColor == null
-        ? defaults
-        : MiuixButtonColors(
-            color: defaults.color,
-            disabledColor: defaults.disabledColor,
-            contentColor: textColor!,
-            disabledContentColor: defaults.disabledContentColor,
-          );
-    return MiuixTextButton(
-      text,
-      onPressed: onPressed,
-      colors: colors,
-      cornerRadius: 14,
-      minHeight: 44,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      textStyle: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
-      ),
-    );
-  }
-}
+// Transitional aliases: keep specialized callers source-compatible while the
+// actual implementation lives entirely in the Rev component layer.
+typedef MiuixDialogShell = RevDialogShell;
+typedef MiuixDialogPrimaryButton = RevDialogPrimaryButton;
+typedef MiuixDialogSecondaryButton = RevDialogSecondaryButton;
 
 /// Calm iOS-style explanatory footnote rendered beneath a grouped settings card.
 class MiuixSectionFooter extends StatelessWidget {
@@ -1220,8 +981,10 @@ Future<void> showMiuixActionSheet({
 }) {
   final miuixTheme = MiuixTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<void>(
-    MiuixSpringSheetRoute<void>(
-      builder: (sheetContext) {
+    RevSurfaceRoute<void>(
+      kind: RevSurfaceKind.actionSheet,
+      reduceMotion: RevMotionPolicy.of(context).reduceMotion,
+      pageBuilder: (sheetContext, _, _) {
         return MiuixTheme(
           data: miuixTheme,
           child: _MiuixActionSheetBody(
@@ -1382,7 +1145,7 @@ class _MiuixActionSheetBody extends StatelessWidget {
           maxHeight: MediaQuery.sizeOf(context).height * 0.78,
         ),
         child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

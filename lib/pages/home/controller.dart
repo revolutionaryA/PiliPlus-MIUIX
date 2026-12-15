@@ -73,6 +73,7 @@ class HomeController extends GetxController
     tabController = TabController(
       initialIndex: max(0, this.tabs.indexOf(HomeTabType.rcmd)),
       length: this.tabs.length,
+      animationDuration: Duration.zero,
       vsync: this,
     );
   }

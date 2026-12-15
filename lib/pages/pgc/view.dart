@@ -212,7 +212,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       padding: const EdgeInsets.only(
         left: Style.safeSpace,
         right: Style.safeSpace,
-        bottom: 100,
+        bottom: 12,
       ),
       sliver: Obx(
         () => _buildRcmdBody(controller.loadingState.value),

@@ -83,9 +83,7 @@ void main() async {
     await AppPerformance.initialize(
       GStorage.setting.get(SettingBoxKey.performanceMode),
     );
-    if (AppPerformance.useRimShader) {
-      unawaited(MiuixLiquidGlassShader.preload());
-    }
+    // Compatibility glass widgets load their shader on demand; do not warm it at startup.
     // The old certificate bypass is no longer exposed in settings.
     // Do not retain a silently insecure configuration after upgrading.
     if (GStorage.setting.get(SettingBoxKey.badCertificateCallback) == true) {

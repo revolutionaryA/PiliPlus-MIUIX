@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -55,7 +56,6 @@ import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
@@ -464,7 +464,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '超分辨率',
             requestFocus: false,
             initialValue: type,
-            color: Colors.black.withValues(alpha: 0.8),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               return SuperResolutionType.values
                   .map(
@@ -563,7 +564,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '画面比例',
             requestFocus: false,
             initialValue: fit,
-            color: Colors.black.withValues(alpha: 0.8),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               return VideoFitType.values
                   .map(
@@ -603,7 +605,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               requestFocus: false,
               initialValue: videoDetailController.currLang.value,
               onSelected: videoDetailController.setLanguage,
-              color: Colors.black.withValues(alpha: 0.8),
+              color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
               itemBuilder: (context) => [
                 const PopupMenuItem<String>(
                   height: 35,
@@ -648,7 +651,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               tooltip: '字幕',
               requestFocus: false,
               initialValue: val,
-              color: Colors.black.withValues(alpha: 0.8),
+              color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
               itemBuilder: (context) {
                 return [
                   PopupMenuItem<int>(
@@ -713,7 +717,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '倍速（长按恢复 1.0X）',
             requestFocus: false,
             initialValue: plPlayerController.playbackSpeed,
-            color: Colors.black.withValues(alpha: 0.84),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               return plPlayerController.speedList
                   .map(
@@ -723,10 +728,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       value: speed,
                       onTap: () => plPlayerController.setPlaybackSpeed(speed),
                       child: Text(
-                        "${speed}X",
-                        style: const TextStyle(
-                          color: Colors.white,
+                        "${speed}×",
+                        style: TextStyle(
+                          color: speed == plPlayerController.playbackSpeed ? Colors.white : Colors.white70,
                           fontSize: 13,
+                          fontWeight: speed == plPlayerController.playbackSpeed ? FontWeight.w600 : FontWeight.w400,
                         ),
                         semanticsLabel: "$speed倍速",
                       ),
@@ -737,7 +743,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
-                "${plPlayerController.playbackSpeed}X",
+                "${plPlayerController.playbackSpeed}×",
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -758,7 +764,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             tooltip: '画质',
             requestFocus: false,
             initialValue: currentVideoQa.code,
-            color: Colors.black.withValues(alpha: 0.84),
+            color: RevPlayerStyle.menu,
+            shape: RevPlayerStyle.menuShape,
             itemBuilder: (context) {
               final videoInfo = videoDetailController.data;
               if (videoInfo.dash == null) return const [];
@@ -801,7 +808,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: Text(
                       item.newDesc ?? item.quality.toString(),
                       style: enabled
-                          ? const TextStyle(color: Colors.white, fontSize: 13)
+                          ? TextStyle(
+                              color: currentVideoQa.code == item.quality ? Colors.white : Colors.white70,
+                              fontWeight: currentVideoQa.code == item.quality ? FontWeight.w600 : FontWeight.w400,
+                              fontSize: 13,
+                            )
                           : const TextStyle(
                               color: Color(0x62FFFFFF),
                               fontSize: 13,
@@ -1320,9 +1331,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   @override
   Widget build(BuildContext context) {
     final isFullScreen = this.isFullScreen;
-    final primary = isFullScreen && colorScheme.isLight
-        ? colorScheme.inversePrimary
-        : colorScheme.primary;
+    const primary = Colors.white;
     late final thumbGlowColor = primary.withAlpha(80);
     late final bufferedBarColor = primary.withValues(alpha: 0.4);
     const TextStyle textStyle = TextStyle(
@@ -1626,15 +1635,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: FilledButton.tonal(
                       style: FilledButton.styleFrom(
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: colorScheme.secondaryContainer
-                            .withValues(alpha: 0.8),
+                        backgroundColor: RevPlayerStyle.menu,
+                        foregroundColor: Colors.white,
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.all(15),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(6),
-                          ),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: () async {
                         showRestoreScaleBtn.value = false;
@@ -1764,14 +1769,14 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FractionalTranslation(
-                  translation: const Offset(1, -0.4),
+                  translation: const Offset(0.5, -0.4),
                   child: Obx(
                     () => Offstage(
                       offstage: !plPlayerController.showControls.value,
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
-                          color: Color(0x45000000),
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          color: RevPlayerStyle.control,
+                          shape: BoxShape.circle,
                         ),
                         child: Obx(() {
                           final controlsLock =
@@ -1809,13 +1814,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 () => Align(
                   alignment: Alignment.centerRight,
                   child: FractionalTranslation(
-                    translation: const Offset(-1, -0.4),
+                    translation: const Offset(-0.5, -0.4),
                     child: Offstage(
                       offstage: !plPlayerController.showControls.value,
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
-                          color: Color(0x45000000),
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          color: RevPlayerStyle.control,
+                          shape: BoxShape.circle,
                         ),
                         child: ComBtn(
                           tooltip: '截图',
@@ -1908,7 +1913,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           Expanded(
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(begin: 0.0, end: 1.0),
-                              duration: const Duration(milliseconds: 500),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
                               builder: (context, value, child) => Opacity(
                                 opacity: value,
                                 child: child,
@@ -1929,7 +1937,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           Expanded(
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(begin: 0.0, end: 1.0),
-                              duration: const Duration(milliseconds: 500),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
                               builder: (context, value, child) => Opacity(
                                 opacity: value,
                                 child: child,

@@ -494,7 +494,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.preInitPlayer, defaultValue: false);
 
   static bool get mainTabBarView =>
-      _setting.get(SettingBoxKey.mainTabBarView, defaultValue: false);
+      _setting.get(SettingBoxKey.mainTabBarView, defaultValue: true);
 
   static bool get searchSuggestion =>
       _setting.get(SettingBoxKey.searchSuggestion, defaultValue: true);
@@ -776,7 +776,7 @@ abstract final class Pref {
       )];
 
   static bool get enableMYBar =>
-      _setting.get(SettingBoxKey.enableMYBar, defaultValue: true);
+      _setting.get(SettingBoxKey.enableMYBar, defaultValue: false);
 
   static Transition get pageTransition {
     final index = _setting.get(SettingBoxKey.pageTransition);
@@ -1075,7 +1075,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.saveReply, defaultValue: true);
 
   static bool get floatingNavBar =>
-      _setting.get(SettingBoxKey.floatingNavBar, defaultValue: false);
+      _setting.get(SettingBoxKey.floatingNavBar, defaultValue: true);
 
   static bool get removeSafeArea =>
       _setting.get(SettingBoxKey.removeSafeArea, defaultValue: false);

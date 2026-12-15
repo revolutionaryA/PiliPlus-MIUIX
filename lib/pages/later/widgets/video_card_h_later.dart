@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -59,6 +60,7 @@ class VideoCardHLater extends StatelessWidget {
                   NetworkImgLayer(
                     width: 160,
                     height: 100,
+                    borderRadius: RevTokens.coverCorners,
                     src: videoItem.pic,
                     isCacheWidth: videoItem.dimension?.isCacheWidth ?? true,
                   ),
@@ -97,10 +99,9 @@ class VideoCardHLater extends StatelessWidget {
                 ? [
                     Text(
                       videoItem.bangumi!.season!.title!,
-                      style: TextStyle(
-                        fontSize: theme.textTheme.bodyMedium!.fontSize,
-                        height: 1.42,
-                        letterSpacing: 0.3,
+                      style: const TextStyle(
+                        fontSize: RevTokens.videoTitleSize,
+                        height: RevTokens.videoTitleHeight,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -116,17 +117,16 @@ class VideoCardHLater extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 5),
                     stat,
                   ]
                 : [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         videoItem.title!,
-                        style: TextStyle(
-                          fontSize: theme.textTheme.bodyMedium!.fontSize,
-                          height: 1.42,
-                          letterSpacing: 0.3,
+                        style: const TextStyle(
+                          fontSize: RevTokens.videoTitleSize,
+                          height: RevTokens.videoTitleHeight,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

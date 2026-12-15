@@ -93,8 +93,8 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 640),
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-            color: theme.colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            color: theme.colorScheme.surfaceContainer,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -150,7 +150,10 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
           focusNode: focusNode,
           decoration: InputDecoration(
             hintText: widget.hint ?? "输入回复内容",
-            border: InputBorder.none,
+            border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(18)), borderSide: BorderSide.none),
+            focusedBorder: OutlineInputBorder(borderRadius: const BorderRadius.all(Radius.circular(18)), borderSide: BorderSide(color: theme.colorScheme.primary, width: 1)),
+            filled: true,
+            fillColor: theme.colorScheme.surface,
             hintStyle: const TextStyle(fontSize: 14),
           ),
           style: theme.textTheme.bodyLarge,

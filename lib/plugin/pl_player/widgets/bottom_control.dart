@@ -3,7 +3,7 @@ import 'package:PiliPlus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/view/view.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:get/get.dart';
@@ -68,12 +68,9 @@ class BottomControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    final primary = colorScheme.isLight
-        ? colorScheme.inversePrimary
-        : colorScheme.primary;
-    final thumbGlowColor = primary.withAlpha(80);
-    final bufferedBarColor = primary.withValues(alpha: 0.4);
+    const primary = Colors.white;
+    final thumbGlowColor = primary.withAlpha(48);
+    const bufferedBarColor = Color(0x80FFFFFF);
 
     final enableHover =
         PlatformUtils.isDesktop &&
@@ -81,16 +78,19 @@ class BottomControl extends StatelessWidget {
         !controller.isFileSource;
 
     return Padding(
-      padding: const .symmetric(horizontal: 10, vertical: 12),
+      padding: const .symmetric(horizontal: 12, vertical: 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 7),
-            child: Obx(
-              () => Offstage(
-                offstage: !controller.showControls.value,
-                child: Stack(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+            child: AnimatedBuilder(
+              animation: toolbarAnimCtr,
+              builder: (context, child) => IgnorePointer(
+                ignoring: toolbarAnimCtr.value <= .01,
+                child: child,
+              ),
+              child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.bottomCenter,
                   children: [
@@ -104,9 +104,9 @@ class BottomControl extends StatelessWidget {
                         bufferedBarColor: bufferedBarColor,
                         thumbColor: Colors.white,
                         thumbGlowColor: thumbGlowColor,
-                        barHeight: 4.0,
-                        thumbRadius: 6.0,
-                        thumbGlowRadius: 22,
+                        barHeight: 3.5,
+                        thumbRadius: 5.0,
+                        thumbGlowRadius: 16,
                         onDragStart: onDragStart,
                         onDragUpdate: onDragUpdate,
                         onSeek: onSeek,
@@ -142,10 +142,12 @@ class BottomControl extends StatelessWidget {
                         buildDmChart(primary, list, videoDetailController, 4.5),
                   ],
                 ),
-              ),
             ),
           ),
-          buildBottomControl(),
+          RevPlayerPill(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: buildBottomControl(),
+          ),
         ],
       ),
     );

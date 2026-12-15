@@ -1,4 +1,5 @@
-import 'dart:async';
+import 'package:PiliPlus/common/motion/cover_handoff.dart';
+import 'package:PiliPlus/common/motion/motion_policy.dart';
 
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
@@ -17,7 +18,7 @@ final class CoverFlight {
   static CoverFlight? forCard(BuildContext context, String? url) {
     if (url == null ||
         url.isEmpty ||
-        AppMotion.reduced(context) ||
+        !RevMotionPolicy.of(context).heroFlight ||
         AppMotion.style == MotionStyle.simple ||
         Get.defaultTransition != Transition.native) {
       return null;
@@ -38,112 +39,47 @@ final class CoverFlight {
     return rect.overlaps(Offset.zero & MediaQuery.sizeOf(context));
   }
 
-  Widget wrap(Widget child) => Hero(
-    tag: this,
-    transitionOnUserGestures: true,
-    createRectTween: (begin, end) => RectTween(begin: begin, end: end),
-    flightShuttleBuilder: (_, animation, direction, _, _) {
-      return AnimatedBuilder(
-        animation: animation,
-        child: NetworkImgLayer.adaptive(
-          src: url,
-          borderRadius: BorderRadius.zero,
-          fadeInDuration: Duration.zero,
-        ),
-        builder: (context, child) {
-          if (direction == HeroFlightDirection.pop && !visible) {
-            return const SizedBox.shrink();
-          }
-          final t = animation.value.clamp(0.0, 1.0);
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(16 * (1 - t)),
-            child: child,
-          );
-        },
-      );
-    },
-    child: child,
-  );
+  // The source stays mounted and painted when a video page covers it.
+  static Widget source(CoverFlight? flight, Widget child) => child;
 
-  static Widget source(CoverFlight? flight, Widget child) =>
-      flight?.wrap(child) ?? child;
+  static Widget poster(String? url, {BoxFit fit = BoxFit.cover}) {
+    final bounded = url != null && url.contains('.hdslb.com/') &&
+        !url.contains('@') && !url.contains('?') ? '$url@960w.webp' : url;
+    return NetworkImgLayer.adaptive(
+      key: ValueKey(bounded),
+      src: bounded,
+      quality: 60,
+      fit: fit,
+      isCacheWidth: false,
+      borderRadius: BorderRadius.zero,
+      fadeInDuration: Duration.zero,
+    );
+  }
 }
 
-/// Keep only the image in the overlay. The actual video texture stays mounted.
-class PlayerCover extends StatefulWidget {
+/// One destination cover for both manual playback and first-frame handoff.
+/// The live player stays behind it; do not add a second image to manual UI.
+class PlayerCover extends StatelessWidget {
   const PlayerCover({
     super.key,
     required this.flight,
     required this.firstFrame,
     required this.autoplay,
+    this.active = true,
   });
+
   final CoverFlight flight;
   final Future<void>? firstFrame;
   final bool autoplay;
+  final bool active;
 
   @override
-  State<PlayerCover> createState() => _PlayerCoverState();
-}
-
-class _PlayerCoverState extends State<PlayerCover> {
-  Timer? _timeout;
-  bool _expired = false;
-
-  void _startTimeout() {
-    _timeout?.cancel();
-    _expired = false;
-    if (widget.autoplay) {
-      _timeout = Timer(const Duration(seconds: 10), () {
-        if (mounted) setState(() => _expired = true);
-      });
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _startTimeout();
-  }
-
-  @override
-  void didUpdateWidget(covariant PlayerCover oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.flight != widget.flight ||
-        oldWidget.autoplay != widget.autoplay) {
-      _startTimeout();
-    }
-  }
-
-  @override
-  void dispose() {
-    _timeout?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: widget.flight.wrap(
-      FutureBuilder<void>(
-        future: widget.firstFrame,
-        builder: (context, snapshot) {
-          final show = widget.autoplay &&
-              !_expired &&
-              !snapshot.hasError &&
-              snapshot.connectionState != ConnectionState.done;
-          return AnimatedSwitcher(
-            duration: AppMotion.duration(160),
-            child: show
-                ? SizedBox.expand(
-                    child: NetworkImgLayer.adaptive(
-                      src: widget.flight.url,
-                      borderRadius: BorderRadius.zero,
-                      fadeInDuration: Duration.zero,
-                    ),
-                  )
-                : const SizedBox.expand(key: ValueKey('ready')),
-          );
-        },
-      ),
-    ),
+  Widget build(BuildContext context) => RevCoverHandoff(
+    key: ObjectKey(flight),
+    active: active,
+    autoplay: autoplay,
+    firstFrame: firstFrame,
+    routeAnimation: ModalRoute.of(context)?.animation,
+    image: SizedBox.expand(child: CoverFlight.poster(flight.url)),
   );
 }

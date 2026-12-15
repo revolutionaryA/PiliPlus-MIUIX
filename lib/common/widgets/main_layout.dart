@@ -86,11 +86,13 @@ class _RenderMainLayout extends RenderBox
       );
     } else {
       final bottomNav = this.bottomNav;
+      var bottomHeight = 0.0;
       if (bottomNav != null) {
         final bottomNavSize = ChildLayoutHelper.layoutChild(
           bottomNav,
           constraints.loosen(),
         );
+        bottomHeight = bottomNavSize.height;
         setOffset(
           bottomNav,
           Offset(
@@ -101,9 +103,12 @@ class _RenderMainLayout extends RenderBox
       }
 
       bodyOffset = .zero;
+      // Reserve actual navigation height, including the system inset.
       bodyConstraints = BoxConstraints.tightFor(
         width: constraints.maxWidth,
-        height: constraints.maxHeight,
+        height: (constraints.maxHeight - bottomHeight)
+            .clamp(0.0, constraints.maxHeight)
+            .toDouble(),
       );
     }
 

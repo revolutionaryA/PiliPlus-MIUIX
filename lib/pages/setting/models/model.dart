@@ -1,6 +1,9 @@
 import 'package:flutter_miuix/miuix.dart' show miuixHapticsEnabled;
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/motion/surface_route.dart';
+import 'package:PiliPlus/pages/setting/setting_labels.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -25,6 +28,8 @@ sealed class SettingsModel {
 
   String? get title;
   Widget get _control;
+  String get displayTitle => SettingLabels.name(effectiveTitle);
+
   String get aliases => switch (effectiveTitle) {
     '导航方式' => '改用侧边栏 默认 底栏',
     '播放页强制深色' => '视频播放页使用深色主题 夜间模式',
@@ -71,7 +76,7 @@ sealed class SettingsModel {
       '最大缓存大小' => '限制应用临时缓存占用的空间。达到上限时会清理旧缓存。',
       '我的页显示模块' => '调整「我的」页面展示的内容模块，例如收藏、历史记录和稍后再看。',
       '启用点击弹幕' => '允许点按画面中的弹幕。关闭后，可减少播放时误触弹幕的情况。',
-      '底栏始终显示文字' => '开启后每个底部标签都显示名称。关闭后仅选中的标签显示名称。',
+      '显示底栏文字' => '开启后底部标签显示名称，关闭后仅显示图标。',
       '触感反馈' => '在支持的设备上为部分交互提供轻微振动，受系统触感设置影响。',
       _ => effectiveSubtitle,
     };
@@ -88,30 +93,47 @@ sealed class SettingsModel {
     return toggle?.needReboot == true ? '$text\n修改后重启应用生效。' : text;
   }
 
+  void showOptions(BuildContext context) {
+    if (miuixHapticsEnabled()) {
+      HapticFeedback.selectionClick();
+    }
+    final pinned = QuickPreferences.decode(GStorage.setting.get(QuickPreferences.key))
+        .contains(effectiveTitle);
+    showRevDialog<void>(
+      context: context,
+      builder: (dialog) => RevDialogShell(
+        title: displayTitle,
+        content: SingleChildScrollView(
+          child: Text(help, style: const TextStyle(height: 1.55)),
+        ),
+        actions: [
+          TextButton.icon(
+            icon: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined, size: 18),
+            label: Text(pinned ? '移出常用' : '加入常用'),
+            onPressed: () async {
+              final current = QuickPreferences.decode(GStorage.setting.get(QuickPreferences.key));
+              final id = effectiveTitle;
+              if (current.contains(id) == pinned) {
+                await GStorage.setting.put(QuickPreferences.key, QuickPreferences.toggle(current, id));
+              }
+              if (dialog.mounted) Navigator.pop(dialog);
+            },
+          ),
+          RevDialogPrimaryButton(
+            text: '知道了',
+            onPressed: () => Navigator.pop(dialog),
+          ),
+        ],
+      ),
+    );
+
+  }
+
   Widget get widget => Builder(
     key: ValueKey(effectiveTitle),
     builder: (context) => GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onLongPress: () {
-        if (miuixHapticsEnabled()) {
-          HapticFeedback.selectionClick();
-        }
-        showDialog<void>(
-          context: context,
-          builder: (dialog) => MiuixDialogShell(
-            title: effectiveTitle,
-            content: SingleChildScrollView(
-              child: Text(help, style: const TextStyle(height: 1.55)),
-            ),
-            actions: [
-              MiuixDialogPrimaryButton(
-                text: '知道了',
-                onPressed: () => Navigator.pop(dialog),
-              ),
-            ],
-          ),
-        );
-      },
+      onLongPress: () => showOptions(context),
       child: _control,
     ),
   );
@@ -150,7 +172,7 @@ class SegmentedModel extends SettingsModel {
       final value = navigation
           ? (Pref.useSideBar ? 1 : 0)
           : AppMotion.style.index;
-      final control = MiuixSlidingSegmentedControl<int>(
+      final control = RevSegmentedControl<int>(
         value: value,
         segments: [
           for (var i = 0; i < labels.length; i++)
@@ -171,7 +193,7 @@ class SegmentedModel extends SettingsModel {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final heading = Text(
-              title,
+              displayTitle,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
@@ -222,7 +244,7 @@ class SplitModel extends SettingsModel {
 
   @override
   Widget get _control => SetSwitchItem(
-    title: effectiveTitle,
+    title: displayTitle,
     subtitle: effectiveSubtitle,
     setKey: switchModel.setKey,
     defaultVal: switchModel.defaultVal,
@@ -278,7 +300,7 @@ class PopupModel<T extends EnumWithLabel> extends SettingsModel {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  title,
+                  displayTitle,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -286,7 +308,7 @@ class PopupModel<T extends EnumWithLabel> extends SettingsModel {
                 ),
                 SizedBox(
                   width: MediaQuery.textScalerOf(context).scale(146),
-                  child: MiuixSlidingSegmentedControl<T>(
+                  child: RevSegmentedControl<T>(
                     value: selected,
                     segments: [
                       for (final item in options)
@@ -309,7 +331,7 @@ class PopupModel<T extends EnumWithLabel> extends SettingsModel {
   Widget get _popup => PopupListTile<T>(
     safeArea: false,
     leading: leading,
-    title: Text(title),
+    title: Text(displayTitle),
     value: () {
       final v = value();
       return (v, v.label);
@@ -358,7 +380,7 @@ class NormalModel extends SettingsModel {
 
   @override
   Widget get _control => NormalItem(
-    title: title,
+    title: title == null ? null : displayTitle,
     getTitle: getTitle,
     subtitle: subtitle,
     getSubtitle: getSubtitle,
@@ -407,7 +429,7 @@ class SwitchModel extends SettingsModel {
 
   @override
   Widget get _control => SetSwitchItem(
-    title: title!,
+    title: displayTitle,
     subtitle: subtitle,
     setKey: setKey,
     defaultVal: defaultVal,

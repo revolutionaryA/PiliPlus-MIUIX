@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
 import 'package:PiliPlus/models_new/video/video_detail/ugc_season.dart';
@@ -26,14 +27,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
   int get _sectionIndex => _ugcController.sectionIndex;
   int get _seasonIndex => _ugcController.seasonIndex;
 
-  late ColorScheme colorScheme;
   late final _ugcController = widget.ugcIntroController;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    colorScheme = ColorScheme.of(context);
-  }
 
   @override
   void dispose() {
@@ -63,24 +57,25 @@ class _SeasonPanelState extends State<SeasonPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = RevPalette.of(context);
     return Padding(
-      padding: const .only(top: 8, left: 2, right: 2),
+      padding: const .only(top: 10, left: 2, right: 2),
       child: Material(
-        color: colorScheme.onInverseSurface,
-        borderRadius: const .all(.circular(6)),
+        color: palette.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         child: InkWell(
-          borderRadius: const .all(.circular(6)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           onTap: widget.canTap
               ? () => widget.showEpisodes(type: .season)
               : null,
           child: Padding(
-            padding: const .fromLTRB(8, 12, 8, 12),
+            padding: const .fromLTRB(12, 12, 12, 12),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     '合集：${_ugcSeason.title}',
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(fontSize: 12, color: palette.text),
                     maxLines: 1,
                     overflow: .ellipsis,
                   ),
@@ -88,7 +83,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
                 const SizedBox(width: 15),
                 Image.asset(
                   Assets.livingStatic,
-                  color: colorScheme.primary,
+                  color: palette.muted,
                   height: 12,
                   cacheHeight: 12.cacheSize(context),
                   semanticLabel: "正在播放：",
@@ -96,7 +91,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
                 const SizedBox(width: 10),
                 Text(
                   '${_seasonIndex + 1}/${_ugcSeason.sections![_sectionIndex].episodes!.length}',
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(fontSize: 12, color: palette.text),
                 ),
                 const SizedBox(width: 6),
                 const Icon(

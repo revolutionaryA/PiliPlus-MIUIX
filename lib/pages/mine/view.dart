@@ -1,3 +1,6 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'dart:async' show Timer;
 
 import 'package:PiliPlus/common/assets.dart';
@@ -112,7 +115,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                         .later => Obx(_buildLater),
                         .sub => Obx(_buildSub),
                       },
-                    const ViewSafeArea.bottom(minBottom: 100),
+                    const ViewSafeArea.bottom(minBottom: 12),
                   ],
                 ),
               ),
@@ -126,46 +129,40 @@ class _MediaPageState extends CommonPageState<MinePage>
   Widget _buildActions() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: MiuixCard(
-        cornerRadius: 20,
-        insideMargin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        child: MineItemLayout(
-          children: controller.list.map(_buildAction).toList(),
-        ),
+      child: MineItemLayout(
+        children: controller.list.map(_buildAction).toList(),
       ),
     );
   }
 
   Widget _buildAction(MineAction action) {
-    final miuix = MiuixTheme.of(context).colors;
-    return MiuixPressable(
-      onPressed: action.onTap,
-      feedbackType: MiuixPressFeedbackType.sink,
-      sinkAmount: 0.96,
-      shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+    final palette = RevPalette.of(context);
+    return Material(
+      color: palette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: RevTokens.surfaceCorners,
+        side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
       ),
-      child: Column(
-        spacing: 5,
-        mainAxisSize: .min,
-        mainAxisAlignment: .center,
-        children: [
-          MiuixIconBadge(
-            icon: Icon(action.icon),
-            size: 32,
-            iconSize: 17,
-            cornerRadius: 9,
-            color: miuix.primaryVariant,
+      child: InkWell(
+        borderRadius: RevTokens.surfaceCorners,
+        onTap: action.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(action.icon, size: 24, color: palette.text),
+              const SizedBox(height: 8),
+              Text(
+                action.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: palette.text),
+              ),
+            ],
           ),
-          Text(
-            action.title,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
-              color: miuix.onSurfaceContainer,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -210,13 +207,12 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   Widget get _buildHeaderActions {
-    const iconSize = 21.0;
-    final miuix = MiuixTheme.of(context);
+    final palette = RevPalette.of(context);
     return PlayerBar(
       left: widget.showBackBtn
-          ? const Padding(
-              padding: EdgeInsets.only(left: 8),
-              child: BackButton(),
+          ? Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: RevIconButton(icon: RevIcons.back, label: '返回', onPressed: () => Navigator.maybePop(context)),
             )
           : Padding(
               padding: const EdgeInsets.only(left: 18),
@@ -224,8 +220,8 @@ class _MediaPageState extends CommonPageState<MinePage>
                 '我的',
                 style: TextStyle(
                   fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: miuix.colors.onSurface,
+                  fontWeight: FontWeight.w600,
+                  color: palette.text,
                 ),
               ),
             ),
@@ -234,22 +230,19 @@ class _MediaPageState extends CommonPageState<MinePage>
         mainAxisSize: .min,
         children: [
           if (!_mainController.hasHome) ...[
-            MiuixIconButton(
+            RevIconButton(
+              icon: RevIcons.search,
+              label: '搜索',
               onPressed: () => Get.toNamed('/search'),
-              child: const Icon(Icons.search, size: iconSize),
             ),
             msgBadge(_mainController),
           ],
           GestureDetector(
             onLongPress: _showAccountModeSheet,
-            child: MiuixIconButton(
-              onPressed: () =>
-                  Get.toNamed('/setting', preventDuplicates: false),
-              child: Icon(
-                Icons.settings_outlined,
-                size: iconSize,
-                color: miuix.colors.onSurface,
-              ),
+            child: RevIconButton(
+              icon: Icons.settings_outlined,
+              label: '设置',
+              onPressed: () => Get.toNamed('/setting', preventDuplicates: false),
             ),
           ),
           const SizedBox(width: 10),
@@ -289,13 +282,9 @@ class _MediaPageState extends CommonPageState<MinePage>
       return RepaintBoundary(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: MiuixCard(
-            cornerRadius: 20,
-            child: ColoredBox(
-              color: miuix.surfaceContainer,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 11),
-                child: Column(
+          child: RevSurface(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 11),
+            child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     GestureDetector(
@@ -361,8 +350,8 @@ class _MediaPageState extends CommonPageState<MinePage>
                                         overflow: .ellipsis,
                                       ),
                                     ),
-                                    BiliUtils.levelPicture(
-                                      levelInfo?.currentLevel ?? 0,
+                                    if (controller.isLogin && hasLevel) BiliUtils.levelPicture(
+                                      levelInfo.currentLevel ?? 0,
                                       isSeniorMember:
                                           userInfo.isSeniorMember == 1,
                                       height: 10,
@@ -389,7 +378,9 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   ],
                                 ),
                                 const SizedBox(height: 6),
-                                Text.rich(
+                                if (!controller.isLogin)
+                                  Text('登录后同步收藏与观看记录', style: TextStyle(color: RevPalette.of(context).muted, fontSize: 12))
+                                else Text.rich(
                                   TextSpan(
                                     children: [
                                       TextSpan(
@@ -418,23 +409,20 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   ),
                                 ),
                                 const SizedBox(height: 5),
-                                ConstrainedBox(
+                                if (controller.isLogin && hasLevel) ConstrainedBox(
                                   constraints: const BoxConstraints(
                                     maxWidth: 210,
                                   ),
-                                  child: MiuixLinearProgressIndicator(
-                                    progress: expProgress,
-                                    height: 3.5,
+                                  child: LinearProgressIndicator(
+                                    value: expProgress,
+                                    minHeight: 3,
+                                    borderRadius: RevTokens.pillCorners,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          MiuixIcon(
-                            vector: MiuixIcons.basic.arrowRight,
-                            size: 15,
-                            tint: miuix.onSurfaceVariantActions,
-                          ),
+                          Icon(Icons.chevron_right_rounded, size: 20, color: miuix.onSurfaceVariantActions),
                         ],
                       ),
                     ),
@@ -491,8 +479,6 @@ class _MediaPageState extends CommonPageState<MinePage>
                       ],
                     ),
                   ],
-                ),
-              ),
             ),
           ),
         ),
@@ -507,9 +493,9 @@ class _MediaPageState extends CommonPageState<MinePage>
     required TextStyle? labelStyle,
     required VoidCallback onTap,
   }) {
-    return MiuixPressable(
-      onPressed: onTap,
-      shape: const MiuixSquircleBorder(cornerRadius: 12),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: RevTokens.coverCorners,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
@@ -607,7 +593,7 @@ class _MediaPageState extends CommonPageState<MinePage>
             itemCount: response.length,
             controller: tabCtr.scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const .fromLTRB(14, 6, 14, 10),
+            padding: const .fromLTRB(0, 6, 0, 10),
             itemBuilder: (context, index) {
               if (index == response.length - 1) {
                 tabCtr.onLoadMore();
@@ -629,15 +615,13 @@ class _MediaPageState extends CommonPageState<MinePage>
       padding: const EdgeInsets.only(top: 12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: MiuixCard(
-          cornerRadius: 20,
-          child: Column(
+        child: Column(
             children: [
-              MiuixPressable(
-                onPressed: onPushDetail,
-                shape: const MiuixSquircleBorder(cornerRadius: 20),
+              InkWell(
+                onTap: onPushDetail,
+                borderRadius: RevTokens.coverCorners,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 8, 4),
+                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 2),
                   child: Row(
                     children: [
                       Expanded(
@@ -663,25 +647,16 @@ class _MediaPageState extends CommonPageState<MinePage>
                                 ),
                               WidgetSpan(
                                 alignment: PlaceholderAlignment.middle,
-                                child: MiuixIcon(
-                                  vector: MiuixIcons.basic.arrowRight,
-                                  size: 14,
-                                  tint: miuix.onSurfaceVariantActions,
-                                ),
+                                child: Icon(Icons.chevron_right_rounded, size: 18, color: miuix.onSurfaceVariantActions),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      MiuixIconButton(
-                        minWidth: 34,
-                        minHeight: 34,
+                      IconButton(
+                        tooltip: '刷新',
                         onPressed: tabCtr.onRefresh,
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          size: 19,
-                          color: miuix.onSurfaceVariantSummary,
-                        ),
+                        icon: Icon(RevIcons.refresh, size: 20, color: miuix.onSurfaceVariantSummary),
                       ),
                     ],
                   ),
@@ -689,7 +664,6 @@ class _MediaPageState extends CommonPageState<MinePage>
               ),
               child,
             ],
-          ),
         ),
       ),
     );

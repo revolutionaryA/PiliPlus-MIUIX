@@ -24,7 +24,7 @@ on:
                 type: string
 
 concurrency:
-    group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+    group: build-${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'refactor/pilirev-ui' && 'fast-v2-' || '' }}${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
@@ -100,27 +100,16 @@ jobs:
                   sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev libasound2-dev libwebkit2gtk-4.1-dev
             - name: Test
               run: flutter test --no-pub
-            - name: Save resolved lockfile for cleanup
-              if: >-
-                  ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'chore: remove unused desktop dependencies' }}
-              uses: actions/upload-artifact@v7
-              with:
-                  name: resolved-dependency-lock
-                  path: pubspec.lock
-                  if-no-files-found: error
 
     android:
-        if: >-
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.build_android) ||
-            (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-            github.event.head_commit.message == 'chore: remove unused desktop dependencies') }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_android }}
         name: Release Android
         runs-on: ubuntu-latest
         needs: validate
         permissions:
             contents: write
         env:
-            RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || '' }}
+            RELEASE_TAG: ${{ inputs.tag }}
 
         steps:
             - name: 代码迁出
@@ -174,18 +163,17 @@ jobs:
             - name: Rename
               run: |
                   label="$version"
-                  if [ "$RELEASE_TAG" = "beta1" ]; then label=beta1; fi
                   for abi in arm64-v8a armeabi-v7a x86_64; do
                     test -s "build/app/outputs/flutter-apk/app-$abi-release.apk"
-                    mv "build/app/outputs/flutter-apk/app-$abi-release.apk" "PiliPlus-MIUIX_${label}_${abi}.apk"
+                    mv "build/app/outputs/flutter-apk/app-$abi-release.apk" "PiliRev_${label}_${abi}.apk"
                   done
-                  sha256sum PiliPlus-MIUIX_*.apk > SHA256SUMS.txt
+                  sha256sum PiliRev_*.apk > SHA256SUMS.txt
               shell: bash
 
-            - name: Reject retired beta1 tag
+            - name: Reject overwriting the published beta1
               if: ${{ env.RELEASE_TAG == 'beta1' }}
               run: |
-                  echo "::error::beta1 is retired. Choose a new release tag."
+                  echo "::error::beta1 is retired. Choose a new release tag for PiliRev."
                   exit 1
 
             - name: Publish release
@@ -198,9 +186,8 @@ jobs:
                   prerelease: ${{ contains(env.RELEASE_TAG, 'beta') }}
                   fail_on_unmatched_files: true
                   generate_release_notes: false
-                  body_path: ${{ env.RELEASE_TAG == 'beta1' && 'docs/beta1-release.md' || '' }}
                   files: |
-                      PiliPlus-MIUIX_*.apk
+                      PiliRev_*.apk
                       SHA256SUMS.txt
 
             - name: 上传
@@ -208,52 +195,107 @@ jobs:
               with:
                   archive: false
                   name: Android_arm64-v8a
-                  path: PiliPlus-MIUIX_*_arm64-v8a.apk
+                  path: PiliRev_*_arm64-v8a.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
                   name: Android_armeabi-v7a
-                  path: PiliPlus-MIUIX_*_armeabi-v7a.apk
+                  path: PiliRev_*_armeabi-v7a.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
                   name: Android_x86_64
-                  path: PiliPlus-MIUIX_*_x86_64.apk
+                  path: PiliRev_*_x86_64.apk
 
-    sync_cleanup_lock:
-        name: Commit verified dependency lock
+
+    dev_android:
+        name: Fast development APK (ARM64)
         if: >-
-            ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'chore: remove unused desktop dependencies' }}
-        needs: [validate, android]
+            ${{ github.event_name == 'pull_request' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.head.ref == 'refactor/pilirev-ui' }}
         runs-on: ubuntu-latest
         permissions:
-            contents: write
-            actions: read
+            contents: read
+        env:
+            ORG_GRADLE_PROJECT_dev: "true"
         steps:
             - uses: actions/checkout@v7
               with:
+                  ref: ${{ github.event.pull_request.head.sha }}
                   fetch-depth: 0
-            - name: Apply only the validated lockfile
+            - uses: actions/setup-java@v5
+              with:
+                  distribution: zulu
+                  java-version: "21"
+                  cache: gradle
+                  cache-dependency-path: |
+                      android/*.gradle*
+                      android/**/gradle-wrapper.properties
+            - uses: subosito/flutter-action@v2
+              with:
+                  channel: stable
+                  flutter-version-file: pubspec.yaml
+                  cache: true
+            - name: Apply Patch
+              shell: pwsh
+              run: lib/scripts/patch.ps1 android
+            - name: Configure development signing
               env:
-                  GH_TOKEN: ${{ github.token }}
-                  GH_REPO: ${{ github.repository }}
+                  DEV_KEYSTORE_BASE64: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+                  DEV_KEYSTORE_PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+                  DEV_KEY_ALIAS: ${{ secrets.DEV_KEY_ALIAS }}
+                  DEV_KEY_PASSWORD: ${{ secrets.DEV_KEY_PASSWORD }}
               shell: bash
               run: |
                   set -euo pipefail
-                  test "$(git ls-remote --heads origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-                  gh run download "$GITHUB_RUN_ID" --name resolved-dependency-lock --dir "$RUNNER_TEMP/verified-lock"
-                  test -s "$RUNNER_TEMP/verified-lock/pubspec.lock"
-                  cp "$RUNNER_TEMP/verified-lock/pubspec.lock" pubspec.lock
-                  if git diff --quiet -- pubspec.lock; then
-                    echo "Lockfile is already current."
-                    exit 0
+                  if [ -n "$DEV_KEYSTORE_BASE64" ]; then
+                    test -n "$DEV_KEYSTORE_PASSWORD"
+                    test -n "$DEV_KEY_ALIAS"
+                    test -n "$DEV_KEY_PASSWORD"
+                    printf '%s' "$DEV_KEYSTORE_BASE64" | base64 --decode > android/app/key.jks
+                    printf 'storeFile=key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$DEV_KEYSTORE_PASSWORD" "$DEV_KEY_ALIAS" "$DEV_KEY_PASSWORD" > android/key.properties
+                    echo "DEV_SIGNING=configured" >> "$GITHUB_ENV"
+                  else
+                    echo "::warning::No fixed development signing secret. This first APK is installable, but upgrades across CI runs may require uninstalling it."
+                    echo "DEV_SIGNING=temporary-debug" >> "$GITHUB_ENV"
                   fi
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add -- pubspec.lock
-                  git commit -m "chore: synchronize validated Android dependency lock"
-                  git push origin HEAD:refs/heads/main
+            - name: Generate dev version
+              shell: pwsh
+              run: lib/scripts/build.ps1 android
+            - name: Build ARM64 development APK
+              run: flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define-from-file=pili_release.json --dart-define=PILI_DEV_BUILD=true --no-pub
+            - name: Verify package identity and APK signatures
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  tools="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+                  test -x "$tools/apksigner"
+                  test -x "$tools/aapt"
+                  mkdir -p dev-apks
+                  printf 'Commit: %s\nSigning: %s\n' "$(git rev-parse HEAD)" "$DEV_SIGNING" > dev-apks/BUILD-INFO.txt
+                  for abi in arm64-v8a; do
+                    apk="build/app/outputs/flutter-apk/app-$abi-release.apk"
+                    test -s "$apk"
+                    "$tools/aapt" dump badging "$apk" | grep -q "^package: name='io.piliplus.miuix.dev'"
+                    "$tools/aapt" dump badging "$apk" | grep -Eq "^native-code: 'arm64-v8a'[[:space:]]*$"
+                    "$tools/apksigner" verify --print-certs "$apk" >> dev-apks/BUILD-INFO.txt
+                    cp "$apk" "dev-apks/PiliRev-${version%%+*}-$abi.apk"
+                  done
+                  cd dev-apks
+                  sha256sum *.apk > SHA256SUMS.txt
+            - uses: actions/upload-artifact@v7
+              with:
+                  archive: false
+                  name: PiliRev-${{ env.version }}-arm64-v8a
+                  path: dev-apks/PiliRev-*-arm64-v8a.apk
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: PiliRev-${{ env.version }}-verification
+                  path: |
+                      dev-apks/SHA256SUMS.txt
+                      dev-apks/BUILD-INFO.txt

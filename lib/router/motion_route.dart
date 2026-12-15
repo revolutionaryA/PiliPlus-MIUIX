@@ -1,3 +1,10 @@
+import 'package:PiliPlus/common/motion/cover_transition.dart';
+import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:PiliPlus/common/motion/motion_policy.dart';
+import 'package:PiliPlus/common/motion/motion_tokens.dart';
+import 'package:PiliPlus/common/motion/route_transition.dart';
+import 'package:flutter/physics.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,8 +69,9 @@ class MotionRoute<T> extends GetPageRoute<T> {
   // remaining area, and PopScope retains its fullscreen and unsaved-form veto.
   static bool Function() swipeEnabled = () => false;
   bool _dragging = false;
+  double? _releaseVelocity;
 
-  void _finishDrag(bool commit) {
+  void _finishDrag(bool commit, {double velocity = 0}) {
     if (!_dragging) return;
     _dragging = false;
     final nav = navigator;
@@ -71,9 +79,18 @@ class MotionRoute<T> extends GetPageRoute<T> {
     if (nav == null || ctrl == null) return;
     if (isCurrent) {
       if (commit && popDisposition == RoutePopDisposition.pop) {
-        nav.pop();
+        _releaseVelocity = velocity;
+        try {
+          nav.pop();
+        } finally {
+          _releaseVelocity = null;
+        }
+        // A local history entry may consume the pop without removing the route.
+        if (isCurrent && !ctrl.isAnimating) {
+          _restoreAfterDrag(ctrl, velocity);
+        }
       } else {
-        ctrl.forward();
+        _restoreAfterDrag(ctrl, velocity);
       }
     }
     if (!ctrl.isAnimating) {
@@ -92,6 +109,20 @@ class MotionRoute<T> extends GetPageRoute<T> {
     ctrl.addStatusListener(finish);
   }
 
+  void _restoreAfterDrag(AnimationController ctrl, double velocity) {
+    if (_reduced) {
+      ctrl.value = 1;
+    } else if (_fluid) {
+      ctrl.animateWith(ScrollSpringSimulation(
+        RevMotionTokens.back.description,
+        ctrl.value, 1, velocity,
+        tolerance: RevMotionTokens.tolerance,
+      ));
+    } else {
+      ctrl.forward();
+    }
+  }
+
   Widget _withBackGesture(BuildContext context, Widget page) {
     final direction = Directionality.of(context) == TextDirection.rtl
         ? -1.0
@@ -106,7 +137,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
             start: 0,
             top: 0,
             bottom: 0,
-            width: 20,
+            width: 24,
             child: GestureDetector(
               excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
@@ -131,7 +162,8 @@ class MotionRoute<T> extends GetPageRoute<T> {
               onHorizontalDragEnd: (details) {
                 final speed = (details.primaryVelocity ?? 0) * direction;
                 _finishDrag(
-                  speed.abs() > 600 ? speed > 0 : animation!.value < .62,
+                  RevBackDecision.commit(animation!.value, speed, width),
+                  velocity: width > 0 ? (-speed / width).clamp(-8.0, 8.0).toDouble() : 0,
                 );
               },
             ),
@@ -145,21 +177,58 @@ class MotionRoute<T> extends GetPageRoute<T> {
     final args = settings.arguments;
     return settings.name?.split('?').first == '/videoV' &&
         args is Map &&
-        args['coverFlight'] != null;
+        args['coverFlight'] is CoverFlight;
+  }
+
+  bool get _fluid => _custom &&
+      AppMotion.style != MotionStyle.simple && !fullscreenDialog;
+
+  bool get _reduced {
+    final context = navigator?.context;
+    return context != null && RevMotionPolicy.of(context).reduceMotion;
+  }
+
+  // Keep GetX/Navigator route lifetime and Hero coordination. Flutter owns
+  // forward/reverse animation status and final disposal.
+  @override
+  Simulation? createSimulation({required bool forward}) {
+    final ctrl = controller;
+    if (!_fluid || _reduced || ctrl == null) {
+      return super.createSimulation(forward: forward);
+    }
+    final spec = _cover
+        ? RevMotionTokens.hero
+        : _releaseVelocity != null
+        ? RevMotionTokens.back
+        : RevMotionTokens.page;
+    return ScrollSpringSimulation(
+      spec.description,
+      ctrl.value,
+      forward ? 1 : 0,
+      _releaseVelocity ?? ctrl.velocity,
+      tolerance: RevMotionTokens.tolerance,
+    );
   }
 
   @override
   Duration get transitionDuration => _custom
-      ? AppMotion.duration(_cover ? 450 : 380)
+      ? AppMotion.duration(380)
       : super.transitionDuration;
   @override
   Duration get reverseTransitionDuration =>
       _custom ? AppMotion.duration(300) : super.reverseTransitionDuration;
 
   @override
-  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
-      (_custom && nextRoute is MotionRoute && !nextRoute.fullscreenDialog) ||
-      super.canTransitionTo(nextRoute);
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
+    // The previous page stays stationary under the incoming surface.
+    if (nextRoute is MotionRoute && nextRoute._custom &&
+        (nextRoute._cover || nextRoute.settings.name?.split('?').first == '/search') &&
+        AppMotion.style != MotionStyle.simple) {
+      return false;
+    }
+    return (_custom && nextRoute is MotionRoute && !nextRoute.fullscreenDialog) ||
+        super.canTransitionTo(nextRoute);
+  }
 
   @override
   Widget buildTransitions(
@@ -168,7 +237,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (AppMotion.reduced(context)) return child;
+    if (AppMotion.reduced(context)) return _custom ? _withBackGesture(context, child) : child;
     if (!_custom) {
       return super.buildTransitions(
         context,
@@ -178,11 +247,23 @@ class MotionRoute<T> extends GetPageRoute<T> {
       );
     }
     if (_cover && AppMotion.style != MotionStyle.simple) {
-      // Keep the destination rect stationary while the cover moves above it.
+      // The poster moves with the player, including on interrupted pops.
       return _withBackGesture(
         context,
-        FadeTransition(
-          opacity: animation.drive(CurveTween(curve: const Interval(0, .65))),
+        RevCoverRouteTransition(
+          animation: animation,
+          surface: Pref.darkVideoPage
+              ? Colors.black : Theme.of(context).colorScheme.surface,
+          child: child,
+        ),
+      );
+    }
+    if (_fluid) {
+      return _withBackGesture(
+        context,
+        RevRouteTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
           child: child,
         ),
       );

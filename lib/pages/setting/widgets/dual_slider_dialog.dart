@@ -1,6 +1,5 @@
-import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DualSliderDialog extends StatefulWidget {
@@ -46,11 +45,8 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
-    final steps = widget.divisions != null && widget.divisions! > 1
-        ? widget.divisions! - 1
-        : 0;
-    return MiuixDialogShell(
+    final scheme = ColorScheme.of(context);
+    return RevDialogShell(
       titleWidget: widget.title,
       contentPadding: const EdgeInsets.only(top: 16, bottom: 4),
       content: Column(
@@ -66,18 +62,18 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: miuix.primary,
+                  color: scheme.primary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          MiuixSlider(
+          Slider(
             value: _tempValue1,
             min: widget.min,
             max: widget.max,
-            steps: steps,
-            onValueChanged: (double value) {
+            divisions: widget.divisions != null && widget.divisions! > 1 ? widget.divisions : null,
+            onChanged: (double value) {
               setState(() {
                 _tempValue1 = value
                     .toPrecision(widget.precise)
@@ -95,18 +91,18 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: miuix.primary,
+                  color: scheme.primary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          MiuixSlider(
+          Slider(
             value: _tempValue2,
             min: widget.min,
             max: widget.max,
-            steps: steps,
-            onValueChanged: (double value) {
+            divisions: widget.divisions != null && widget.divisions! > 1 ? widget.divisions : null,
+            onChanged: (double value) {
               setState(() {
                 _tempValue2 = value
                     .toPrecision(widget.precise)
@@ -117,11 +113,11 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
         ],
       ),
       actions: [
-        MiuixDialogSecondaryButton(
+        RevDialogSecondaryButton(
           text: '取消',
           onPressed: () => Navigator.of(context).pop(),
         ),
-        MiuixDialogPrimaryButton(
+        RevDialogPrimaryButton(
           text: '确定',
           onPressed: () => Navigator.pop(context, (_tempValue1, _tempValue2)),
         ),

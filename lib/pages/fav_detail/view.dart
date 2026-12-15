@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -83,6 +84,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                   _buildHeader(enableMultiSelect, theme),
                   ViewSliverSafeArea.horizontal(
                     bottom: true,
+                    minBottom: 80,
                     sliver: Obx(
                       () => _buildBody(
                         enableMultiSelect,
@@ -122,7 +124,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                 ),
               ],
             )
-          : null,
+          : const RevBackButton(),
       expandedHeight: kToolbarHeight + 127,
       pinned: true,
       title: enableMultiSelect

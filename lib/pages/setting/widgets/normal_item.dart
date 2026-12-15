@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
@@ -71,14 +72,16 @@ class _NormalItemState extends State<NormalItem> {
     final String? inlineValue;
     if (compactIos) {
       inlineValue = _compactValue(dynamicRaw);
-      summaryText = null;
+      summaryText = onClick == null ? widget.subtitle : null;
     } else {
       inlineValue = null;
       summaryText = widget.subtitle ?? dynamicRaw;
     }
 
     if (onClick != null) {
-      return MiuixArrowPreference(
+      return RevSettingsRow(
+        disclosure: true,
+        titleStyle: widget.titleStyle,
         title: titleText,
         summary: summaryText,
         startAction: startAction,
@@ -110,7 +113,8 @@ class _NormalItemState extends State<NormalItem> {
       );
     }
 
-    return MiuixBasicComponent(
+    return RevSettingsRow(
+      titleStyle: widget.titleStyle,
       title: titleText,
       summary: summaryText,
       startAction: startAction,

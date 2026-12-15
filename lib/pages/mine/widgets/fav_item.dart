@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/fav/fav_folder/list.dart';
 import 'package:PiliPlus/utils/bili_utils.dart';
@@ -32,35 +34,21 @@ class FavFolderItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(Radius.circular(12)),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.onInverseSurface.withValues(
-                    alpha: 0.4,
-                  ),
-                  offset: const Offset(6, -8),
-                  blurRadius: 0.0,
-                  spreadRadius: 0.0,
-                ),
-              ],
-            ),
-            child: Hero(
-              tag: heroTag,
-              child: NetworkImgLayer(
-                src: item.cover,
-                width: 180,
-                height: 110,
-              ),
+          Hero(
+            tag: heroTag,
+            child: NetworkImgLayer(
+              src: item.cover,
+              width: 180,
+              height: 110,
+              borderRadius: RevTokens.coverCorners,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            ' ${item.title}',
+            item.title,
             maxLines: 1,
             overflow: .ellipsis,
-            style: const TextStyle(height: 1.42, letterSpacing: 0.3),
+            style: RevMediaText.title(context),
           ),
           Text(
             ' 共${item.mediaCount}条视频 · ${BiliUtils.isPublicFavText(item.attr)}',

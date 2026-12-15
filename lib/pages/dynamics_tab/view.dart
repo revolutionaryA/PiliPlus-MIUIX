@@ -57,7 +57,7 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
         controller: controller.scrollController,
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.only(bottom: 100),
+            padding: const EdgeInsets.only(bottom: 12),
             sliver: buildPage(
               Obx(() => _buildBody(controller.loadingState.value)),
             ),

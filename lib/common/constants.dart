@@ -1,6 +1,10 @@
 abstract final class Constants {
-  static const appName = 'PiliPlus';
-  static const sourceCodeUrl = 'https://github.com/bggRGjQaUbCoE/PiliPlus';
+  static const appName = 'PiliRev';
+  // The upstream project is credited separately.
+  static const repository = 'revolutionaryA/PiliRev';
+  static const sourceCodeUrl = 'https://github.com/$repository';
+  static const releasesApiUrl = 'https://api.github.com/repos/$repository/releases';
+  static const upstreamCodeUrl = 'https://github.com/bggRGjQaUbCoE/PiliPlus';
 
   // 27eb53fc9058f8c3  移动端 Android
   // 4409e2ce8ffd12b8  HD版

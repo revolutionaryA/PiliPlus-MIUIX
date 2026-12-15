@@ -6,7 +6,6 @@ import 'package:PiliPlus/utils/miuix_theme_bridge.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/foundation.dart' show PlatformDispatcher;
-import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class ThemeUtils {
@@ -189,12 +188,12 @@ abstract final class ThemeUtils {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        elevation: 8,
-        color: miuix.background,
+        elevation: 1,
+        color: miuix.surfaceContainer,
         shadowColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
         surfaceTintColor: Colors.transparent,
         shape: RoundedSuperellipseBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(24)),
           side: BorderSide(
             color: miuix.dividerLine.withValues(alpha: isDark ? 0.55 : 0.4),
             width: 0.5,
@@ -233,9 +232,9 @@ abstract final class ThemeUtils {
       dialogTheme: DialogThemeData(
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: miuix.background,
+        backgroundColor: miuix.surfaceContainer,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(26)),
+          borderRadius: BorderRadius.all(Radius.circular(28)),
         ),
         titleTextStyle: TextStyle(
           fontSize: 17,
@@ -255,8 +254,8 @@ abstract final class ThemeUtils {
       bottomSheetTheme: BottomSheetThemeData(
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: miuix.background,
-        modalBackgroundColor: miuix.background,
+        backgroundColor: miuix.surfaceContainer,
+        modalBackgroundColor: miuix.surfaceContainer,
         dragHandleColor: miuix.onSurfaceVariantSummary.withValues(alpha: 0.28),
         dragHandleSize: const Size(40, 4),
         shape: const RoundedSuperellipseBorder(
@@ -268,7 +267,9 @@ abstract final class ThemeUtils {
         year2023: false,
         activeTrackColor: miuix.primary,
         inactiveTrackColor: miuix.sliderBackground,
-        thumbColor: miuix.onPrimary,
+        thumbColor: miuix.primary,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+        trackHeight: 4,
         overlayColor: miuix.primary.withValues(alpha: 0.12),
       ),
       tooltipTheme: TooltipThemeData(
@@ -280,7 +281,7 @@ abstract final class ThemeUtils {
         ),
         decoration: ShapeDecoration(
           color: isDark ? const Color(0xEB3A3A3A) : const Color(0xE6262626),
-          shape: const MiuixSquircleBorder(cornerRadius: 10),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
         ),
       ),
       cupertinoOverrideTheme: CupertinoThemeData(
@@ -369,7 +370,7 @@ abstract final class ThemeUtils {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: const BorderRadius.all(Radius.circular(16)),
-          borderSide: BorderSide(color: miuix.primary, width: 2),
+          borderSide: BorderSide(color: miuix.primary, width: 1),
         ),
       ),
       expansionTileTheme: const ExpansionTileThemeData(
@@ -378,7 +379,7 @@ abstract final class ThemeUtils {
       ),
       listTileTheme: ListTileThemeData(
         controlAffinity: .leading,
-        shape: const MiuixSquircleBorder(cornerRadius: 12),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 16,
@@ -444,11 +445,11 @@ abstract final class ThemeUtils {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        elevation: 4,
-        highlightElevation: 2,
-        backgroundColor: miuix.primary,
-        foregroundColor: miuix.onPrimary,
-        shape: const StadiumBorder(),
+        elevation: 0,
+        highlightElevation: 0,
+        backgroundColor: miuix.surfaceContainer,
+        foregroundColor: miuix.onSurface,
+        shape: StadiumBorder(side: BorderSide(color: miuix.dividerLine)),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {

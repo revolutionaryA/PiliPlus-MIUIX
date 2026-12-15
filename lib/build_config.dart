@@ -1,4 +1,6 @@
 abstract final class BuildConfig {
+  static const bool isDevBuild = bool.fromEnvironment('PILI_DEV_BUILD');
+
   static const int versionCode = int.fromEnvironment(
     'pili.code',
     defaultValue: 1,

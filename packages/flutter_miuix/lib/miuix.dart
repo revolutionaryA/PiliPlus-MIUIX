@@ -27,7 +27,6 @@ export 'src/theme/miuix/foundation/miuix_runtime_shader.dart';
 
 // ===== 图标 =====
 export 'src/theme/miuix/icon/miuix_basic_icons.dart';
-export 'src/theme/miuix/icon/miuix_extended_icons.dart';
 
 // ===== 模糊 / 液态玻璃（批次 5） =====
 export 'src/theme/miuix/blur/miuix_blur_defaults.dart';
@@ -110,7 +109,6 @@ export 'src/theme/miuix/components/miuix_glass_navigation_bar.dart';
 export 'src/theme/miuix/components/miuix_glass_segmented_tab_row.dart';
 export 'src/theme/miuix/components/miuix_glass_tab_row.dart';
 export 'src/theme/miuix/components/miuix_glass_top_app_bar.dart';
-export 'src/theme/miuix/icon/miuix_os4_icons.dart';
 export 'src/theme/miuix/glass/miuix_glass_popup_style.dart';
 export 'src/theme/miuix/components/miuix_glass_bottom_sheet.dart';
 export 'src/theme/miuix/components/miuix_glass_dialog.dart';

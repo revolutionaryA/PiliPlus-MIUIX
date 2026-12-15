@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
@@ -87,6 +89,13 @@ class _LaterPageState extends State<LaterPage>
               child: Column(
                 children: [
                   TabBar(
+                    dividerColor: Colors.transparent,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                    indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
+                    labelColor: RevPalette.of(context).text,
+                    unselectedLabelColor: RevPalette.of(context).muted,
+                    labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                     // isScrollable: true,
                     // tabAlignment: TabAlignment.start,
                     controller: _tabController,
@@ -165,6 +174,7 @@ class _LaterPageState extends State<LaterPage>
         ),
       ],
       child: AppBar(
+        leading: const RevBackButton(),
         title: const Text('稍后再看'),
         actions: [
           IconButton(

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,10 +19,9 @@ class ActionRowLineItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
+    final palette = RevPalette.of(context);
     return Material(
-      color: selectStatus ? colorScheme.secondaryContainer : null,
-      type: selectStatus ? MaterialType.canvas : MaterialType.transparency,
+      color: selectStatus ? palette.selected : palette.surface,
       borderRadius: const BorderRadius.all(Radius.circular(30)),
       child: InkWell(
         borderRadius: const BorderRadius.all(Radius.circular(30)),
@@ -30,13 +30,12 @@ class ActionRowLineItem extends StatelessWidget {
           onTap?.call(),
         },
         child: Container(
-          padding: const EdgeInsets.fromLTRB(13, 5.5, 13, 4.5),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(30)),
             border: Border.all(
-              color: selectStatus
-                  ? Colors.transparent
-                  : colorScheme.secondaryContainer,
+              color: selectStatus ? palette.text.withAlpha(75) : Colors.transparent,
+              width: RevTokens.borderWidth,
             ),
           ),
           child: Row(
@@ -47,18 +46,18 @@ class ActionRowLineItem extends StatelessWidget {
                   iconData,
                   size: 13,
                   color: selectStatus
-                      ? colorScheme.onSecondaryContainer
-                      : colorScheme.outline,
+                      ? palette.text
+                      : palette.muted,
                 )
               else
                 ?icon,
               Text(
-                text!,
+                text ?? '',
                 style: TextStyle(
                   fontSize: 13,
                   color: selectStatus
-                      ? colorScheme.onSecondaryContainer
-                      : colorScheme.outline,
+                      ? palette.text
+                      : palette.muted,
                 ),
               ),
             ],
@@ -83,7 +82,7 @@ class ActionIconItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
+    final palette = RevPalette.of(context);
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -99,12 +98,12 @@ class ActionIconItem extends StatelessWidget {
             padding: const .all(5),
             decoration: BoxDecoration(
               shape: .circle,
-              border: Border.all(color: colorScheme.secondaryContainer),
+              border: Border.all(color: palette.outline),
             ),
             child: Icon(
               iconData,
               size: 20,
-              color: colorScheme.onSurfaceVariant,
+              color: palette.text,
             ),
           ),
         ),

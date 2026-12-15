@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -48,9 +49,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   @override
   void didUpdateWidget(SetSwitchItem oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.setKey != widget.setKey) {
-      _setVal();
-    }
+    _setVal();
   }
 
   @override
@@ -98,9 +97,10 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     final insideMargin =
         widget.contentPadding ??
         EdgeInsets.symmetric(horizontal: 15, vertical: compactIos ? 9 : 12);
-    final resolvedSummary = compactIos ? null : widget.subtitle;
+    final sensitive = widget.setKey == SettingBoxKey.enableDocProvider;
+    final resolvedSummary = compactIos && !sensitive ? null : widget.subtitle;
 
-    final switchBtn = MiuixSwitch(
+    final switchBtn = Switch(
       value: val,
       onChanged: switchChange,
     );
@@ -109,7 +109,9 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       return Row(
         children: [
           Expanded(
-            child: MiuixBasicComponent(
+            child: RevSettingsRow(
+              disclosure: widget.onTap != null,
+              titleStyle: widget.titleStyle,
               title: widget.title,
               summary: resolvedSummary,
               startAction: startAction,
@@ -135,13 +137,14 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       );
     }
 
-    return MiuixBasicComponent(
+    return RevSettingsRow(
+              titleStyle: widget.titleStyle,
+      disclosure: widget.onTap != null,
       title: widget.title,
       summary: resolvedSummary,
       startAction: startAction,
       enabled: enabled,
       insideMargin: insideMargin,
-      role: MiuixBasicComponentRole.switchControl,
       onClick: widget.onTap == null
           ? switchChange
           : () => widget.onTap!(context),

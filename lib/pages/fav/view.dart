@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -54,6 +56,7 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
+        leading: const RevBackButton(),
         title: const Text('我的收藏'),
         actions: [
           Obx(
@@ -131,6 +134,13 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
         child: Column(
           children: [
             TabBar(
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+              indicator: BoxDecoration(color: RevPalette.of(context).selected, borderRadius: RevTokens.pillCorners),
+              labelColor: RevPalette.of(context).text,
+              unselectedLabelColor: RevPalette.of(context).muted,
+              labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               controller: _tabController,
               isScrollable: true,
               tabAlignment: TabAlignment.start,
