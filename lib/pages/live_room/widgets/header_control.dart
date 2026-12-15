@@ -17,7 +17,6 @@ import 'package:PiliPlus/services/shutdown_timer_service.dart'
     show shutdownTimerService;
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
-import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -305,10 +304,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
             const SizedBox(width: 10),
             if (PlatformUtils.isDesktop) Obx(_alwaysOnTopBuilder),
             if (isFullScreen || PlatformUtils.isDesktop) _dmBtn(),
-            if ((Platform.isAndroid && PiliAndroidHelper.isPipAvailable) ||
-                (Platform.isIOS && IOSPipHelper.isAvailable) ||
-                (PlatformUtils.isDesktop &&
-                    (plPlayerController.isDesktopPip || !isFullScreen)))
+            if (Platform.isAndroid && PiliAndroidHelper.isPipAvailable)
               _pipBtn(),
             Obx(_playAudioBuilder),
             if (PlatformUtils.isMobile) Obx(_backgroundPlayBuilder),

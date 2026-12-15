@@ -33,9 +33,22 @@ android {
         targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        resourceConfigurations += listOf("zh", "en")
     }
 
-    packagingOptions.jniLibs.useLegacyPackaging = true
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "DebugProbesKt.bin",
+            )
+        }
+    }
 
     val keyProperties = Properties().also {
         val properties = rootProject.file("key.properties")

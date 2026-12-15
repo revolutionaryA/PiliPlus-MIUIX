@@ -1,27 +1,23 @@
-import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
-import 'package:PiliPlus/utils/desktop/tray_controller.dart';
-import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nativeapi/nativeapi.dart' as nativeapi;
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -35,7 +31,6 @@ class _MainAppState extends PopScopeState<MainApp>
   final _mainController = Get.put(MainController());
   late EdgeInsets _padding;
   late ColorScheme _colorScheme;
-  Brightness? _brightness;
 
   @override
   bool get initCanPop => false;
@@ -44,16 +39,7 @@ class _MainAppState extends PopScopeState<MainApp>
   void initState() {
     super.initState();
     addObserverMobile(this);
-    if (Platform.isMacOS) {
-      HardwareKeyboard.instance.addHandler(_handleKeyEvent);
-    }
-    if (PlatformUtils.isDesktop) {
-      WindowController.instance.init();
-      TrayController.instance.init();
-    }
-    if (!Platform.isMacOS) {
-      PiliScheme.init();
-    }
+    PiliScheme.init();
   }
 
   @override
@@ -64,14 +50,6 @@ class _MainAppState extends PopScopeState<MainApp>
     final brightness = _colorScheme.brightness;
     NetworkImgLayer.reduce =
         NetworkImgLayer.reduceLuxColor != null && brightness.isDark;
-    if (PlatformUtils.isDesktop) {
-      if (_brightness != brightness) {
-        _brightness = brightness;
-        nativeapi.Application.instance.setBrightness(
-          brightness == .dark ? .dark : .light,
-        );
-      }
-    }
     if (!_mainController.useSideBar) {
       _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
     }
@@ -105,31 +83,15 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void dispose() {
-    if (Platform.isMacOS) {
-      HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
-    }
-    if (PlatformUtils.isDesktop) {
-      WindowController.instance.dispose();
-      TrayController.instance.dispose();
-    }
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
     GStorage.close();
     super.dispose();
   }
 
-  bool _handleKeyEvent(KeyEvent event) {
-    return event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.keyR &&
-        HardwareKeyboard.instance.isMetaPressed &&
-        _mainController.refreshRecommendations();
-  }
-
   @pragma('vm:prefer-inline')
   static void _onBack() {
-    if (Platform.isAndroid) {
-      AndroidHelper.back();
-    }
+    AndroidHelper.back();
   }
 
   @override
@@ -181,17 +143,15 @@ class _MainAppState extends PopScopeState<MainApp>
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(() {
           final currentIdx = _mainController.selectedIndex.value;
-          return MiuixFloatingNavigationBar(
-            colors: navColors,
-            showDivider: false,
-            children: [
+          return MiuixLiquidNavBar(
+            selectedIndex: currentIdx,
+            onSelect: _mainController.setIndex,
+            showLabels: _mainController.enableMYBar,
+            items: [
               for (int i = 0; i < navBars.length; i++)
-                MiuixFloatingNavigationBarItem(
-                  selected: currentIdx == i,
-                  onPressed: () => _mainController.setIndex(i),
-                  icon: currentIdx == i
-                      ? navBars[i].selectIcon
-                      : navBars[i].icon,
+                MiuixLiquidNavItem(
+                  icon: navBars[i].icon,
+                  selectedIcon: navBars[i].selectIcon,
                   label: navBars[i].label,
                   badge: _buildNavBadge(navBars[i]),
                 ),
@@ -199,31 +159,33 @@ class _MainAppState extends PopScopeState<MainApp>
           );
         });
       } else {
-        bottomNav = ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-            child: Obx(() {
-              final currentIdx = _mainController.selectedIndex.value;
-              return MiuixNavigationBar(
-                colors: navColors,
-                showDivider: true,
-                mode: _mainController.enableMYBar
-                    ? MiuixNavigationBarDisplayMode.iconAndText
-                    : MiuixNavigationBarDisplayMode.iconWithSelectedLabel,
-                children: [
-                  for (int i = 0; i < navBars.length; i++)
-                    MiuixNavigationBarItem(
-                      selected: currentIdx == i,
-                      onPressed: () => _mainController.setIndex(i),
-                      icon: currentIdx == i
-                          ? navBars[i].selectIcon
-                          : navBars[i].icon,
-                      label: navBars[i].label,
-                      badge: _buildNavBadge(navBars[i]),
-                    ),
-                ],
-              );
-            }),
+        bottomNav = RepaintBoundary(
+          child: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+              child: Obx(() {
+                final currentIdx = _mainController.selectedIndex.value;
+                return MiuixNavigationBar(
+                  colors: navColors,
+                  showDivider: true,
+                  mode: _mainController.enableMYBar
+                      ? MiuixNavigationBarDisplayMode.iconAndText
+                      : MiuixNavigationBarDisplayMode.iconWithSelectedLabel,
+                  children: [
+                    for (int i = 0; i < navBars.length; i++)
+                      MiuixNavigationBarItem(
+                        selected: currentIdx == i,
+                        onPressed: () => _mainController.setIndex(i),
+                        icon: currentIdx == i
+                            ? navBars[i].selectIcon
+                            : navBars[i].icon,
+                        label: navBars[i].label,
+                        badge: _buildNavBadge(navBars[i]),
+                      ),
+                  ],
+                );
+              }),
+            ),
           ),
         );
       }
@@ -243,8 +205,8 @@ class _MainAppState extends PopScopeState<MainApp>
         if (_mainController.showBottomBar case final showBottomBar?) {
           return Obx(
             () => AnimatedSlide(
-              curve: Curves.easeOutCubic,
-              duration: const Duration(milliseconds: 260),
+              curve: MiuixSpringCurve.snappy,
+              duration: const Duration(milliseconds: 300),
               offset: Offset(0, showBottomBar.value ? 0 : 1),
               child: bottomNav,
             ),
@@ -334,21 +296,17 @@ class _MainAppState extends PopScopeState<MainApp>
       ),
     );
 
-    if (PlatformUtils.isMobile) {
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarBrightness: _colorScheme.brightness,
-          statusBarIconBrightness: _colorScheme.brightness.reverse,
-          systemStatusBarContrastEnforced: false,
-          systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarIconBrightness: _colorScheme.brightness.reverse,
-        ),
-        child: child,
-      );
-    }
-
-    return child;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: _colorScheme.brightness,
+        statusBarIconBrightness: _colorScheme.brightness.reverse,
+        systemStatusBarContrastEnforced: false,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: _colorScheme.brightness.reverse,
+      ),
+      child: child,
+    );
   }
 
   Widget userAndSearchVertical() {

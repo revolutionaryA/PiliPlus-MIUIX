@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_widgets.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
@@ -225,33 +226,47 @@ class _AppearanceOptionTile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              height: 52,
-              decoration: ShapeDecoration(
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: const BorderRadius.all(Radius.circular(11)),
-                  side: BorderSide(
-                    color: selected
-                        ? accent
-                        : miuix.dividerLine.withValues(alpha: 0.8),
-                    width: selected ? 2.0 : 0.7,
+            AnimatedScale(
+              scale: selected ? 1.03 : 1.0,
+              duration: const Duration(milliseconds: 300),
+              curve: MiuixSpringCurve.bouncy,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: MiuixSpringCurve.fluid,
+                height: 52,
+                decoration: ShapeDecoration(
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: const BorderRadius.all(Radius.circular(11)),
+                    side: BorderSide(
+                      color: selected
+                          ? accent
+                          : miuix.dividerLine.withValues(alpha: 0.8),
+                      width: selected ? 2.0 : 0.7,
+                    ),
                   ),
+                  shadows: selected
+                      ? [
+                          BoxShadow(
+                            color: accent.withValues(alpha: 0.24),
+                            blurRadius: 12,
+                            offset: const Offset(0, 3),
+                          ),
+                        ]
+                      : null,
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(9.5),
-                child: switch (mode) {
-                  ThemeType.light => _buildMiniHalf(dark: false),
-                  ThemeType.dark => _buildMiniHalf(dark: true),
-                  ThemeType.system => Row(
-                    children: [
-                      Expanded(child: _buildMiniHalf(dark: false)),
-                      Expanded(child: _buildMiniHalf(dark: true)),
-                    ],
-                  ),
-                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(9.5),
+                  child: switch (mode) {
+                    ThemeType.light => _buildMiniHalf(dark: false),
+                    ThemeType.dark => _buildMiniHalf(dark: true),
+                    ThemeType.system => Row(
+                      children: [
+                        Expanded(child: _buildMiniHalf(dark: false)),
+                        Expanded(child: _buildMiniHalf(dark: true)),
+                      ],
+                    ),
+                  },
+                ),
               ),
             ),
             const SizedBox(height: 5),
@@ -285,20 +300,33 @@ class _ColorSwatchDot extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        width: 20,
-        height: 20,
-        padding: EdgeInsets.all(selected ? 2.2 : 0),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: selected ? Border.all(color: color, width: 1.6) : null,
-        ),
-        child: DecoratedBox(
+      child: AnimatedScale(
+        scale: selected ? 1.12 : 1.0,
+        duration: const Duration(milliseconds: 280),
+        curve: MiuixSpringCurve.bouncy,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 240),
+          curve: MiuixSpringCurve.fluid,
+          width: 20,
+          height: 20,
+          padding: EdgeInsets.all(selected ? 2.2 : 0),
           decoration: BoxDecoration(
-            color: color,
             shape: BoxShape.circle,
+            border: selected ? Border.all(color: color, width: 1.6) : null,
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.35),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
           ),
         ),
       ),

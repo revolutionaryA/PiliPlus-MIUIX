@@ -23,7 +23,6 @@ import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -287,22 +286,40 @@ class _MediaPageState extends CommonPageState<MinePage>
       final expProgress = hasLevel && (levelInfo.nextExp ?? 0) > 0
           ? (levelInfo.currentExp! / levelInfo.nextExp!).clamp(0.0, 1.0)
           : 0.0;
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: MiuixCard(
-          cornerRadius: 16,
-          insideMargin: const EdgeInsets.fromLTRB(14, 14, 14, 11),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GestureDetector(
-                behavior: .opaque,
-                onTap: controller.onLogin,
-                onLongPress: _showAccountModeSheet,
-                onSecondaryTap: PlatformUtils.isMobile
-                    ? null
-                    : _showAccountModeSheet,
-                child: Row(
+      final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
+      return RepaintBoundary(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: MiuixCard(
+            cornerRadius: 16,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-0.85, -1.05),
+                  radius: 1.35,
+                  colors: [
+                    miuix.primary.withValues(alpha: isDark ? 0.14 : 0.08),
+                    Colors.transparent,
+                  ],
+                ),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
+                border: isDark
+                    ? Border.all(
+                        color: Colors.white.withValues(alpha: 0.065),
+                        width: 0.5,
+                      )
+                    : null,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 11),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      behavior: .opaque,
+                      onTap: controller.onLogin,
+                      onLongPress: _showAccountModeSheet,
+                      child: Row(
                   children: [
                     userInfo.face != null
                         ? Stack(
@@ -486,8 +503,11 @@ class _MediaPageState extends CommonPageState<MinePage>
               ),
             ],
           ),
-        ),
-      );
+                ),
+              ),
+            ),
+          ),
+        );
     });
   }
 

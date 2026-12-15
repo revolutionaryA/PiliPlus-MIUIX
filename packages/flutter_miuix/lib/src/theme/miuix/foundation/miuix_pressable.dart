@@ -123,35 +123,49 @@ class _MiuixPressableState extends State<MiuixPressable>
   bool _isHovered = false;
   bool _isFocused = false;
 
-  // 遮罩 alpha 的 spring 动画。
-  late final AnimationController _overlayController;
-
-  // sink 缩放的 spring 动画。
-  late final AnimationController _sinkController;
-
-  // tilt 的 spring 动画。
-  late final AnimationController _tiltXController;
-  late final AnimationController _tiltYController;
+  // 惰性分配动画控制器：未触发按压/悬停的列表项零 Ticker 分配，显著提升 120Hz 滚动性能。
+  AnimationController? _overlayController;
+  AnimationController? _sinkController;
+  AnimationController? _tiltXController;
+  AnimationController? _tiltYController;
   double _tiltXTarget = 0.0;
   double _tiltYTarget = 0.0;
   Alignment _tiltOrigin = Alignment.center;
 
+  AnimationController _ensureOverlay() {
+    return _overlayController ??= AnimationController.unbounded(vsync: this);
+  }
+
+  AnimationController _ensureSink() {
+    return _sinkController ??=
+        AnimationController.unbounded(vsync: this)..value = 1.0;
+  }
+
+  AnimationController _ensureTiltX() {
+    return _tiltXController ??= AnimationController.unbounded(vsync: this);
+  }
+
+  AnimationController _ensureTiltY() {
+    return _tiltYController ??= AnimationController.unbounded(vsync: this);
+  }
+
   @override
   void initState() {
     super.initState();
-    _overlayController = AnimationController.unbounded(vsync: this);
-    _sinkController = AnimationController.unbounded(vsync: this)
-      ..value = 1.0;
-    _tiltXController = AnimationController.unbounded(vsync: this);
-    _tiltYController = AnimationController.unbounded(vsync: this);
+    if (widget.heldDown) {
+      _ensureOverlay().value = _kPressAlphaDelta;
+      if (widget.feedbackType == MiuixPressFeedbackType.sink) {
+        _ensureSink().value = widget.sinkAmount;
+      }
+    }
   }
 
   @override
   void dispose() {
-    _overlayController.dispose();
-    _sinkController.dispose();
-    _tiltXController.dispose();
-    _tiltYController.dispose();
+    _overlayController?.dispose();
+    _sinkController?.dispose();
+    _tiltXController?.dispose();
+    _tiltYController?.dispose();
     super.dispose();
   }
 
@@ -186,35 +200,42 @@ class _MiuixPressableState extends State<MiuixPressable>
 
   void _animateOverlay(SpringDescription spring) {
     final target = _targetOverlayAlpha();
-    _overlayController.animateWith(_SpringSimulation(
-      spring,
-      start: _overlayController.value,
-      end: target,
-    ));
+    final created = _overlayController == null;
+    if (created && target == 0.0) return;
+    final ctrl = _ensureOverlay();
+    if (created && mounted) setState(() {});
+    ctrl.animateWith(
+      SpringSimulation(spring, ctrl.value, target, ctrl.velocity),
+    );
   }
 
   void _animateSink() {
-    final target = (_isPressed || widget.heldDown) ? widget.sinkAmount : 1.0;
-    _sinkController.animateWith(_SpringSimulation(
-      folmeSpring(damping: 0.92, response: 0.26),
-      start: _sinkController.value,
-      end: target,
-    ));
+    final pressed = _isPressed || widget.heldDown;
+    final target = pressed ? widget.sinkAmount : 1.0;
+    final created = _sinkController == null;
+    if (created && target == 1.0) return;
+    final ctrl = _ensureSink();
+    if (created && mounted) setState(() {});
+    // 按下利落、松手带轻盈弹性回弹，消除生硬卡顿感。
+    final spring = pressed
+        ? folmeSpring(damping: 0.90, response: 0.16)
+        : folmeSpring(damping: 0.72, response: 0.30);
+    ctrl.animateWith(
+      SpringSimulation(spring, ctrl.value, target, ctrl.velocity),
+    );
   }
 
   void _animateTilt() {
     final tx = _isPressed ? _tiltXTarget : 0.0;
     final ty = _isPressed ? _tiltYTarget : 0.0;
-    _tiltXController.animateWith(_SpringSimulation(
-      folmeSpring(damping: 0.6, response: 0.4),
-      start: _tiltXController.value,
-      end: tx,
-    ));
-    _tiltYController.animateWith(_SpringSimulation(
-      folmeSpring(damping: 0.6, response: 0.4),
-      start: _tiltYController.value,
-      end: ty,
-    ));
+    final created = _tiltXController == null || _tiltYController == null;
+    if (created && tx == 0.0 && ty == 0.0) return;
+    final cx = _ensureTiltX();
+    final cy = _ensureTiltY();
+    if (created && mounted) setState(() {});
+    final spring = folmeSpring(damping: 0.65, response: 0.36);
+    cx.animateWith(SpringSimulation(spring, cx.value, tx, cx.velocity));
+    cy.animateWith(SpringSimulation(spring, cy.value, ty, cy.velocity));
   }
 
   void _setPressed(bool value, {Offset? position}) {
@@ -265,65 +286,75 @@ class _MiuixPressableState extends State<MiuixPressable>
 
     Widget content = widget.child;
 
-    // 倾斜/下沉反馈：用 AnimatedBuilder 包一层 Transform。
-    if (widget.feedbackType == MiuixPressFeedbackType.sink) {
+    // 倾斜/下沉反馈：仅在对应控制器已激活时包裹 Transform。
+    if (widget.feedbackType == MiuixPressFeedbackType.sink &&
+        _sinkController != null) {
+      final sinkCtrl = _sinkController!;
       content = AnimatedBuilder(
-        animation: _sinkController,
-        builder: (context, child) => Transform.scale(
-          scale: _sinkController.value,
-          child: child,
-        ),
+        animation: sinkCtrl,
+        builder: (context, child) {
+          final s = sinkCtrl.value;
+          if ((s - 1.0).abs() < 0.0005) return child!;
+          return Transform.scale(scale: s, child: child);
+        },
         child: content,
       );
-    } else if (widget.feedbackType == MiuixPressFeedbackType.tilt) {
+    } else if (widget.feedbackType == MiuixPressFeedbackType.tilt &&
+        _tiltXController != null &&
+        _tiltYController != null) {
+      final cx = _tiltXController!;
+      final cy = _tiltYController!;
       content = AnimatedBuilder(
-        animation: Listenable.merge([_tiltXController, _tiltYController]),
+        animation: Listenable.merge([cx, cy]),
         builder: (context, child) => Transform(
           alignment: _tiltOrigin,
           transform: Matrix4.identity()
             ..setEntry(3, 2, 0.001)
-            ..rotateX(_tiltXController.value * 0.0174533)
-            ..rotateY(_tiltYController.value * 0.0174533),
+            ..rotateX(cx.value * 0.0174533)
+            ..rotateY(cy.value * 0.0174533),
           child: child,
         ),
         child: content,
       );
     }
 
-    // 遮罩层。
-    content = Stack(
-      fit: StackFit.passthrough,
-      children: [
-        content,
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _overlayController,
-              builder: (context, _) {
-                final alpha = _overlayController.value;
-                if (alpha <= 0) return const SizedBox.shrink();
-                final resolved =
-                    overlayColor.withValues(alpha: alpha.clamp(0.0, 1.0));
-                if (shape != null) {
+    // 遮罩层（仅在激活按压/悬停动画后挂载，节省静态树节点开销）。
+    if (_overlayController != null) {
+      final overlayCtrl = _overlayController!;
+      content = Stack(
+        fit: StackFit.passthrough,
+        children: [
+          content,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: overlayCtrl,
+                builder: (context, _) {
+                  final alpha = overlayCtrl.value;
+                  if (alpha <= 0.001) return const SizedBox.shrink();
+                  final resolved =
+                      overlayColor.withValues(alpha: alpha.clamp(0.0, 1.0));
+                  if (shape != null) {
+                    return DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: resolved,
+                        shape: shape,
+                      ),
+                    );
+                  }
                   return DecoratedBox(
-                    decoration: ShapeDecoration(
+                    decoration: BoxDecoration(
                       color: resolved,
-                      shape: shape,
+                      borderRadius: radius,
                     ),
                   );
-                }
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: resolved,
-                    borderRadius: radius,
-                  ),
-                );
-              },
+                },
+              ),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    }
 
     if (shape != null) {
       content = ClipPath(
@@ -401,23 +432,4 @@ class _MiuixPressableState extends State<MiuixPressable>
       child: content,
     );
   }
-}
-
-/// 用 [SpringDescription] 驱动的简单模拟，把 [AnimationController.animateWith]
-/// 接到 SpringSimulation 上。
-class _SpringSimulation extends Simulation {
-  _SpringSimulation(this.desc, {required double start, required double end})
-      : _simulation = SpringSimulation(desc, start, end, 0);
-
-  final SpringDescription desc;
-  final SpringSimulation _simulation;
-
-  @override
-  double x(double time) => _simulation.x(time);
-
-  @override
-  double dx(double time) => _simulation.dx(time);
-
-  @override
-  bool isDone(double time) => _simulation.isDone(time);
 }

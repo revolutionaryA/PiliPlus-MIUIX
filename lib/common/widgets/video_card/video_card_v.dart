@@ -14,7 +14,6 @@ import 'package:PiliPlus/utils/extension/dimension_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
@@ -104,83 +103,93 @@ class VideoCardV extends StatelessWidget {
     final hasDuration = videoItem.duration > 0;
     final showScrim = (viewCount != null && viewCount > 0) || hasDuration;
 
+    final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
     Widget card = MiuixCard(
       cornerRadius: 14,
       onPressed: onPushDetail,
       onLongPress: onLongPress,
       feedbackType: MiuixPressFeedbackType.sink,
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          Stack(
-            children: [
-              AspectRatio(
-                aspectRatio: Style.aspectRatio,
-                child: NetworkImgLayer.adaptive(
-                  src: videoItem.cover,
-                  borderRadius: const .vertical(top: .circular(14)),
+      sinkAmount: 0.968,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          border: isDark
+              ? Border.all(
+                  color: Colors.white.withValues(alpha: 0.055),
+                  width: 0.5,
+                )
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: Style.aspectRatio,
+                  child: NetworkImgLayer.adaptive(
+                    src: videoItem.cover,
+                    borderRadius: const .vertical(top: .circular(14)),
+                  ),
                 ),
-              ),
-              if (showScrim)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Color(0x99000000)],
+                if (showScrim)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Color(0x99000000)],
+                        ),
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(7, 14, 7, 5),
-                      child: Row(
-                        children: [
-                          if (viewCount != null && viewCount > 0) ...[
-                            const Icon(
-                              Icons.play_arrow_rounded,
-                              size: 13,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              NumUtils.numFormat(viewCount),
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(7, 14, 7, 5),
+                        child: Row(
+                          children: [
+                            if (viewCount != null && viewCount > 0) ...[
+                              const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 13,
                                 color: Colors.white,
-                                height: 1,
                               ),
-                            ),
+                              const SizedBox(width: 2),
+                              Text(
+                                NumUtils.numFormat(viewCount),
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                  height: 1,
+                                ),
+                              ),
+                            ],
+                            const Spacer(),
+                            if (hasDuration)
+                              Text(
+                                DurationUtils.formatDuration(videoItem.duration),
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                  height: 1,
+                                ),
+                              ),
                           ],
-                          const Spacer(),
-                          if (hasDuration)
-                            Text(
-                              DurationUtils.formatDuration(videoItem.duration),
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                                height: 1,
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          content(context),
-        ],
+              ],
+            ),
+            content(context),
+          ],
+        ),
       ),
     );
-    if (!PlatformUtils.isMobile) {
-      card = GestureDetector(onSecondaryTap: onLongPress, child: card);
-    }
-    return card;
+    return RepaintBoundary(child: card);
   }
 
   Widget content(BuildContext context) {
