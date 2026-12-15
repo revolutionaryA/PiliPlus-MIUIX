@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/rev_motion.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,18 +48,21 @@ class RevIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
-    return Material(
-      color: palette.surface,
-      shape: CircleBorder(
-        side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
-      ),
-      child: SizedBox.square(
-        dimension: RevTokens.controlSize,
-        child: IconButton(
-          tooltip: label,
-          onPressed: onPressed,
-          icon: Icon(icon, size: RevTokens.iconSize),
-          color: palette.text,
+    return RevPressFeedback(
+      enabled: onPressed != null,
+      child: Material(
+        color: palette.surface,
+        shape: CircleBorder(
+          side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
+        ),
+        child: SizedBox.square(
+          dimension: RevTokens.controlSize,
+          child: IconButton(
+            tooltip: label,
+            onPressed: onPressed,
+            icon: Icon(icon, size: RevTokens.iconSize),
+            color: palette.text,
+          ),
         ),
       ),
     );
