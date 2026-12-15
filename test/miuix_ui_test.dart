@@ -199,7 +199,15 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(MiuixSlider), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    expect(slider.min, 0.5);
+    expect(slider.max, 2.0);
+    expect(slider.divisions, 15);
+    slider.onChanged!(1.5);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 1.5);
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(
       _wrapMiuix(
@@ -214,7 +222,17 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(MiuixSlider), findsNWidgets(2));
+    expect(find.byType(Slider), findsNWidgets(2));
+    final sliders = find.byType(Slider);
+    tester.widget<Slider>(sliders.first).onChanged!(300);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(sliders.first).value, 300);
+    expect(tester.widget<Slider>(sliders.last).value, 240);
+    tester.widget<Slider>(sliders.last).onChanged!(350);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(sliders.first).value, 300);
+    expect(tester.widget<Slider>(sliders.last).value, 350);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('MiuixSliverPage lays out below header on frame 1 with zero overlap', (
@@ -354,8 +372,10 @@ void main() {
     expect(find.text('解码与线路'), findsOneWidget);
     expect(find.text('解码器'), findsOneWidget);
     expect(find.text('硬件加速解码'), findsOneWidget);
-    // In compact iOS row mode, static explanatory subtitles stay hidden.
-    expect(find.text('以较低功耗播放视频'), findsNothing);
+    // Rev settings preserve the explanatory subtitle for informed choices.
+    expect(find.text('以较低功耗播放视频'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('以较低功耗播放视频')).dy,
+        greaterThan(tester.getTopLeft(find.text('硬件加速解码')).dy));
     final headerTop = tester.getTopLeft(find.text('解码器')).dy;
     expect(headerTop, greaterThanOrEqualTo(44));
   });
