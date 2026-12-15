@@ -118,15 +118,15 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
         enabled: widget.enabled,
         startAction: startAction,
         insideMargin: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: widget.dense == true ? 10 : 13,
+          horizontal: 15,
+          vertical: widget.dense == true ? 9 : 10,
         ),
         content: [
           DefaultTextStyle.merge(
             style:
                 widget.titleStyle ??
                 TextStyle(
-                  fontSize: 15.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: widget.enabled
                       ? miuix.onBackground

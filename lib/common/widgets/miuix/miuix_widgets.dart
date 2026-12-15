@@ -3,16 +3,18 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Controls minimalist row styling inside nested settings pages so leaf rows
-/// present clean iOS-like typography without redundant per-row Material icons.
+/// Controls minimalist iOS row styling inside settings pages: hides redundant
+/// per-row icons and collapses noisy subtitles into single-line iOS value rows.
 class MinimalistSettingScope extends InheritedWidget {
   const MinimalistSettingScope({
     super.key,
     required this.hideLeadingIcons,
+    this.compactIosRows = true,
     required super.child,
   });
 
   final bool hideLeadingIcons;
+  final bool compactIosRows;
 
   static bool shouldHideLeadingIcons(BuildContext context) {
     return context
@@ -21,9 +23,17 @@ class MinimalistSettingScope extends InheritedWidget {
         false;
   }
 
+  static bool isCompactIos(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<MinimalistSettingScope>()
+            ?.compactIosRows ??
+        false;
+  }
+
   @override
   bool updateShouldNotify(MinimalistSettingScope oldWidget) =>
-      hideLeadingIcons != oldWidget.hideLeadingIcons;
+      hideLeadingIcons != oldWidget.hideLeadingIcons ||
+      compactIosRows != oldWidget.compactIosRows;
 }
 
 /// Single-pass iOS × MIUIX large-title sliver navigation bar.
@@ -100,8 +110,8 @@ class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
     this.actions,
   });
 
-  static const double _kToolbarHeight = 48.0;
-  static const double _kLargeTitleExtra = 48.0;
+  static const double _kToolbarHeight = 44.0;
+  static const double _kLargeTitleExtra = 34.0;
 
   final String title;
   final bool largeTitle;
@@ -214,22 +224,22 @@ class _MiuixSliverNavBarDelegate extends SliverPersistentHeaderDelegate {
           // Expanded iOS × HyperOS large title
           if (largeTitle && largeOpacity > 0.005)
             Positioned(
-              left: 20,
-              right: 20,
-              bottom: 6,
+              left: 18,
+              right: 18,
+              bottom: 5,
               child: IgnorePointer(
                 child: Opacity(
                   opacity: largeOpacity,
                   child: Transform.translate(
-                    offset: Offset(0, -t * 6.0),
+                    offset: Offset(0, -t * 5.0),
                     child: Text(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 30,
+                        fontSize: 26,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.6,
+                        letterSpacing: -0.5,
                         height: 1.15,
                         color: titleColor,
                       ),
@@ -328,7 +338,7 @@ class MiuixSectionHeader extends StatelessWidget {
   const MiuixSectionHeader(
     this.title, {
     super.key,
-    this.padding = const EdgeInsets.fromLTRB(28, 18, 20, 7),
+    this.padding = const EdgeInsets.fromLTRB(22, 13, 18, 5),
     this.trailing,
   });
 
@@ -347,9 +357,9 @@ class MiuixSectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
-                letterSpacing: 0.25,
+                letterSpacing: 0.2,
                 color: miuix.onSurfaceVariantSummary,
               ),
             ),
@@ -367,11 +377,11 @@ class MiuixGroupedCard extends StatelessWidget {
   const MiuixGroupedCard({
     super.key,
     required this.children,
-    this.margin = const EdgeInsets.symmetric(horizontal: 16),
+    this.margin = const EdgeInsets.symmetric(horizontal: 14),
     this.padding = EdgeInsets.zero,
-    this.cornerRadius = 16,
+    this.cornerRadius = 14,
     this.showDividers = true,
-    this.dividerIndent = 16,
+    this.dividerIndent = 15,
   });
 
   final List<Widget> children;

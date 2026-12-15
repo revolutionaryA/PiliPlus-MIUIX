@@ -860,7 +860,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final List<BottomControlType> userSpecifyItemRight = [
       if (flag && isNotFileSource && plPlayerController.showViewPoints)
         .viewPoints,
-      if (plPlayerController.isFileSource || anySeason) .episode,
+      if (flag && (plPlayerController.isFileSource || anySeason)) .episode,
       if (flag) .subtitle,
       .speed,
       if (isNotFileSource && flag) .qa,

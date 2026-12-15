@@ -270,22 +270,22 @@ class HeaderControlState extends State<HeaderControl>
         feedbackType: MiuixPressFeedbackType.sink,
         sinkAmount: 0.95,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: bgColor,
             shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
+              borderRadius: BorderRadius.all(Radius.circular(12)),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 20, color: fgColor),
-                const SizedBox(height: 6),
+                Icon(icon, size: 19, color: fgColor),
+                const SizedBox(height: 4),
                 Text(
                   label,
                   maxLines: 1,
@@ -323,7 +323,7 @@ class HeaderControlState extends State<HeaderControl>
               disabledColor: miuix.error.withValues(alpha: 0.4),
             )
           : null,
-      insideMargin: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      insideMargin: const EdgeInsets.symmetric(horizontal: 15, vertical: 9.5),
       endActions: [
         if (trailing != null)
           trailing
@@ -357,10 +357,10 @@ class HeaderControlState extends State<HeaderControl>
         Widget buildPrimaryContent() {
           return ListView(
             key: const ValueKey('primary'),
-            padding: const EdgeInsets.only(bottom: 18),
+            padding: const EdgeInsets.only(bottom: 14),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
                 child: Row(
                   spacing: 8,
                   children: [
@@ -425,17 +425,12 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ),
-              const MiuixSectionHeader(
-                '画质与播放',
-                padding: EdgeInsets.fromLTRB(26, 12, 20, 6),
-              ),
               MiuixGroupedCard(
-                dividerIndent: 16,
                 children: [
                   if (!isFileSource) ...[
                     _buildSheetRow(
                       context: context,
-                      title: '选择画质',
+                      title: '画质',
                       trailingText:
                           videoDetailCtr.currentVideoQa.value?.desc ?? '默认',
                       onClick: () {
@@ -446,7 +441,7 @@ class HeaderControlState extends State<HeaderControl>
                     if (videoDetailCtr.currentAudioQa != null)
                       _buildSheetRow(
                         context: context,
-                        title: '选择音质',
+                        title: '音质',
                         trailingText: videoDetailCtr.currentAudioQa!.desc,
                         onClick: () {
                           Get.back();
@@ -456,7 +451,7 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                   _buildSheetRow(
                     context: context,
-                    title: '播完后动作',
+                    title: '播完后',
                     trailingText: plPlayerController.playRepeat.label,
                     onClick: () async {
                       final res = await showDialog<PlayRepeat>(
@@ -493,7 +488,7 @@ class HeaderControlState extends State<HeaderControl>
                                     countdown,
                           )
                         : Text(
-                            '未开启',
+                            '关闭',
                             style: TextStyle(
                               fontSize: 13,
                               color: miuix.onSurfaceVariantSummary,
@@ -506,12 +501,8 @@ class HeaderControlState extends State<HeaderControl>
                   ),
                 ],
               ),
-              const MiuixSectionHeader(
-                '弹幕、字幕与投屏',
-                padding: EdgeInsets.fromLTRB(26, 16, 20, 6),
-              ),
+              const SizedBox(height: 10),
               MiuixGroupedCard(
-                dividerIndent: 16,
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -532,7 +523,7 @@ class HeaderControlState extends State<HeaderControl>
                   if (!isFileSource)
                     _buildSheetRow(
                       context: context,
-                      title: '投屏播放',
+                      title: '投屏',
                       onClick: () {
                         Get.back();
                         videoDetailCtr.onCast();
@@ -541,7 +532,7 @@ class HeaderControlState extends State<HeaderControl>
                   if (!isFileSource && videoDetailCtr.isUgc)
                     _buildSheetRow(
                       context: context,
-                      title: '听音频模式',
+                      title: '听音频',
                       onClick: () {
                         Get.back();
                         videoDetailCtr.toAudioPage();
@@ -550,7 +541,7 @@ class HeaderControlState extends State<HeaderControl>
                   if (videoDetailCtr.epId == null)
                     _buildSheetRow(
                       context: context,
-                      title: '查看笔记',
+                      title: '笔记',
                       onClick: () {
                         Get.back();
                         videoDetailCtr.showNoteList(context);
@@ -558,14 +549,12 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               MiuixGroupedCard(
-                dividerIndent: 16,
                 children: [
                   _buildSheetRow(
                     context: context,
-                    title: '更多播放工具',
-                    summary: '画面翻转、超分、CDN、解码、字幕文件与播放信息',
+                    title: '更多工具',
                     onClick: () => setState(() => showMoreTools = true),
                   ),
                 ],
@@ -577,10 +566,10 @@ class HeaderControlState extends State<HeaderControl>
         Widget buildMoreToolsContent() {
           return ListView(
             key: const ValueKey('more'),
-            padding: const EdgeInsets.only(bottom: 18),
+            padding: const EdgeInsets.only(bottom: 14),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
                 child: Row(
                   spacing: 8,
                   children: [
@@ -621,12 +610,7 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ),
-              const MiuixSectionHeader(
-                '画面与音效',
-                padding: EdgeInsets.fromLTRB(26, 12, 20, 6),
-              ),
               MiuixGroupedCard(
-                dividerIndent: 16,
                 children: [
                   Obx(
                     () => _buildSheetRow(
@@ -654,14 +638,14 @@ class HeaderControlState extends State<HeaderControl>
                   Obx(
                     () => _buildSheetRow(
                       context: context,
-                      title: '画质增强（超分辨率）',
+                      title: '超分辨率',
                       trailingText:
                           plPlayerController.superResolutionType.value.label,
                       onClick: () async {
                         final res = await showDialog<SuperResolutionType>(
                           context: context,
                           builder: (_) => SelectDialog<SuperResolutionType>(
-                            title: '画质增强（超分辨率）',
+                            title: '超分辨率',
                             value:
                                 plPlayerController.superResolutionType.value,
                             values: SuperResolutionType.values
@@ -684,7 +668,7 @@ class HeaderControlState extends State<HeaderControl>
                       return _buildSheetRow(
                         context: context,
                         title: '高能进度条',
-                        trailingText: show ? '已开启' : '已关闭',
+                        trailingText: show ? '开启' : '关闭',
                         onClick: () {
                           videoDetailCtr.showDmTrendChart.value = !show;
                           setState(() {});
@@ -705,12 +689,8 @@ class HeaderControlState extends State<HeaderControl>
                 ],
               ),
               if (!isFileSource) ...[
-                const MiuixSectionHeader(
-                  '线路与解码',
-                  padding: EdgeInsets.fromLTRB(26, 16, 20, 6),
-                ),
+                const SizedBox(height: 10),
                 MiuixGroupedCard(
-                  dividerIndent: 16,
                   children: [
                     _buildSheetRow(
                       context: context,
@@ -724,7 +704,7 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                     _buildSheetRow(
                       context: context,
-                      title: 'CDN 线路设置',
+                      title: 'CDN 线路',
                       trailingText: VideoUtils.cdnService.desc,
                       onClick: () async {
                         Get.back();
@@ -763,12 +743,8 @@ class HeaderControlState extends State<HeaderControl>
                   ],
                 ),
               ],
-              const MiuixSectionHeader(
-                '弹幕、字幕与其他',
-                padding: EdgeInsets.fromLTRB(26, 16, 20, 6),
-              ),
+              const SizedBox(height: 10),
               MiuixGroupedCard(
-                dividerIndent: 16,
                 children: [
                   _buildSheetRow(
                     context: context,
@@ -857,7 +833,7 @@ class HeaderControlState extends State<HeaderControl>
                   if (player != null)
                     _buildSheetRow(
                       context: context,
-                      title: '播放技术信息',
+                      title: '播放信息',
                       onClick: () => showPlayerInfo(context, player: player),
                     ),
                   _buildSheetRow(
@@ -898,47 +874,35 @@ class HeaderControlState extends State<HeaderControl>
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-                  child: Row(
-                    children: [
-                      if (showMoreTools)
+                if (showMoreTools)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+                    child: Row(
+                      children: [
                         MiuixIconButton(
-                          minWidth: 34,
-                          minHeight: 34,
+                          minWidth: 32,
+                          minHeight: 32,
                           onPressed: () =>
                               setState(() => showMoreTools = false),
                           child: Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            size: 17,
+                            size: 16,
                             color: miuix.onSurface,
                           ),
-                        )
-                      else
-                        const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          showMoreTools ? '更多播放工具' : '播放控制',
+                        ),
+                        Text(
+                          '更多工具',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: miuix.onSurface,
                           ),
                         ),
-                      ),
-                      MiuixIconButton(
-                        minWidth: 34,
-                        minHeight: 34,
-                        onPressed: Get.back,
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 19,
-                          color: miuix.onSurfaceVariantSummary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                      ],
+                    ),
+                  )
+                else
+                  const SizedBox(height: 8),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
@@ -1873,16 +1837,8 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   Widget _buildActions() {
-    Widget glassWrap(Widget child) => Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.24),
-          shape: BoxShape.circle,
-        ),
-        child: SizedBox(width: 36, height: 36, child: child),
-      ),
-    );
+    Widget actionSlot(Widget child) =>
+        SizedBox(width: btnWidth, height: btnHeight, child: child);
 
     return Row(
       mainAxisSize: .min,
@@ -1891,7 +1847,7 @@ class HeaderControlState extends State<HeaderControl>
         if (PlatformUtils.isDesktop)
           Obx(() {
             final isAlwaysOnTop = plPlayerController.isAlwaysOnTop.value;
-            return glassWrap(
+            return actionSlot(
               IconButton(
                 style: btnStyle,
                 tooltip: '${isAlwaysOnTop ? '取消' : ''}置顶',
@@ -1912,7 +1868,7 @@ class HeaderControlState extends State<HeaderControl>
             );
           }),
         if (!isPortrait || isFullScreen || PlatformUtils.isDesktop) ...[
-          glassWrap(
+          actionSlot(
             IconButton(
               tooltip: '发弹幕',
               style: btnStyle,
@@ -1924,7 +1880,7 @@ class HeaderControlState extends State<HeaderControl>
               ),
             ),
           ),
-          glassWrap(
+          actionSlot(
             GestureDetector(
               onLongPress: () {
                 HapticFeedback.mediumImpact();
@@ -1969,7 +1925,7 @@ class HeaderControlState extends State<HeaderControl>
             (Platform.isIOS && IOSPipHelper.isAvailable) ||
             (PlatformUtils.isDesktop &&
                 (plPlayerController.isDesktopPip || !isFullScreen)))
-          glassWrap(
+          actionSlot(
             IconButton(
               tooltip: '画中画',
               style: btnStyle,
@@ -1987,7 +1943,7 @@ class HeaderControlState extends State<HeaderControl>
               ),
             ),
           ),
-        glassWrap(
+        actionSlot(
           IconButton(
             tooltip: '更多控制',
             style: btnStyle,

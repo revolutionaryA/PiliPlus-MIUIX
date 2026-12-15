@@ -85,7 +85,7 @@ class _SettingsSearchPageState
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
-                  hintText: '搜索全部设置（画质、弹幕、导航栏、屏蔽…）',
+                  hintText: '搜索设置',
                   hintStyle: TextStyle(
                     fontSize: 14.5,
                     color: miuix.onSurfaceVariantSummary,
@@ -141,18 +141,7 @@ class _SettingsSearchPageState
               ViewSliverSafeArea.bottom(
                 sliver: Obx(() {
                   if (_query.value.isEmpty) {
-                    return SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(
-                          '输入关键词，快速直达常用或高级设置',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: miuix.onSurfaceVariantSummary,
-                          ),
-                        ),
-                      ),
-                    );
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
                   }
                   if (_list.isEmpty) {
                     return SliverFillRemaining(

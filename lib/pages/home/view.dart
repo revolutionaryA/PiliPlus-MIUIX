@@ -49,15 +49,15 @@ class _HomePageState extends CommonPageState<HomePage>
     Widget tabBar;
     if (_homeController.tabs.length > 1) {
       tabBar = Padding(
-        padding: const EdgeInsets.only(top: 6, bottom: 4),
+        padding: const EdgeInsets.only(top: 2, bottom: 2),
         child: MiuixTabBarBridge(
           controller: _homeController.tabController,
           tabs: _homeController.tabs.map((e) => e.label).toList(),
-          height: 36,
-          minWidth: 64,
-          maxWidth: 92,
-          cornerRadius: 12,
-          itemSpacing: 8,
+          height: 32,
+          minWidth: 58,
+          maxWidth: 88,
+          cornerRadius: 10,
+          itemSpacing: 6,
           onTap: (_) => feedBack(),
           onReselect: (_) => _homeController.animateToTop(),
         ),
@@ -70,7 +70,7 @@ class _HomePageState extends CommonPageState<HomePage>
         );
       }
     } else {
-      tabBar = const SizedBox(height: 6);
+      tabBar = const SizedBox(height: 4);
     }
     return Column(
       children: [
@@ -90,13 +90,11 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget customAppBar() {
-    const padding = EdgeInsets.fromLTRB(14, 6, 14, 0);
+    const padding = EdgeInsets.fromLTRB(14, 4, 14, 2);
     final child = Row(
       children: [
         searchBar(),
-        const SizedBox(width: 8),
-        msgBadge(_mainController),
-        const SizedBox(width: 6),
+        const SizedBox(width: 10),
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),
       ],
     );
@@ -146,7 +144,7 @@ class _HomePageState extends CommonPageState<HomePage>
     final isDark = MiuixTheme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: SizedBox(
-        height: 38,
+        height: 34,
         child: MiuixPressable(
           onPressed: () => Get.toNamed(
             '/search',
@@ -173,13 +171,13 @@ class _HomePageState extends CommonPageState<HomePage>
             ),
             child: Row(
               children: [
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 MiuixIcon(
                   vector: MiuixIcons.basic.search,
-                  size: 16,
+                  size: 15,
                   tint: miuix.onSurfaceVariantSummary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 7),
                 Expanded(
                   child: Obx(
                     () => Text(
@@ -189,13 +187,13 @@ class _HomePageState extends CommonPageState<HomePage>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 14,
                         color: miuix.onSurfaceVariantSummary,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
               ],
             ),
           ),
@@ -293,6 +291,26 @@ Widget userAvatar({
                     ),
                   ),
                   Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Obx(() {
+                      final showDot =
+                          mainController.msgBadgeMode != .hidden &&
+                          mainController.msgUnReadCount.value != null;
+                      if (!showDot) return const SizedBox.shrink();
+                      return IgnorePointer(
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: colorScheme.error,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  Positioned(
                     right: -4,
                     bottom: -4,
                     child: Obx(
@@ -305,7 +323,7 @@ Widget userAvatar({
                                   color: colorScheme.secondaryContainer,
                                 ),
                                 child: Icon(
-                                  size: 14,
+                                  size: 13,
                                   MdiIcons.incognito,
                                   color: colorScheme.onSecondaryContainer,
                                 ),

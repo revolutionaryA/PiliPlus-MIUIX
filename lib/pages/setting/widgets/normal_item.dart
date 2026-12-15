@@ -31,13 +31,26 @@ class NormalItem extends StatefulWidget {
 }
 
 class _NormalItemState extends State<NormalItem> {
+  static String? _compactValue(String? raw) {
+    if (raw == null) return null;
+    var text = raw.split('\n').first.split('·').first.trim();
+    text = text.replaceFirst(
+      RegExp(r'^当前(?:最大缓存大小|缩放比例|优先展示|缓存路径)?[:：]?\s*'),
+      '',
+    );
+    text = text.replaceAll('「', '').replaceAll('」', '').trim();
+    if (text.isEmpty || text.length > 22) return null;
+    return text;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final miuix = MiuixTheme.of(context).colors;
     final hideIcon = MinimalistSettingScope.shouldHideLeadingIcons(context);
+    final compactIos = MinimalistSettingScope.isCompactIos(context);
     final titleText = widget.title ?? widget.getTitle!();
-    final summaryText = widget.subtitle ?? widget.getSubtitle?.call();
+    final dynamicRaw = widget.getSubtitle?.call();
     final trailing = widget.getTrailing?.call(theme);
     final startAction = (hideIcon || widget.leading == null)
         ? null
@@ -47,16 +60,45 @@ class _NormalItemState extends State<NormalItem> {
           );
     final insideMargin =
         widget.contentPadding ??
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 13);
+        EdgeInsets.symmetric(horizontal: 15, vertical: compactIos ? 10 : 12);
     final onClick = widget.onTap == null
         ? null
         : () => widget.onTap!(context, refresh);
+
+    // In compact iOS mode, move short dynamic values right-aligned beside the
+    // disclosure chevron and drop verbose static explanatory subtitles.
+    final String? summaryText;
+    final String? inlineValue;
+    if (compactIos) {
+      inlineValue = _compactValue(dynamicRaw);
+      summaryText = null;
+    } else {
+      inlineValue = null;
+      summaryText = widget.subtitle ?? dynamicRaw;
+    }
 
     if (onClick != null && trailing == null) {
       return MiuixArrowPreference(
         title: titleText,
         summary: summaryText,
         startAction: startAction,
+        endActions: inlineValue != null
+            ? [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 145),
+                  child: Text(
+                    inlineValue,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: miuix.onSurfaceVariantSummary,
+                    ),
+                  ),
+                ),
+              ]
+            : null,
         insideMargin: insideMargin,
         onClick: onClick,
       );
