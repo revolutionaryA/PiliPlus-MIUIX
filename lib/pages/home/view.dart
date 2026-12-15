@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -197,7 +198,7 @@ void _showHomeQuickSheet(BuildContext context, MainController mainController) {
       if (mainController.accountService.isLogin.value)
         MiuixActionSheetItem(
           title: '消息中心',
-          icon: Icons.notifications_none_rounded,
+          icon: RevIcons.notifications,
           onTap: () {
             mainController
               ..clearUnreadMsg()
@@ -301,7 +302,7 @@ Widget userAvatar({
               );
             }
             return RevIconButton(
-              icon: Icons.person_outline_rounded,
+              icon: RevIcons.person,
               label: '我的',
               onPressed: mainController.toMinePage,
             );
@@ -324,7 +325,7 @@ Widget msgBadge(MainController mainController) {
           clipBehavior: Clip.none,
           children: [
             RevIconButton(
-              icon: Icons.notifications_none_rounded,
+              icon: RevIcons.notifications,
               label: '消息中心',
               onPressed: () {
                 mainController

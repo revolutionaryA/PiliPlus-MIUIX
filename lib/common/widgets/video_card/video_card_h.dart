@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
 import 'package:PiliPlus/common/widgets/video_card/cover_flight.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
@@ -31,7 +33,6 @@ class VideoCardH extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final flight = CoverFlight.forCard(context, videoItem.cover);
-    final theme = Theme.of(context);
     final miuix = MiuixTheme.of(context).colors;
     final progress = videoItem.progress;
     void onLongPress() => showVideoActionSheet(
@@ -39,13 +40,12 @@ class VideoCardH extends StatelessWidget {
       videoItem: videoItem,
       onRemove: onRemove,
     );
-    final card = MiuixCard(
-      cornerRadius: 20,
-      onPressed: onTap ?? () => pushVideoH(videoItem, flight: flight),
+    final card = RevMediaSurface(
+      onTap: onTap ?? () => pushVideoH(videoItem, flight: flight),
       onLongPress: onLongPress,
-      feedbackType: MiuixPressFeedbackType.sink,
-      insideMargin: const EdgeInsets.all(6),
-      child: Row(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
         crossAxisAlignment: .start,
         children: [
           Stack(
@@ -57,7 +57,7 @@ class VideoCardH extends StatelessWidget {
                   width: 144,
                   height: 90,
                   src: videoItem.cover,
-                  borderRadius: const .all(.circular(16)),
+                  borderRadius: RevTokens.coverCorners,
                 ),
               ),
               if (videoItem.badge case final badge?)
@@ -103,8 +103,9 @@ class VideoCardH extends StatelessWidget {
             ],
           ),
           const SizedBox(width: 10),
-          content(theme, miuix),
+          content(context, miuix),
         ],
+        ),
       ),
     );
     return RepaintBoundary(
@@ -118,7 +119,7 @@ class VideoCardH extends StatelessWidget {
     );
   }
 
-  Widget content(ThemeData theme, MiuixColors miuix) {
+  Widget content(BuildContext context, MiuixColors miuix) {
     String pubdate = DateFormatUtils.dateFormat(videoItem.pubdate!);
     if (pubdate != '') pubdate += '  ';
     return Expanded(
@@ -126,7 +127,7 @@ class VideoCardH extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           if (videoItem.titleList?.isNotEmpty == true)
-            Expanded(
+            Flexible(
               child: Text.rich(
                 overflow: .ellipsis,
                 maxLines: 2,
@@ -135,15 +136,7 @@ class VideoCardH extends StatelessWidget {
                       .map(
                         (e) => TextSpan(
                           text: e.text,
-                          style: TextStyle(
-                            fontSize: theme.textTheme.bodyMedium!.fontSize,
-                            fontWeight: FontWeight.w500,
-                            height: 1.35,
-                            letterSpacing: 0.2,
-                            color: e.isEm
-                                ? miuix.primary
-                                : miuix.onSurfaceContainer,
-                          ),
+                          style: RevMediaText.title(context).copyWith(color: e.isEm ? miuix.primary : null),
                         ),
                       )
                       .toList(),
@@ -151,30 +144,20 @@ class VideoCardH extends StatelessWidget {
               ),
             )
           else
-            Expanded(
+            Flexible(
               child: Text(
                 videoItem.title,
                 textAlign: .start,
-                style: TextStyle(
-                  fontSize: theme.textTheme.bodyMedium!.fontSize,
-                  fontWeight: FontWeight.w500,
-                  height: 1.35,
-                  letterSpacing: 0.2,
-                  color: miuix.onSurfaceContainer,
-                ),
+                style: RevMediaText.title(context),
                 maxLines: 2,
                 overflow: .ellipsis,
               ),
             ),
+          const SizedBox(height: 4),
           Text(
             "$pubdate${videoItem.owner.name}",
             maxLines: 1,
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.1,
-              color: miuix.onSurfaceVariantSummary,
-              overflow: .ellipsis,
-            ),
+            style: RevMediaText.meta(context).copyWith(overflow: TextOverflow.ellipsis),
           ),
           if (videoItem.isLive != true) ...[
             const SizedBox(height: 3),

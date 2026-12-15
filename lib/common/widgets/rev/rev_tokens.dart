@@ -49,7 +49,10 @@ class RevPalette {
 abstract final class RevTokens {
   static const double pageInset = 20;
   static const double gridGap = 10;
-  static const double thumbnailRadius = 12;
+  static const double thumbnailRadius = 10;
+  static const double videoTitleSize = 13.5;
+  static const double videoMetaSize = 11.5;
+  static const double videoTitleHeight = 1.3;
   static const double surfaceRadius = 24;
   static const double controlSize = 48;
   static const double rowHeight = 54;
@@ -58,6 +61,7 @@ abstract final class RevTokens {
   static const Duration fastMotion = Duration(milliseconds: 160);
   static const Duration pageMotion = Duration(milliseconds: 240);
 
+  static const BorderRadius coverCorners = BorderRadius.all(Radius.circular(thumbnailRadius));
   static const BorderRadius surfaceCorners =
       BorderRadius.all(Radius.circular(surfaceRadius));
   static const BorderRadius pillCorners =

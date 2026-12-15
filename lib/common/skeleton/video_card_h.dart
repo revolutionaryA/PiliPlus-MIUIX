@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/skeleton/skeleton.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,9 +19,9 @@ class VideoCardHSkeleton extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: color,
-              borderRadius: Style.mdRadius,
+              borderRadius: RevTokens.coverCorners,
             ),
-            child: const SizedBox(width: 160, height: 110),
+            child: const SizedBox(width: 144, height: 90),
           ),
           Expanded(
             child: Padding(
@@ -39,7 +40,7 @@ class VideoCardHSkeleton extends StatelessWidget {
                     width: 150,
                     height: 13,
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 5),
                   Container(
                     color: color,
                     width: 100,
