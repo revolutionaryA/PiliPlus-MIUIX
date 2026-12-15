@@ -135,7 +135,7 @@ class _AboutPageState extends State<AboutPage> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '${Constants.appName} MIUIX',
+                        Constants.appName,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 19,

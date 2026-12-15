@@ -1,6 +1,6 @@
 # Development Tools
 
-Utilities for maintaining native Android bindings and verifying builds in **PiliPlus MIUIX**.
+Utilities for maintaining native Android bindings and verifying builds in **PiliRev**.
 
 ## Regenerate Android JNI Bindings
 

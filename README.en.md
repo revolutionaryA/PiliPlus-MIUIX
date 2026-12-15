@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/images/logo/logo.png" width="112" alt="PiliPlus MIUIX" />
-  <h1>PiliPlus MIUIX</h1>
+  <img src="assets/images/logo/logo.png" width="112" alt="PiliRev" />
+  <h1>PiliRev</h1>
   <p>A modern, configurable Bilibili client for Android</p>
 
   <a href="https://github.com/revolutionaryA/PiliPlus-MIUIX/releases"><img alt="beta1" src="https://img.shields.io/badge/Version-beta1-007AFF" /></a>
@@ -13,9 +13,9 @@
 
 ## About
 
-PiliPlus MIUIX is an Android-focused fork of [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). It brings MIUIX continuous corners, liquid-glass surfaces and Folme-inspired spring motion together with configurable rendering quality and the core video experience.
+PiliRev is an Android-focused video client based on [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus). Its new visual direction uses neutral colors, rounded outline icons, pill controls and restrained blur while retaining a video-first layout and the existing playback features.
 
-**beta1 marks a new public testing phase, not a stable release.** Device compatibility, frame rates and battery usage still require real-device testing.
+**The existing beta1 APKs are a prerelease under the former name.** The PiliRev UI migration is in preparation; source branding and the design foundations do not mean a new APK has been released. See the [UI refactor roadmap](docs/pilirev-ui-refactor.md).
 
 ## Download
 
@@ -29,7 +29,7 @@ Visit [Releases](https://github.com/revolutionaryA/PiliPlus-MIUIX/releases) for 
 
 Verify APKs using the release's `SHA256SUMS.txt`. The package ID is `io.piliplus.miuix`, allowing coexistence with upstream. Updating an existing installation also requires matching signatures. Back up settings before testing.
 
-## Features
+## Existing beta1 features (retained during migration)
 
 - **Liquid glass:** GPU rim highlights, frosted floating navigation, dialogs and continuous corners.
 - **Spring motion:** elastic transitions, interactive edge-swipe back, liquid tabs and video cover transitions.
