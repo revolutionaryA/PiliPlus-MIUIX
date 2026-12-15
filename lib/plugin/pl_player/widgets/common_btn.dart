@@ -30,9 +30,9 @@ class ComBtn extends StatelessWidget {
         enabled: onTap != null || onLongPress != null || onSecondaryTap != null,
         child: GestureDetector(
           onTap: onTap,
-        onLongPress: onLongPress,
-        onSecondaryTap: onSecondaryTap,
-        behavior: HitTestBehavior.opaque,
+          onLongPress: onLongPress,
+          onSecondaryTap: onSecondaryTap,
+          behavior: HitTestBehavior.opaque,
           child: icon,
         ),
       ),

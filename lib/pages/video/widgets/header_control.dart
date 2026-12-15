@@ -310,13 +310,13 @@ class HeaderControlState extends State<HeaderControl>
         if (trailing != null)
           trailing
         else if (trailingText != null)
-          Text(
-            trailingText,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              color: miuix.onSurfaceVariantSummary,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 128),
+            child: Text(
+              trailingText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: miuix.onSurfaceVariantSummary),
             ),
           ),
       ],
@@ -847,67 +847,67 @@ class HeaderControlState extends State<HeaderControl>
               borderRadius: RevTokens.surfaceCorners,
               side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
             ),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: miuix.outline.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      if (showMoreTools)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-                          child: Row(
-                            children: [
-                              RevIconButton(
-                                icon: Icons.arrow_back_rounded,
-                                label: '返回',
-                                onPressed: () => setState(() => showMoreTools = false),
-                              ),
-                              Text(
-                                '更多工具',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: miuix.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        const SizedBox(height: 8),
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 300),
-                          switchInCurve: MiuixSpringCurve.fluid,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            final isMore =
-                                child.key == const ValueKey('more');
-                            final beginX = isMore ? 0.08 : -0.08;
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: Offset(beginX, 0),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: showMoreTools
-                              ? buildMoreToolsContent()
-                              : buildPrimaryContent(),
-                        ),
-                      ),
-                    ],
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: miuix.outline.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(2),
                   ),
+                ),
+                if (showMoreTools)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+                    child: Row(
+                      children: [
+                        RevIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          label: '返回',
+                          onPressed: () => setState(() => showMoreTools = false),
+                        ),
+                        Text(
+                          '更多工具',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: miuix.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  const SizedBox(height: 8),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    switchInCurve: MiuixSpringCurve.fluid,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      final isMore =
+                          child.key == const ValueKey('more');
+                      final beginX = isMore ? 0.08 : -0.08;
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: Offset(beginX, 0),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: showMoreTools
+                        ? buildMoreToolsContent()
+                        : buildPrimaryContent(),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

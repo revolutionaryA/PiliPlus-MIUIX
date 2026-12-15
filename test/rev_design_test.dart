@@ -1,3 +1,7 @@
+import 'package:PiliPlus/common/widgets/player_bar.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
+import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
+import 'package:PiliPlus/plugin/pl_player/widgets/common_btn.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_settings.dart';
 import 'package:PiliPlus/pages/mine/widgets/item_layout.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
@@ -12,6 +16,54 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('player pill keeps toolbar controls tappable in both themes', (tester) async {
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      var taps = 0;
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(brightness: brightness),
+        home: Scaffold(body: Center(child: SizedBox(width: 320,
+          child: PlayerBar(
+            left: RevPlayerPill(child: Row(mainAxisSize: MainAxisSize.min, children: [
+              ComBtn(tooltip: '播放', icon: const Icon(Icons.play_arrow), onTap: () => taps++),
+              const Text('00:30 / 03:00'),
+            ])),
+            right: RevPlayerPill(child: Row(mainAxisSize: MainAxisSize.min, children: [
+              ComBtn(tooltip: '全屏', icon: const Icon(Icons.fullscreen), onTap: () => taps++),
+              const Text('1.0X'),
+            ])),
+          ),
+        ))),
+      ));
+      await tester.tap(find.byTooltip('播放'));
+      await tester.tap(find.byTooltip('全屏'));
+      expect(taps, 2);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('video action preserves tap and long press callbacks', (tester) async {
+    var taps = 0;
+    var longPresses = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: SizedBox(
+      width: 280, height: 54,
+      child: Row(children: [
+        ActionItem(icon: const Icon(Icons.star_border_rounded),
+          selectIcon: const Icon(Icons.star_rounded), selectStatus: true,
+          text: '12', onTap: () => taps++, onLongPress: () => longPresses++),
+        ActionItem(icon: const Icon(Icons.ios_share_rounded),
+          text: '3', onTap: () => taps++),
+      ]),
+    )))));
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+    await tester.tap(find.text('12'));
+    await tester.longPress(find.text('12'));
+    await tester.tap(find.text('3'));
+    expect(taps, 2);
+    expect(longPresses, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('Rev grouped settings preserve row actions and disabled state', (tester) async {
     var taps = 0;
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(

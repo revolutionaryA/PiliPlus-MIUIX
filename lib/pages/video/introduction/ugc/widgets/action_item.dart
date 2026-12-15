@@ -73,7 +73,8 @@ class ActionItem extends StatelessWidget {
     }
 
     child = Material(
-      color: expand ? (selectStatus ? RevPalette.of(context).selected : RevPalette.of(context).surface) : Colors.transparent,
+      type: expand ? MaterialType.canvas : MaterialType.transparency,
+      color: expand ? (selectStatus ? RevPalette.of(context).selected : RevPalette.of(context).surface) : null,
       borderRadius: RevTokens.pillCorners,
       child: InkWell(
         borderRadius: RevTokens.pillCorners,

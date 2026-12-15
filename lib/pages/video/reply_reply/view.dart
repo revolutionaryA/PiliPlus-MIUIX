@@ -2,7 +2,6 @@ import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/skeleton/video_reply.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
-import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -318,7 +317,11 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
               ),
             ),
             TextButton.icon(
-              style: Style.buttonStyle,
+              style: TextButton.styleFrom(
+                backgroundColor: RevPalette.of(context).surface,
+                foregroundColor: RevPalette.of(context).text,
+                shape: const StadiumBorder(),
+              ),
               onPressed: controller.queryBySort,
               icon: Icon(Icons.sort, size: 16, color: RevPalette.of(context).text),
               label: Obx(
