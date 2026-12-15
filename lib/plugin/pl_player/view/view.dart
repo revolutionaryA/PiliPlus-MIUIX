@@ -741,7 +741,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   )
                   .toList();
             },
-            child: RevPlayerPill(
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 "${plPlayerController.playbackSpeed}X",
@@ -819,7 +819,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 },
               );
             },
-            child: RevPlayerPill(
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 currentVideoQa.shortDesc,
@@ -1638,15 +1638,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: FilledButton.tonal(
                       style: FilledButton.styleFrom(
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: colorScheme.secondaryContainer
-                            .withValues(alpha: 0.8),
+                        backgroundColor: RevPlayerStyle.menu,
+                        foregroundColor: Colors.white,
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.all(15),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(6),
-                          ),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: () async {
                         showRestoreScaleBtn.value = false;

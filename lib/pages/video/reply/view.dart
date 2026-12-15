@@ -119,14 +119,15 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                 ),
               ),
               Obx(() => _buildBody(controller.loadingState.value)),
+              SliverToBoxAdapter(child: SizedBox(height: 72 + MediaQuery.viewPaddingOf(context).bottom)),
             ],
           ),
           fab: SlideTransition(
             position: fabAnimation,
-            child: ViewSafeArea.bottom(
+            child: ViewSafeArea.fab(
               minRight: kFloatingActionButtonMargin,
               minBottom: kFloatingActionButtonMargin,
-              child: FloatingActionButton(
+              child: FloatingActionButton.small(
                 heroTag: null,
                 onPressed: () {
                   feedBack();

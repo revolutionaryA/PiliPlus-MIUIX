@@ -370,7 +370,8 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
               focusNode: focusNode,
               decoration: InputDecoration(
                 hintText: "输入弹幕内容",
-                border: InputBorder.none,
+                border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16)), borderSide: BorderSide.none),
+                focusedBorder: OutlineInputBorder(borderRadius: const BorderRadius.all(Radius.circular(16)), borderSide: BorderSide(color: theme.colorScheme.primary, width: 1)),
                 hintStyle: TextStyle(
                   fontSize: 15,
                   color: theme.colorScheme.outline,

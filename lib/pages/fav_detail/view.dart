@@ -84,6 +84,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                   _buildHeader(enableMultiSelect, theme),
                   ViewSliverSafeArea.horizontal(
                     bottom: true,
+                    minBottom: 80,
                     sliver: Obx(
                       () => _buildBody(
                         enableMultiSelect,

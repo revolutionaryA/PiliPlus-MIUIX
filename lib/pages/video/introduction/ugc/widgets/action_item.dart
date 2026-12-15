@@ -45,11 +45,11 @@ class ActionItem extends StatelessWidget {
     Widget child = Icon(
       selectStatus ? selectIcon!.icon! : icon.icon,
       size: 20,
-      color: selectStatus ? primary : icon.color ?? colorScheme.outline,
+      color: selectStatus ? primary : icon.color ?? (expand ? RevPalette.of(context).text : colorScheme.outline),
       semanticLabel: semanticsLabel,
     );
 
-    if (selectIcon != null) {
+    if (selectIcon != null && !AppMotion.reduced(context)) {
       child = AnimatedSwitcher(
         duration: AppMotion.duration(280),
         switchInCurve: AppMotion.curve(MiuixSpringCurve.bouncy),
@@ -73,8 +73,8 @@ class ActionItem extends StatelessWidget {
     }
 
     child = Material(
-      type: expand ? MaterialType.canvas : MaterialType.transparency,
-      color: expand ? (selectStatus ? RevPalette.of(context).selected : RevPalette.of(context).surface) : null,
+      type: expand && selectStatus ? MaterialType.canvas : MaterialType.transparency,
+      color: expand && selectStatus ? RevPalette.of(context).selected : null,
       borderRadius: RevTokens.pillCorners,
       child: InkWell(
         borderRadius: RevTokens.pillCorners,
@@ -89,7 +89,7 @@ class ActionItem extends StatelessWidget {
         child: expand
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [child, _buildText(theme)],
+                children: [child, _buildText(theme, AppMotion.reduced(context))],
               )
             : child,
       ),
@@ -97,7 +97,7 @@ class ActionItem extends StatelessWidget {
     return expand ? Expanded(child: child) : child;
   }
 
-  Widget _buildText(ThemeData theme) {
+  Widget _buildText(ThemeData theme, bool reduced) {
     final hasText = text != null;
     final child = Text(
       hasText ? text! : '-',
@@ -109,7 +109,7 @@ class ActionItem extends StatelessWidget {
         fontSize: theme.textTheme.labelSmall!.fontSize,
       ),
     );
-    if (hasText) {
+    if (hasText && !reduced) {
       return AnimatedSwitcher(
         duration: AppMotion.duration(220),
         transitionBuilder: (child, animation) => FadeTransition(

@@ -26,10 +26,11 @@ class AppBarAni extends StatelessWidget {
     begin: Alignment.bottomCenter,
     end: Alignment.topCenter,
     colors: <Color>[
-      Colors.transparent,
-      Color(0xBF000000),
+      Color(0x26000000),
+      Color(0xA6000000),
+      Color(0xE6000000),
     ],
-    tileMode: TileMode.mirror,
+    stops: [0.0, 0.55, 1.0],
   );
 
   static final _bottomPos = Tween<Offset>(

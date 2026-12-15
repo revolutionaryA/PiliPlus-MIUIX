@@ -843,9 +843,8 @@ class HeaderControlState extends State<HeaderControl>
           child: Material(
             color: palette.background,
             clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
+            shape: const RoundedRectangleBorder(
               borderRadius: RevTokens.surfaceCorners,
-              side: BorderSide(color: palette.outline, width: RevTokens.borderWidth),
             ),
             child: Column(
               children: [
@@ -883,8 +882,8 @@ class HeaderControlState extends State<HeaderControl>
                   const SizedBox(height: 8),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    switchInCurve: MiuixSpringCurve.fluid,
+                    duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.duration(240),
+                    switchInCurve: AppMotion.curve(MiuixSpringCurve.fluid),
                     switchOutCurve: Curves.easeInCubic,
                     transitionBuilder: (child, animation) {
                       final isMore =

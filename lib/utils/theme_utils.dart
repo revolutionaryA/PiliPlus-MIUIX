@@ -371,7 +371,7 @@ abstract final class ThemeUtils {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: const BorderRadius.all(Radius.circular(16)),
-          borderSide: BorderSide(color: miuix.primary, width: 2),
+          borderSide: BorderSide(color: miuix.primary, width: 1),
         ),
       ),
       expansionTileTheme: const ExpansionTileThemeData(

@@ -51,6 +51,7 @@ class _LaterViewChildPageState extends State<LaterViewChildPage>
         slivers: [
           ViewSliverSafeArea.bottom(
             minTop: 7,
+            minBottom: 80,
             sliver: Obx(
               () => _buildBody(_laterController.loadingState.value),
             ),
