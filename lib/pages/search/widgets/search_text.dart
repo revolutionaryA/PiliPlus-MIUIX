@@ -1,5 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchText extends StatelessWidget {
@@ -27,26 +27,23 @@ class SearchText extends StatelessWidget {
     this.textAlign,
     this.height,
     this.padding = const .symmetric(horizontal: 12, vertical: 6),
-    this.borderRadius = const .all(.circular(10)),
+    this.borderRadius = RevTokens.pillCorners,
     this.maxLines,
     this.overflow,
   });
 
   @override
   Widget build(BuildContext context) {
-    final miuix = MiuixTheme.of(context).colors;
+    final palette = RevPalette.of(context);
     final hasLongPress = onLongPress != null;
-    final radius = borderRadius.topLeft.x;
-    final shape = MiuixSquircleBorder(cornerRadius: radius);
-    Widget chip = MiuixPressable(
-      onPressed: onTap == null ? null : () => onTap!(text),
-      onLongPress: hasLongPress ? () => onLongPress!(text) : null,
+    final shape = RoundedRectangleBorder(borderRadius: borderRadius);
+    Widget chip = Material(
+      color: bgColor ?? palette.surface,
       shape: shape,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: bgColor ?? miuix.secondaryContainer,
-          shape: shape,
-        ),
+      child: InkWell(
+        customBorder: shape,
+        onTap: onTap == null ? null : () => onTap!(text),
+        onLongPress: hasLongPress ? () => onLongPress!(text) : null,
         child: Padding(
           padding: padding,
           child: Text(
@@ -57,7 +54,7 @@ class SearchText extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize,
               height: height,
-              color: textColor ?? miuix.onSurfaceContainer,
+              color: textColor ?? palette.text,
             ),
           ),
         ),

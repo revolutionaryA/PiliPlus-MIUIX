@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_widgets.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models_new/search/search_trending/list.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
@@ -31,9 +32,8 @@ class SliverHotKeyword extends StatelessWidget {
     );
 
     return SliverToBoxAdapter(
-      child: MiuixCard(
-        cornerRadius: 16,
-        insideMargin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: RevSurface(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: _HotKeywordGrid(
           mainAxisSpacing: 6,
           crossAxisSpacing: 2,

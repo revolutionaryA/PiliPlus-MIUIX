@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_h.dart';
 import 'package:PiliPlus/models/common/search/video_search_type.dart';
@@ -97,7 +98,7 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
                 ),
                 onPressed: () => controller.onShowFilterDialog(context),
                 icon: Icon(
-                  Icons.filter_list_outlined,
+                  RevIcons.filter,
                   size: 18,
                   color: colorScheme.primary,
                 ),
