@@ -351,7 +351,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                       ),
                                     ),
                                     if (controller.isLogin && hasLevel) BiliUtils.levelPicture(
-                                      levelInfo?.currentLevel ?? 0,
+                                      levelInfo.currentLevel ?? 0,
                                       isSeniorMember:
                                           userInfo.isSeniorMember == 1,
                                       height: 10,

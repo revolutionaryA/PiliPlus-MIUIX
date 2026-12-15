@@ -99,7 +99,7 @@ class VideoCardHLater extends StatelessWidget {
                 ? [
                     Text(
                       videoItem.bangumi!.season!.title!,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: RevTokens.videoTitleSize,
                         height: RevTokens.videoTitleHeight,
                       ),
@@ -124,7 +124,7 @@ class VideoCardHLater extends StatelessWidget {
                     Flexible(
                       child: Text(
                         videoItem.title!,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: RevTokens.videoTitleSize,
                           height: RevTokens.videoTitleHeight,
                         ),
