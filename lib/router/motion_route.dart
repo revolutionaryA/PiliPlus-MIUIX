@@ -220,9 +220,10 @@ class MotionRoute<T> extends GetPageRoute<T> {
 
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
-    // Keep the source card rect stationary during a cover flight.
+    // Keep the source card or search field stationary during a shared flight.
     // HeroController still owns the overlay and matches its unique tag.
-    if (nextRoute is MotionRoute && nextRoute._custom && nextRoute._cover &&
+    if (nextRoute is MotionRoute && nextRoute._custom &&
+        (nextRoute._cover || nextRoute.settings.name?.split('?').first == '/search') &&
         AppMotion.style != MotionStyle.simple) {
       return false;
     }

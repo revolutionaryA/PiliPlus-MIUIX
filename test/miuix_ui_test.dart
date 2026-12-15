@@ -308,6 +308,8 @@ void main() {
     for (final type in coreTypes) {
       final bundle = SettingRegistry.bundleFor(type);
       expect(bundle.primarySections, isNotEmpty);
+      final direct = bundle.primarySections.expand((section) => section.items);
+      expect(direct.length, lessThanOrEqualTo(12), reason: type.title);
       for (final subPage in bundle.subPages) {
         expect(
           subPage.itemCount,
@@ -324,9 +326,10 @@ void main() {
         );
       }
     }
-    // Restored playback controls and the performance selector are deliberate.
-    // Keep a bounded budget, while verifying that critical controls remain.
-    expect(seenTitles.length, lessThanOrEqualTo(85));
+    // Bound the visible choices separately from the searchable catalog.
+    expect(seenTitles.length, lessThanOrEqualTo(123));
+    expect(SettingRegistry.index.map((entry) => entry.item.effectiveTitle),
+        unorderedEquals(seenTitles));
     for (final title in [
       '渲染性能档位',
       '页面过渡动画',

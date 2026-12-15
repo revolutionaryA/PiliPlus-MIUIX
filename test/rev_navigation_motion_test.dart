@@ -105,4 +105,27 @@ void main() {
     expect(tester.getTopLeft(find.byKey(marker)).dx, closeTo(100, .1));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('route preserves text size and snaps translation to device pixels',
+      (tester) async {
+    final previous = AppPerformance.effective;
+    AppPerformance.effective = PerformanceMode.full;
+    addTearDown(() => AppPerformance.effective = previous);
+    const marker = ValueKey('route-text');
+    await tester.pumpWidget(const MaterialApp(home: MediaQuery(
+      data: MediaQueryData(devicePixelRatio: 2.75),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(width: 203, height: 100, child: RevRouteTransition(
+          animation: AlwaysStoppedAnimation(.731),
+          secondaryAnimation: AlwaysStoppedAnimation(.4),
+          child: SizedBox.expand(key: marker),
+        )),
+      ),
+    )));
+    final rect = tester.getRect(find.byKey(marker));
+    expect(rect.size, const Size(203, 100));
+    expect(rect.top, 0);
+    expect(rect.left * 2.75, closeTo(123, .001));
+  });
 }

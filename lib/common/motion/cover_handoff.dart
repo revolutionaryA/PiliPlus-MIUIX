@@ -24,7 +24,8 @@ class RevCoverHandoff extends StatefulWidget {
   final bool active;
   final Animation<double>? routeAnimation;
 
-  /// Keep readiness state outside the Hero's temporary placeholder subtree.
+  /// Wrap an empty, full-size anchor. The poster remains its sibling so
+  /// replacing a Hero placeholder never detaches the decoded image.
   final Widget Function(Widget child)? wrap;
   final Duration timeout;
 
@@ -144,6 +145,14 @@ class _RevCoverHandoffState extends State<RevCoverHandoff> {
       curve: Curves.easeOutCubic,
       child: widget.image,
     );
-    return IgnorePointer(child: widget.wrap?.call(cover) ?? cover);
+    final wrap = widget.wrap;
+    return IgnorePointer(
+      child: wrap == null
+          ? cover
+          : Stack(
+              fit: StackFit.expand,
+              children: [cover, wrap(const SizedBox.expand())],
+            ),
+    );
   }
 }

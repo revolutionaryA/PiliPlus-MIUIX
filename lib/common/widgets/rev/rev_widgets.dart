@@ -98,11 +98,11 @@ class RevSearchTrigger extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: RevTokens.controlSize),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Row(
                 children: [
                   Icon(RevIcons.search, size: 21, color: palette.muted),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       label,
@@ -148,7 +148,7 @@ class RevSearchField extends StatelessWidget {
       shape: StadiumBorder(side: BorderSide(color: palette.outline, width: RevTokens.borderWidth)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: 46,
+        height: RevTokens.controlSize,
         child: Row(
           children: [
             const SizedBox(width: 12),

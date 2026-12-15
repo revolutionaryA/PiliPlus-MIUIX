@@ -42,9 +42,11 @@ final class CoverFlight {
 
   Size? _thumbnailSize;
 
-  Widget _thumbnail() {
+  Widget _thumbnail({bool shuttle = false}) {
     final image = NetworkImgLayer.adaptive(
       src: url, borderRadius: BorderRadius.zero, fadeInDuration: Duration.zero,
+      // Never paint a loading tile over a ready poster or a playing frame.
+      placeHolder: shuttle ? () => const SizedBox.expand() : null,
     );
     final size = _thumbnailSize;
     if (size == null || size.isEmpty || !size.isFinite) return image;
@@ -55,15 +57,10 @@ final class CoverFlight {
     );
   }
 
-  Widget wrap(Widget child, {bool destination = false}) => Hero(
+  Widget wrap(Widget child) => Hero(
     tag: this,
     transitionOnUserGestures: true,
-    // Retain the mounted poster under the shuttle. Its own handoff opacity
-    // keeps an already playing video visible when a pop is canceled.
-    placeholderBuilder: (_, size, child) => SizedBox.fromSize(
-      size: size,
-      child: destination ? child : null,
-    ),
+    placeholderBuilder: (_, size, _) => SizedBox.fromSize(size: size),
     createRectTween: (begin, end) => RectTween(begin: begin, end: end),
     flightShuttleBuilder: (_, animation, direction, from, to) {
       // Resolve the source size once. The shuttle scales the same decoded
@@ -76,7 +73,7 @@ final class CoverFlight {
       }
       return AnimatedBuilder(
         animation: animation,
-        child: _thumbnail(),
+        child: _thumbnail(shuttle: true),
         builder: (context, child) {
           // A matched flight owns its image until HeroController ends it.
           // Offstage source routes are normal during pop; rechecking their
@@ -128,13 +125,13 @@ class PlayerCover extends StatelessWidget {
         autoplay: autoplay,
         firstFrame: firstFrame,
         routeAnimation: ModalRoute.of(context)?.animation,
-        // The state lives above Hero, so the placeholder cannot reset a
-        // successful frame future or restart the ten-second watchdog.
-        wrap: (child) => flight.wrap(child, destination: true),
+        // Only the empty geometry anchor participates in Hero reparenting.
+        // The real poster keeps its image stream and handoff opacity on pop.
+        wrap: flight.wrap,
         image: SizedBox.expand(
           child: NetworkImgLayer.adaptive(
             src: flight.url,
-            placeHolder: flight._thumbnail,
+            placeHolder: () => flight._thumbnail(),
             borderRadius: BorderRadius.zero,
             fadeInDuration: Duration.zero,
           ),

@@ -35,6 +35,8 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final _tag = Utils.generateRandomString(6);
   late final SSearchController _searchController;
+  // Keep the editable subtree alive when Hero swaps in its placeholder.
+  final _fieldKey = GlobalKey();
   late ThemeData theme;
   late bool isPortrait;
 
@@ -62,7 +64,7 @@ class _SearchPageState extends State<SearchPage> {
 
     return SimpleScaffold(
       appBar: _buildAppBar,
-      body: _SearchContent(child: ViewSafeArea.horizontal(
+      body: ViewSafeArea.horizontal(
         child: ViewInsetsSafeArea(
           child: CustomScrollView(
             physics: const BouncingScrollPhysics(
@@ -88,11 +90,13 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
       ),
-    ));
+    );
   }
 
   PreferredSizeWidget get _buildAppBar {
     final palette = RevPalette.of(context);
+    final keyword = _searchController.hintText;
+    final hint = keyword == null || keyword.trim().isEmpty ? '搜索视频' : keyword;
     return AppBar(
       toolbarHeight: 56,
       leading: Padding(
@@ -126,11 +130,12 @@ class _SearchPageState extends State<SearchPage> {
         ),
       ],
       title: SearchFieldFlight(
-        label: _searchController.hintText ?? '搜索视频',
+        label: hint,
         child: RevSearchField(
+          key: _fieldKey,
           controller: _searchController.controller,
           focusNode: _searchController.searchFocusNode,
-          hint: _searchController.hintText ?? '搜索视频',
+          hint: hint,
           onChanged: _searchController.onChange,
           onSubmit: _searchController.submit,
           onClear: _searchController.onClear,
@@ -462,24 +467,5 @@ class _SearchPageState extends State<SearchPage> {
       ),
       _ => const SliverToBoxAdapter(),
     };
-  }
-}
-
-class _SearchContent extends StatelessWidget {
-  const _SearchContent({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final route = ModalRoute.of(context)?.animation;
-    if (route == null || AppMotion.reduced(context) ||
-        AppMotion.style == MotionStyle.simple) return child;
-    return SlideTransition(
-      position: route.drive(CurveTween(curve: const Interval(.12, 1,
-          curve: Curves.easeOutCubic))).drive(Tween<Offset>(
-            begin: const Offset(0, .018), end: Offset.zero,
-          )),
-      child: child,
-    );
   }
 }

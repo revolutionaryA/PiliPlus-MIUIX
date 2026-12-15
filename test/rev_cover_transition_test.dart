@@ -32,6 +32,21 @@ void main() {
         const Duration(milliseconds: 100));
   });
 
+  test('cover retracts monotonically without stranding a bottom strip', () {
+    const size = Size(390, 844);
+    Rect clip(double t) => RevCoverRevealClipper(t, topInset: 40, ratio: 2.75)
+        .getClip(size);
+    var previous = clip(0);
+    for (var i = 1; i <= 100; i++) {
+      final next = clip(i / 100);
+      expect(next.top, lessThanOrEqualTo(previous.top));
+      expect(next.bottom, greaterThanOrEqualTo(previous.bottom));
+      previous = next;
+    }
+    expect(clip(.5).bottom, lessThan(size.height / 2));
+    expect(clip(1), Offset.zero & size);
+  });
+
   testWidgets('opaque reveal has no full-page opacity or blank intermediate stage', (tester) async {
     final controller = AnimationController(vsync: const TestVSync());
     addTearDown(controller.dispose);
@@ -51,8 +66,12 @@ void main() {
       final clip = tester.widget<ClipRect>(reveal);
       final size = tester.getSize(reveal);
       final rect = clip.clipper!.getClip(size);
-      expect(rect.height, closeTo(size.height * progress, .001));
-      expect(rect.bottom, size.height);
+      if (progress == 0) expect(rect.isEmpty, isTrue);
+      if (progress == 1) expect(rect, Offset.zero & size);
+      if (progress > 0 && progress < 1) {
+        expect(rect.height, greaterThan(0));
+        expect(rect.bottom, lessThan(size.height));
+      }
       expect(rect.width, size.width);
       expect(clip.clipBehavior, Clip.hardEdge);
       expect(find.descendant(of: reveal, matching: find.byType(Opacity)), findsNothing);
@@ -104,13 +123,19 @@ void main() {
           image: const Text('poster'),
           autoplay: true,
           firstFrame: frame.future,
-          wrap: (child) => placeholder ? const SizedBox.expand() : child,
+          wrap: (child) => placeholder ? const SizedBox.expand() : Center(child: child),
         );
       }),
     )));
-    frame.complete();
-    await tester.pump();
+    final poster = find.text('poster');
+    final mountedPoster = tester.element(poster);
     update(() => placeholder = false);
+    await tester.pump();
+    expect(tester.element(poster), same(mountedPoster));
+    update(() => placeholder = true);
+    await tester.pump();
+    expect(tester.element(poster), same(mountedPoster));
+    frame.complete();
     await tester.pumpAndSettle();
     final opacity = find.byKey(const ValueKey('rev-cover-handoff-opacity'));
     expect(tester.widget<AnimatedOpacity>(opacity).opacity, 0);

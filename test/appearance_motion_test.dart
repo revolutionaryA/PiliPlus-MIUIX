@@ -105,6 +105,28 @@ void main() {
       await Hive.close();
       await tmp.delete(recursive: true);
     });
+    testWidgets(
+      'help does not activate the setting and names remain searchable',
+      (tester) async {
+        var taps = 0;
+        final model = NormalModel(
+          title: '播放页强制深色',
+          subtitle: '关闭后跟随应用主题',
+          onTap: (_, _) => taps++,
+        );
+        expect(model.aliases, contains('视频播放页使用深色主题'));
+        await tester.pumpWidget(MaterialApp(home: Scaffold(body: model.widget)));
+        await tester.longPress(find.text('播放页始终用深色'));
+        await tester.pumpAndSettle();
+        expect(find.text('知道了'), findsOneWidget);
+        expect(find.text('加入常用'), findsOneWidget);
+        expect(taps, 0);
+        await tester.tap(find.text('知道了'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('播放页始终用深色'));
+        expect(taps, 1);
+      },
+    );
     test('new cover default respects previously saved choices', () async {
       expect(Pref.picQuality, 80);
       expect(Pref.previewQ, 100);
@@ -144,12 +166,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('侧边栏'), findsOneWidget);
         expect(find.text('悬浮底栏'), findsOneWidget);
-        expect(find.text('隐藏侧边栏文字'), findsNothing);
+        expect(find.text('隐藏侧栏文字'), findsNothing);
         await GStorage.setting.put(SettingBoxKey.useSideBar, true);
         await tester.pump();
         await tester.pumpAndSettle();
         expect(find.text('悬浮底栏'), findsNothing);
-        expect(find.text('隐藏侧边栏文字'), findsOneWidget);
+        expect(find.text('隐藏侧栏文字'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -242,28 +264,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('30%'), findsOneWidget);
   });
-
-  testWidgets(
-    'help does not activate the setting and names remain searchable',
-    (tester) async {
-      var taps = 0;
-      final model = NormalModel(
-        title: '播放页强制深色',
-        subtitle: '关闭后跟随应用主题',
-        onTap: (_, _) => taps++,
-      );
-      expect(model.aliases, contains('视频播放页使用深色主题'));
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: model.widget)));
-      await tester.longPress(find.text('播放页强制深色'));
-      await tester.pumpAndSettle();
-      expect(find.text('知道了'), findsOneWidget);
-      expect(taps, 0);
-      await tester.tap(find.text('知道了'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('播放页强制深色'));
-      expect(taps, 1);
-    },
-  );
 
   testWidgets('offline empty state has no illustration or retry', (
     tester,
