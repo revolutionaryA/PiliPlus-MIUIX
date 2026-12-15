@@ -1,3 +1,7 @@
+import 'package:PiliPlus/common/motion/motion_policy.dart';
+import 'package:PiliPlus/common/motion/motion_tokens.dart';
+import 'package:PiliPlus/common/motion/route_transition.dart';
+import 'package:flutter/physics.dart';
 import 'package:PiliPlus/common/widgets/miuix/miuix_motion_system.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,8 +66,9 @@ class MotionRoute<T> extends GetPageRoute<T> {
   // remaining area, and PopScope retains its fullscreen and unsaved-form veto.
   static bool Function() swipeEnabled = () => false;
   bool _dragging = false;
+  double? _releaseVelocity;
 
-  void _finishDrag(bool commit) {
+  void _finishDrag(bool commit, {double velocity = 0}) {
     if (!_dragging) return;
     _dragging = false;
     final nav = navigator;
@@ -71,9 +76,18 @@ class MotionRoute<T> extends GetPageRoute<T> {
     if (nav == null || ctrl == null) return;
     if (isCurrent) {
       if (commit && popDisposition == RoutePopDisposition.pop) {
-        nav.pop();
+        _releaseVelocity = velocity;
+        try {
+          nav.pop();
+        } finally {
+          _releaseVelocity = null;
+        }
+        // A local history entry may consume the pop without removing the route.
+        if (isCurrent && !ctrl.isAnimating) {
+          _restoreAfterDrag(ctrl, velocity);
+        }
       } else {
-        ctrl.forward();
+        _restoreAfterDrag(ctrl, velocity);
       }
     }
     if (!ctrl.isAnimating) {
@@ -90,6 +104,20 @@ class MotionRoute<T> extends GetPageRoute<T> {
     }
 
     ctrl.addStatusListener(finish);
+  }
+
+  void _restoreAfterDrag(AnimationController ctrl, double velocity) {
+    if (_reduced) {
+      ctrl.value = 1;
+    } else if (_fluid) {
+      ctrl.animateWith(ScrollSpringSimulation(
+        RevMotionTokens.back.description,
+        ctrl.value, 1, velocity,
+        tolerance: RevMotionTokens.tolerance,
+      ));
+    } else {
+      ctrl.forward();
+    }
   }
 
   Widget _withBackGesture(BuildContext context, Widget page) {
@@ -132,6 +160,7 @@ class MotionRoute<T> extends GetPageRoute<T> {
                 final speed = (details.primaryVelocity ?? 0) * direction;
                 _finishDrag(
                   speed.abs() > 600 ? speed > 0 : animation!.value < .62,
+                  velocity: width > 0 ? (-speed / width).clamp(-8.0, 8.0).toDouble() : 0,
                 );
               },
             ),
@@ -146,6 +175,33 @@ class MotionRoute<T> extends GetPageRoute<T> {
     return settings.name?.split('?').first == '/videoV' &&
         args is Map &&
         args['coverFlight'] != null;
+  }
+
+  bool get _fluid => _custom && !_cover &&
+      AppMotion.style != MotionStyle.simple && !fullscreenDialog;
+
+  bool get _reduced {
+    final context = navigator?.context;
+    return context != null && RevMotionPolicy.of(context).reduceMotion;
+  }
+
+  // Keep GetX/Navigator route lifetime and Hero coordination. Flutter owns
+  // forward/reverse animation status and final disposal.
+  @override
+  Simulation? createSimulation({required bool forward}) {
+    final ctrl = controller;
+    if (!_fluid || _reduced || ctrl == null) {
+      return super.createSimulation(forward: forward);
+    }
+    final spec = _releaseVelocity != null
+        ? RevMotionTokens.back : RevMotionTokens.page;
+    return ScrollSpringSimulation(
+      spec.description,
+      ctrl.value,
+      forward ? 1 : 0,
+      _releaseVelocity ?? ctrl.velocity,
+      tolerance: RevMotionTokens.tolerance,
+    );
   }
 
   @override
@@ -183,6 +239,16 @@ class MotionRoute<T> extends GetPageRoute<T> {
         context,
         FadeTransition(
           opacity: animation.drive(CurveTween(curve: const Interval(0, .65))),
+          child: child,
+        ),
+      );
+    }
+    if (_fluid) {
+      return _withBackGesture(
+        context,
+        RevRouteTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
           child: child,
         ),
       );

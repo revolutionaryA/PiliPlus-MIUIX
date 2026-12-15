@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/rev_motion.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -160,7 +161,7 @@ class RevNavItem {
 
 /// Solid navigation surface; preserves the destination model and safe-area
 /// dimensions of the existing floating bar.
-class RevBottomBar extends StatelessWidget {
+class RevBottomBar extends StatefulWidget {
   const RevBottomBar({
     super.key,
     required this.items,
@@ -179,73 +180,181 @@ class RevBottomBar extends StatelessWidget {
   final bool includeBottomInset;
 
   @override
+  State<RevBottomBar> createState() => _RevBottomBarState();
+}
+
+class _RevBottomBarState extends State<RevBottomBar>
+    with SingleTickerProviderStateMixin {
+  late final RevSpringController _indicator;
+  late RevMotionPolicy _policy;
+
+  @override
+  void initState() {
+    super.initState();
+    _indicator = RevSpringController(
+      vsync: this,
+      value: widget.selectedIndex.toDouble(),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _policy = RevMotionPolicy.of(context);
+    if (_policy.reduceMotion) {
+      _indicator.jumpTo(widget.selectedIndex.toDouble());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant RevBottomBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items.length != widget.items.length) {
+      _indicator.jumpTo(widget.selectedIndex.toDouble());
+    } else if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _indicator.settleTo(
+        widget.selectedIndex.toDouble(),
+        spec: RevMotionTokens.navigation,
+        reduceMotion: _policy.reduceMotion,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _indicator.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
-    final inset = includeBottomInset ? MediaQuery.viewPaddingOf(context).bottom : 0.0;
+    final items = widget.items;
+    if (items.isEmpty) return const SizedBox.shrink();
+    final floating = widget.floating;
+    final showLabels = widget.showLabels;
+    final inset = widget.includeBottomInset
+        ? MediaQuery.viewPaddingOf(context).bottom
+        : 0.0;
     final bar = Material(
       color: floating ? palette.surface : palette.background,
       shape: floating
-          ? StadiumBorder(side: BorderSide(color: palette.outline, width: RevTokens.borderWidth))
-          : Border(top: BorderSide(color: palette.outline, width: RevTokens.borderWidth)),
+          ? StadiumBorder(side: BorderSide(
+              color: palette.outline, width: RevTokens.borderWidth))
+          : Border(top: BorderSide(
+              color: palette.outline, width: RevTokens.borderWidth)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         height: showLabels ? 60 : 52,
-        child: Row(
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: Semantics(
-                  selected: selectedIndex == i,
-                  button: true,
-                  label: items[i].label,
-                  child: InkWell(
-                    onTap: () => onSelect(i),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            AnimatedContainer(
-                              duration: MediaQuery.disableAnimationsOf(context)
-                                  ? Duration.zero
-                                  : RevTokens.fastMotion,
-                              width: showLabels ? 42 : 38,
-                              height: showLabels ? 28 : 38,
-                              decoration: BoxDecoration(
-                                color: selectedIndex == i ? palette.selected : Colors.transparent,
-                                borderRadius: const BorderRadius.all(Radius.circular(19)),
-                              ),
-                              alignment: Alignment.center,
-                              child: IconTheme(
-                                data: IconThemeData(color: selectedIndex == i ? palette.text : palette.muted, size: 23),
-                                child: selectedIndex == i ? items[i].selectedIcon : items[i].icon,
-                              ),
-                            ),
-                            if (items[i].badge case final badge?)
-                              Positioned(right: -2, top: -2, child: badge),
-                          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final slotWidth = constraints.maxWidth / items.length;
+            final indicatorWidth = (showLabels ? 42.0 : 38.0)
+                .clamp(0.0, slotWidth).toDouble();
+            final indicatorHeight = showLabels ? 28.0 : 38.0;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // One surface, one position, one ticker. No per-item fade
+                // backgrounds, including during interrupted motion.
+                IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _indicator.listenable,
+                    child: SizedBox(
+                      key: const ValueKey('rev-nav-indicator'),
+                      width: indicatorWidth,
+                      height: indicatorHeight,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: palette.selected,
+                          borderRadius: RevTokens.pillCorners,
                         ),
-                        if (showLabels)
-                          Flexible(
-                            child: Text(
-                              items[i].label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 11, color: selectedIndex == i ? palette.text : palette.muted),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
+                    builder: (context, child) {
+                      final index = _indicator.value
+                          .clamp(0.0, (items.length - 1).toDouble())
+                          .toDouble();
+                      final center = (index + .5) * slotWidth;
+                      return Align(
+                        alignment: Alignment.topLeft,
+                        child: Transform.translate(
+                          offset: Offset(center - indicatorWidth / 2, 7),
+                          child: child,
+                        ),
+                      );
+                    },
                   ),
                 ),
-              ),
-          ],
+                Row(
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(
+                        child: Semantics(
+                          selected: widget.selectedIndex == i,
+                          button: true,
+                          label: items[i].label,
+                          child: InkWell(
+                            onTap: () => widget.onSelect(i),
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 7),
+                              child: Column(
+                                children: [
+                                  Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      SizedBox(
+                                        width: indicatorWidth,
+                                        height: indicatorHeight,
+                                        child: Center(
+                                          child: IconTheme(
+                                            data: IconThemeData(
+                                              color: widget.selectedIndex == i
+                                                  ? palette.text : palette.muted,
+                                              size: 23,
+                                            ),
+                                            child: widget.selectedIndex == i
+                                                ? items[i].selectedIcon
+                                                : items[i].icon,
+                                          ),
+                                        ),
+                                      ),
+                                      if (items[i].badge case final badge?)
+                                        Positioned(right: -2, top: -2, child: badge),
+                                    ],
+                                  ),
+                                  if (showLabels)
+                                    Expanded(
+                                      child: Center(
+                                        child: Text(
+                                          items[i].label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: widget.selectedIndex == i
+                                                ? palette.text : palette.muted,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(floating ? 16 : 0, floating ? 4 : 0, floating ? 16 : 0, inset + (floating ? 6 : 0)),
+      padding: EdgeInsets.fromLTRB(floating ? 16 : 0, floating ? 4 : 0,
+          floating ? 16 : 0, inset + (floating ? 6 : 0)),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/tab_reveal.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -222,12 +223,16 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget build(BuildContext context) {
     Widget child;
     if (_mainController.mainTabBarView) {
-      child = TabBarView(
+      final pages = TabBarView(
         controller: _mainController.controller,
         physics: const NeverScrollableScrollPhysics(),
         scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
         children: _mainController.navigationBars.map((i) => i.page).toList(),
       );
+      child = Obx(() => RevTabReveal(
+        selectedIndex: _mainController.selectedIndex.value,
+        child: pages,
+      ));
     } else {
       child = PageView(
         controller: _mainController.controller,

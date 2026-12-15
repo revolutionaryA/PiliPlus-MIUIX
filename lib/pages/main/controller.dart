@@ -82,6 +82,7 @@ class MainController extends GetxController
         ? TabController(
             vsync: this,
             initialIndex: selectedIndex.value,
+            animationDuration: Duration.zero,
             length: navigationBars.length,
           )
         : PageController(initialPage: selectedIndex.value);
@@ -295,7 +296,7 @@ class MainController extends GetxController
     if (value != selectedIndex.value) {
       selectedIndex.value = value;
       if (mainTabBarView) {
-        controller.animateTo(value);
+        controller.animateTo(value, duration: Duration.zero);
       } else {
         controller.jumpToPage(value);
       }
