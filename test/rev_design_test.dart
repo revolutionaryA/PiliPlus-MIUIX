@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/rev/rev_media.dart';
+import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_navigation.dart';
@@ -8,6 +10,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('editable search retains text, submit and clear callbacks', (tester) async {
+    final controller = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    var submitted = 0;
+    var changed = '';
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: RevSearchField(
+      controller: controller,
+      focusNode: focus,
+      hint: '搜索视频',
+      onChanged: (value) => changed = value,
+      onSubmit: () => submitted++,
+      onClear: controller.clear,
+    ))));
+    await tester.enterText(find.byType(TextField), 'PiliRev');
+    await tester.pump();
+    expect(changed, 'PiliRev');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    expect(submitted, 1);
+    await tester.tap(find.byTooltip('清空搜索'));
+    await tester.pump();
+    expect(controller.text, isEmpty);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('media surface preserves click and long press', (tester) async {
+    var taps = 0;
+    var longPresses = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: RevMediaSurface(
+      onTap: () => taps++,
+      onLongPress: () => longPresses++,
+      child: const SizedBox(width: 120, height: 80, child: Icon(RevIcons.play)),
+    ))));
+    await tester.tap(find.byIcon(RevIcons.play));
+    await tester.longPress(find.byIcon(RevIcons.play));
+    expect(taps, 1);
+    expect(longPresses, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('main layout reserves navigation and gesture space', (tester) async {
     const bodyKey = ValueKey('body');
     const navKey = ValueKey('nav');
