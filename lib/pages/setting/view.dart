@@ -10,6 +10,7 @@ import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/about/view.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/setting/common_setting.dart';
+import 'package:PiliPlus/pages/setting/quick_settings.dart';
 import 'package:PiliPlus/pages/setting/setting_layout.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
@@ -179,6 +180,7 @@ class _SettingPageState extends State<SettingPage> {
   List<Widget> _buildGroupedSections() {
     final miuix = MiuixTheme.of(context).colors;
     return [
+      QuickSettings(compact: !_isPortrait),
       const SizedBox(height: 10),
       RevSettingsGroup(
         dividerIndent: 54,

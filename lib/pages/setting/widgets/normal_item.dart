@@ -72,7 +72,7 @@ class _NormalItemState extends State<NormalItem> {
     final String? inlineValue;
     if (compactIos) {
       inlineValue = _compactValue(dynamicRaw);
-      summaryText = widget.subtitle;
+      summaryText = onClick == null ? widget.subtitle : null;
     } else {
       inlineValue = null;
       summaryText = widget.subtitle ?? dynamicRaw;

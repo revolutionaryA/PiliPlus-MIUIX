@@ -49,9 +49,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   @override
   void didUpdateWidget(SetSwitchItem oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.setKey != widget.setKey) {
-      _setVal();
-    }
+    _setVal();
   }
 
   @override
@@ -99,7 +97,8 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     final insideMargin =
         widget.contentPadding ??
         EdgeInsets.symmetric(horizontal: 15, vertical: compactIos ? 9 : 12);
-    final resolvedSummary = compactIos ? null : widget.subtitle;
+    final sensitive = widget.setKey == SettingBoxKey.enableDocProvider;
+    final resolvedSummary = compactIos && !sensitive ? null : widget.subtitle;
 
     final switchBtn = Switch(
       value: val,
@@ -111,6 +110,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
         children: [
           Expanded(
             child: RevSettingsRow(
+              disclosure: widget.onTap != null,
               titleStyle: widget.titleStyle,
               title: widget.title,
               summary: resolvedSummary,
@@ -139,6 +139,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
 
     return RevSettingsRow(
               titleStyle: widget.titleStyle,
+      disclosure: widget.onTap != null,
       title: widget.title,
       summary: resolvedSummary,
       startAction: startAction,

@@ -198,41 +198,57 @@ class RevSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (segments.isEmpty) return const SizedBox.shrink();
     final palette = RevPalette.of(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: SizedBox(
-        height: height,
-        child: Row(
-          children: [
-            for (final item in segments)
-              Expanded(
-                child: Semantics(
-                  button: true, selected: item.value == value,
-                  child: InkWell(
-                    borderRadius: const BorderRadius.all(Radius.circular(10)),
-                    onTap: () { if (item.value != value) onChanged(item.value); },
-                    child: AnimatedContainer(
-                      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : RevTokens.fastMotion,
-                      curve: Curves.easeOut,
-                      decoration: BoxDecoration(
-                        color: item.value == value ? palette.selected : Colors.transparent,
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onHorizontalDragEnd: (details) {
+          if (!width.isFinite || width <= 0) return;
+          final dx = details.localPosition.dx;
+          final fraction = (rtl ? width - dx : dx) / width;
+          final index = (fraction * segments.length).floor().clamp(0, segments.length - 1).toInt();
+          final next = segments[index].value;
+          if (next != value) onChanged(next);
+        },
+        child: Material(
+          type: MaterialType.transparency,
+          child: SizedBox(
+            height: height,
+            child: Row(
+              children: [
+                for (final item in segments)
+                  Expanded(
+                    child: Semantics(
+                      button: true, selected: item.value == value,
+                      child: InkWell(
                         borderRadius: const BorderRadius.all(Radius.circular(10)),
+                        onTap: () { if (item.value != value) onChanged(item.value); },
+                        child: AnimatedContainer(
+                          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : RevTokens.fastMotion,
+                          curve: Curves.easeOut,
+                          decoration: BoxDecoration(
+                            color: item.value == value ? palette.selected : Colors.transparent,
+                            borderRadius: const BorderRadius.all(Radius.circular(10)),
+                          ),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            if (item.icon != null) Icon(item.icon, size: 14, color: palette.text),
+                            Flexible(child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13, fontWeight: item.value == value ? FontWeight.w500 : FontWeight.w400,
+                                color: item.value == value ? palette.text : palette.muted))),
+                          ]),
+                        ),
                       ),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (item.icon != null) Icon(item.icon, size: 14, color: palette.text),
-                        Flexible(child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13, fontWeight: item.value == value ? FontWeight.w500 : FontWeight.w400,
-                            color: item.value == value ? palette.text : palette.muted))),
-                      ]),
                     ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

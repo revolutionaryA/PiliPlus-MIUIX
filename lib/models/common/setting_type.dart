@@ -2,11 +2,11 @@ import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/setting_registry.dart';
 
 enum SettingType {
-  appearance('外观与显示'),
+  appearance('外观与布局'),
   playback('播放与画质'),
-  interaction('弹幕与互动'),
-  contentFilter('内容净化'),
-  general('通用'),
+  interaction('弹幕与评论'),
+  contentFilter('推荐与屏蔽'),
+  general('通用与存储'),
   webdavSetting('WebDAV 备份'),
   about('关于'),
   ;
