@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/selection_motion.dart';
 import 'package:PiliPlus/common/motion/motion_policy.dart';
 import 'package:PiliPlus/common/motion/motion_tokens.dart';
 import 'package:flutter/widgets.dart';
@@ -10,10 +11,12 @@ class RevTabReveal extends StatefulWidget {
     super.key,
     required this.selectedIndex,
     required this.child,
+    this.motion,
   });
 
   final int selectedIndex;
   final Widget child;
+  final RevSelectionMotion? motion;
 
   @override
   State<RevTabReveal> createState() => _RevTabRevealState();
@@ -44,7 +47,7 @@ class _RevTabRevealState extends State<RevTabReveal>
   @override
   void didUpdateWidget(covariant RevTabReveal oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedIndex == widget.selectedIndex) return;
+    if (widget.motion != null || oldWidget.selectedIndex == widget.selectedIndex) return;
     if (_policy.reduceMotion) {
       _controller.value = 1;
     } else if (!_controller.isAnimating) {
@@ -62,14 +65,18 @@ class _RevTabRevealState extends State<RevTabReveal>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _controller,
+    animation: widget.motion ?? _controller,
     child: widget.child,
     builder: (context, child) {
-      final t = Curves.easeOutCubic.transform(_controller.value);
+      final shared = widget.motion;
+      final t = _policy.reduceMotion ? 1.0 :
+          shared?.reveal ?? Curves.easeOutCubic.transform(_controller.value);
+      final distance = shared == null ? 4.0 : 6.0;
+      final startOpacity = shared == null ? .86 : .78;
       return Opacity(
-        opacity: .86 + .14 * t,
+        opacity: startOpacity + (1 - startOpacity) * t,
         child: Transform.translate(
-          offset: Offset(0, 4 * (1 - t)),
+          offset: Offset(0, distance * (1 - t)),
           child: child,
         ),
       );

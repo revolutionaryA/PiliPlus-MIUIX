@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/motion/selection_motion.dart';
+import 'package:PiliPlus/common/motion/tab_reveal.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_icons.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
@@ -50,6 +52,14 @@ class _HomePageState extends CommonPageState<HomePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    return RevChannelMotionHost(
+      controller: _homeController.tabController,
+      builder: _buildChannels,
+    );
+  }
+
+  Widget _buildChannels(BuildContext context, RevSelectionMotion motion,
+      ValueChanged<int> select) {
     final palette = RevPalette.of(context);
     Widget tabBar;
     if (_homeController.tabs.length > 1) {
@@ -58,6 +68,8 @@ class _HomePageState extends CommonPageState<HomePage>
         tabs: _homeController.tabs.map((e) => e.label).toList(),
         onTap: (_) => feedBack(),
         onReselect: (_) => _homeController.animateToTop(),
+        motion: motion,
+        onSelect: select,
       );
       if (_homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
@@ -76,9 +88,13 @@ class _HomePageState extends CommonPageState<HomePage>
         tabBar,
         Expanded(
           child: onBuild(
-            tabBarView(
-              controller: _homeController.tabController,
-              children: _homeController.tabs.map((e) => e.page).toList(),
+            RevTabReveal(
+              selectedIndex: _homeController.tabController.index,
+              motion: motion,
+              child: tabBarView(
+                controller: _homeController.tabController,
+                children: _homeController.tabs.map((e) => e.page).toList(),
+              ),
             ),
           ),
         ),

@@ -1,9 +1,13 @@
 import 'package:PiliPlus/common/motion/rev_motion.dart';
+import 'package:PiliPlus/common/motion/selection_motion.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Channel labels remain attached to the existing TabController. No GPU
-/// backdrop capture or animated liquid indicator is needed.
+double _emphasis(double position, int index) =>
+    (1 - (position - index).abs()).clamp(0.0, 1.0).toDouble();
+
+/// One variable-width indicator for all channel labels. The existing
+/// TabController remains responsible for selection and swipe semantics.
 class RevChannelBar extends StatefulWidget {
   const RevChannelBar({
     super.key,
@@ -11,12 +15,16 @@ class RevChannelBar extends StatefulWidget {
     required this.tabs,
     this.onTap,
     this.onReselect,
+    this.onSelect,
+    this.motion,
   });
 
   final TabController controller;
   final List<String> tabs;
   final ValueChanged<int>? onTap;
   final ValueChanged<int>? onReselect;
+  final ValueChanged<int>? onSelect;
+  final RevSelectionMotion? motion;
 
   @override
   State<RevChannelBar> createState() => _RevChannelBarState();
@@ -54,7 +62,9 @@ class _RevChannelBarState extends State<RevChannelBar> {
     if (_lastIndex == index) return;
     _lastIndex = index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || index != widget.controller.index || index >= _keys.length) return;
+      if (!mounted || index != widget.controller.index || index >= _keys.length) {
+        return;
+      }
       final tabContext = _keys[index].currentContext;
       if (tabContext != null) {
         Scrollable.ensureVisible(
@@ -62,7 +72,7 @@ class _RevChannelBarState extends State<RevChannelBar> {
           alignment: 0.5,
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
-              : RevTokens.fastMotion,
+              : const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
         );
       }
@@ -78,68 +88,118 @@ class _RevChannelBarState extends State<RevChannelBar> {
   @override
   Widget build(BuildContext context) {
     final palette = RevPalette.of(context);
-    return AnimatedBuilder(
-      animation: widget.controller,
-      builder: (context, _) {
-        return SizedBox(
-          height: RevTokens.controlSize,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                for (var i = 0; i < widget.tabs.length; i++)
-                  Padding(
-                    key: _keys[i],
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Semantics(
-                      selected: widget.controller.index == i,
-                      button: true,
-                      child: InkWell(
-                        borderRadius: RevTokens.pillCorners,
-                        onTap: () {
-                          widget.onTap?.call(i);
-                          if (widget.controller.index == i) {
-                            widget.onReselect?.call(i);
-                          } else {
-                            widget.controller.animateTo(i);
-                          }
-                        },
-                        child: SizedBox(
-                          height: RevTokens.controlSize,
-                          child: Center(
-                            child: AnimatedContainer(
-                              duration: MediaQuery.disableAnimationsOf(context)
-                                  ? Duration.zero
-                                  : RevTokens.fastMotion,
-                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: widget.controller.index == i
-                                    ? palette.selected
-                                    : Colors.transparent,
-                                borderRadius: RevTokens.pillCorners,
-                              ),
-                              child: Text(
-                                widget.tabs[i],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: widget.controller.index == i ? palette.text : palette.muted,
-                                  fontSize: 14,
-                                  fontWeight: widget.controller.index == i ? FontWeight.w500 : FontWeight.w400,
+    final tabs = widget.tabs;
+    if (tabs.isEmpty) return const SizedBox.shrink();
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = DefaultTextStyle.of(context).style.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    );
+    final widths = <double>[];
+    final offsets = <double>[];
+    var total = 0.0;
+    for (final label in tabs) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      offsets.add(total);
+      final width = painter.width.ceilToDouble() + 26;
+      painter.dispose();
+      widths.add(width);
+      total += width + 6;
+    }
+    final height = (scaler.scale(14) * 1.35 + 12)
+        .clamp(32.0, double.infinity).toDouble();
+    final barHeight = height > 40 ? height + 8 : RevTokens.controlSize;
+    final animation = widget.motion ?? widget.controller.animation ?? widget.controller;
+    return SizedBox(
+      height: barHeight,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: SizedBox(
+          width: total,
+          height: barHeight,
+          child: AnimatedBuilder(
+            animation: animation,
+            builder: (context, _) {
+              final position = (widget.motion?.position ??
+                  widget.controller.animation?.value ??
+                  widget.controller.index.toDouble())
+                  .clamp(0.0, (tabs.length - 1).toDouble()).toDouble();
+              final a = position.floor();
+              final b = position.ceil();
+              final t = position - a;
+              final left = offsets[a] + (offsets[b] - offsets[a]) * t;
+              final width = widths[a] + (widths[b] - widths[a]) * t;
+              return Stack(
+                children: [
+                  PositionedDirectional(
+                    start: left,
+                    top: (barHeight - height) / 2,
+                    width: width,
+                    height: height,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        key: const ValueKey('rev-channel-indicator'),
+                        decoration: BoxDecoration(
+                          color: palette.selected,
+                          borderRadius: RevTokens.pillCorners,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < tabs.length; i++)
+                        Padding(
+                          key: _keys[i],
+                          padding: const EdgeInsetsDirectional.only(end: 6),
+                          child: Semantics(
+                            selected: widget.controller.index == i,
+                            button: true,
+                            child: InkWell(
+                              borderRadius: RevTokens.pillCorners,
+                              onTap: () {
+                                widget.onTap?.call(i);
+                                if (widget.controller.index == i) {
+                                  widget.onReselect?.call(i);
+                                } else if (widget.onSelect case final select?) {
+                                  select(i);
+                                } else {
+                                  widget.controller.animateTo(i);
+                                }
+                              },
+                              child: SizedBox(
+                                width: widths[i],
+                                height: barHeight,
+                                child: Center(
+                                  child: Text(
+                                    tabs[i],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: style.copyWith(
+                                      color: Color.lerp(palette.muted, palette.text,
+                                          _emphasis(position, i)),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -159,8 +219,6 @@ class RevNavItem {
   final Widget? badge;
 }
 
-/// Solid navigation surface; preserves the destination model and safe-area
-/// dimensions of the existing floating bar.
 class RevBottomBar extends StatefulWidget {
   const RevBottomBar({
     super.key,
@@ -170,6 +228,7 @@ class RevBottomBar extends StatefulWidget {
     required this.floating,
     this.showLabels = false,
     this.includeBottomInset = true,
+    this.motion,
   });
 
   final List<RevNavItem> items;
@@ -178,6 +237,7 @@ class RevBottomBar extends StatefulWidget {
   final bool floating;
   final bool showLabels;
   final bool includeBottomInset;
+  final RevSelectionMotion? motion;
 
   @override
   State<RevBottomBar> createState() => _RevBottomBarState();
@@ -185,44 +245,40 @@ class RevBottomBar extends StatefulWidget {
 
 class _RevBottomBarState extends State<RevBottomBar>
     with SingleTickerProviderStateMixin {
-  late final RevSpringController _indicator;
+  late final RevSelectionMotion _local;
   late RevMotionPolicy _policy;
+  RevSelectionMotion get _motion => widget.motion ?? _local;
 
   @override
   void initState() {
     super.initState();
-    _indicator = RevSpringController(
-      vsync: this,
-      value: widget.selectedIndex.toDouble(),
-    );
+    _local = RevSelectionMotion(vsync: this, index: widget.selectedIndex);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _policy = RevMotionPolicy.of(context);
-    if (_policy.reduceMotion) {
-      _indicator.jumpTo(widget.selectedIndex.toDouble());
+    if (_policy.reduceMotion && widget.motion == null) {
+      _local.follow(widget.selectedIndex.toDouble(), widget.selectedIndex);
     }
   }
 
   @override
   void didUpdateWidget(covariant RevBottomBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.items.length != widget.items.length) {
-      _indicator.jumpTo(widget.selectedIndex.toDouble());
+    if (widget.motion != null) return;
+    if (oldWidget.motion != null ||
+        oldWidget.items.length != widget.items.length) {
+      _local.follow(widget.selectedIndex.toDouble(), widget.selectedIndex);
     } else if (oldWidget.selectedIndex != widget.selectedIndex) {
-      _indicator.settleTo(
-        widget.selectedIndex.toDouble(),
-        spec: RevMotionTokens.navigation,
-        reduceMotion: _policy.reduceMotion,
-      );
+      _local.select(widget.selectedIndex, reduceMotion: _policy.reduceMotion);
     }
   }
 
   @override
   void dispose() {
-    _indicator.dispose();
+    _local.dispose();
     super.dispose();
   }
 
@@ -236,6 +292,7 @@ class _RevBottomBarState extends State<RevBottomBar>
     final inset = widget.includeBottomInset
         ? MediaQuery.viewPaddingOf(context).bottom
         : 0.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final bar = Material(
       color: floating ? palette.surface : palette.background,
       shape: floating
@@ -252,101 +309,98 @@ class _RevBottomBarState extends State<RevBottomBar>
             final indicatorWidth = (showLabels ? 42.0 : 38.0)
                 .clamp(0.0, slotWidth).toDouble();
             final indicatorHeight = showLabels ? 28.0 : 38.0;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                // One surface, one position, one ticker. No per-item fade
-                // backgrounds, including during interrupted motion.
-                IgnorePointer(
-                  child: AnimatedBuilder(
-                    animation: _indicator.listenable,
-                    child: SizedBox(
-                      key: const ValueKey('rev-nav-indicator'),
-                      width: indicatorWidth,
-                      height: indicatorHeight,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.selected,
-                          borderRadius: RevTokens.pillCorners,
-                        ),
-                      ),
-                    ),
-                    builder: (context, child) {
-                      final index = _indicator.value
-                          .clamp(0.0, (items.length - 1).toDouble())
-                          .toDouble();
-                      final center = (index + .5) * slotWidth;
-                      return Align(
+            return AnimatedBuilder(
+              animation: _motion,
+              builder: (context, _) {
+                final position = _motion.position
+                    .clamp(0.0, (items.length - 1).toDouble()).toDouble();
+                final center = (rtl ? items.length - position - .5 : position + .5)
+                    * slotWidth;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    IgnorePointer(
+                      child: Align(
                         alignment: Alignment.topLeft,
                         child: Transform.translate(
                           offset: Offset(center - indicatorWidth / 2, 7),
-                          child: child,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: Semantics(
-                          selected: widget.selectedIndex == i,
-                          button: true,
-                          label: items[i].label,
-                          child: InkWell(
-                            onTap: () => widget.onSelect(i),
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 7),
-                              child: Column(
-                                children: [
-                                  Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      SizedBox(
-                                        width: indicatorWidth,
-                                        height: indicatorHeight,
-                                        child: Center(
-                                          child: IconTheme(
-                                            data: IconThemeData(
-                                              color: widget.selectedIndex == i
-                                                  ? palette.text : palette.muted,
-                                              size: 23,
-                                            ),
-                                            child: widget.selectedIndex == i
-                                                ? items[i].selectedIcon
-                                                : items[i].icon,
-                                          ),
-                                        ),
-                                      ),
-                                      if (items[i].badge case final badge?)
-                                        Positioned(right: -2, top: -2, child: badge),
-                                    ],
-                                  ),
-                                  if (showLabels)
-                                    Expanded(
-                                      child: Center(
-                                        child: Text(
-                                          items[i].label,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: widget.selectedIndex == i
-                                                ? palette.text : palette.muted,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
+                          child: SizedBox(
+                            key: const ValueKey('rev-nav-indicator'),
+                            width: indicatorWidth,
+                            height: indicatorHeight,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: palette.selected,
+                                borderRadius: RevTokens.pillCorners,
                               ),
                             ),
                           ),
                         ),
                       ),
+                    ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(
+                            child: Semantics(
+                              selected: widget.selectedIndex == i,
+                              button: true,
+                              label: items[i].label,
+                              child: InkWell(
+                                onTap: () => widget.onSelect(i),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 7),
+                                  child: Column(
+                                    children: [
+                                      Stack(
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          SizedBox(
+                                            width: indicatorWidth,
+                                            height: indicatorHeight,
+                                            child: Center(
+                                              child: IconTheme(
+                                                data: IconThemeData(
+                                                  color: Color.lerp(palette.muted,
+                                                      palette.text, _emphasis(position, i)),
+                                                  size: 23,
+                                                ),
+                                                child: _emphasis(position, i) >= .5
+                                                    ? items[i].selectedIcon
+                                                    : items[i].icon,
+                                              ),
+                                            ),
+                                          ),
+                                          if (items[i].badge case final badge?)
+                                            Positioned(right: -2, top: -2, child: badge),
+                                        ],
+                                      ),
+                                      if (showLabels)
+                                        Expanded(
+                                          child: Center(
+                                            child: Text(
+                                              items[i].label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: Color.lerp(palette.muted,
+                                                    palette.text, _emphasis(position, i)),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
-                ),
-              ],
+                );
+              },
             );
           },
         ),

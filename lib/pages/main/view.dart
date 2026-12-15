@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/motion/selection_motion.dart';
 import 'package:PiliPlus/common/motion/tab_reveal.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -125,12 +126,13 @@ class _MainAppState extends PopScopeState<MainApp>
     );
   }
 
-  Widget? get _bottomNav {
+  Widget? _bottomNav(RevSelectionMotion motion) {
     final navBars = _mainController.navigationBars;
     if (navBars.length < 2 || navBars.length > 5) return null;
 
     final bar = Obx(() => RevBottomBar(
       selectedIndex: _mainController.selectedIndex.value,
+      motion: motion,
       onSelect: _mainController.setIndex,
       floating: _mainController.floatingNavBar,
       showLabels: _mainController.enableMYBar.value,
@@ -220,7 +222,12 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Obx(() => RevSelectionHost(
+    selectedIndex: _mainController.selectedIndex.value,
+    builder: _buildLayout,
+  ));
+
+  Widget _buildLayout(BuildContext context, RevSelectionMotion motion) {
     Widget child;
     if (_mainController.mainTabBarView) {
       final pages = TabBarView(
@@ -231,6 +238,7 @@ class _MainAppState extends PopScopeState<MainApp>
       );
       child = Obx(() => RevTabReveal(
         selectedIndex: _mainController.selectedIndex.value,
+        motion: motion,
         child: pages,
       ));
     } else {
@@ -245,7 +253,7 @@ class _MainAppState extends PopScopeState<MainApp>
     Widget? bottomNav;
     final EdgeInsets padding;
     if (_mainController.useBottomNav) {
-      bottomNav = _bottomNav;
+      bottomNav = _bottomNav(motion);
       if (bottomNav != null) {
         bottomNav = MediaQuery.removePadding(
           context: context,
