@@ -1,3 +1,6 @@
+import 'package:PiliPlus/common/widgets/rev/rev_dialog.dart';
+import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
+import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
 import 'package:PiliPlus/common/widgets/rev/rev_player.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
@@ -16,6 +19,73 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('Rev settings controls work without a MIUIX theme', (tester) async {
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      var selected = 0;
+      await tester.pumpWidget(MaterialApp(
+        key: ValueKey(brightness),
+        theme: ThemeData(brightness: brightness),
+        home: Scaffold(body: Center(child: SizedBox(
+          width: 210,
+          child: StatefulBuilder(builder: (context, setState) =>
+            RevSegmentedControl<int>(
+              value: selected,
+              segments: const [
+                (value: 0, label: '简洁', icon: null),
+                (value: 1, label: '自然', icon: null),
+                (value: 2, label: '弹性', icon: null),
+              ],
+              onChanged: (value) => setState(() => selected = value),
+            ),
+          ),
+        ))),
+      ));
+      await tester.tap(find.text('弹性'));
+      await tester.pumpAndSettle();
+      expect(selected, 2);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('Rev single selection returns the original typed value', (tester) async {
+    int? selected;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(
+      builder: (context) => TextButton(
+        onPressed: () async {
+          selected = await showDialog<int>(
+            context: context,
+            builder: (_) => const SelectDialog<int>(
+              value: 0, title: '主题模式', values: [(0, '浅色'), (1, '深色')],
+            ),
+          );
+        },
+        child: const Text('打开'),
+      ),
+    ))));
+    await tester.tap(find.text('打开'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('深色'));
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+    expect(find.byType(RevChoiceRow), findsNothing);
+  });
+
+  testWidgets('Rev multiselect changes local state without a MIUIX theme', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: MultiSelectDialog<int>(
+      title: '多选测试', initValues: [1], values: {0: '选项甲', 1: '选项乙'},
+    ))));
+    final rows = find.byType(RevChoiceRow);
+    expect(tester.widget<RevChoiceRow>(rows.first).selected, false);
+    expect(tester.widget<RevChoiceRow>(rows.last).selected, true);
+    await tester.tap(find.text('选项甲'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<RevChoiceRow>(rows.first).selected, true);
+    await tester.tap(find.text('选项乙'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<RevChoiceRow>(rows.last).selected, false);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reduced motion keeps action buttons interactive', (tester) async {
     var count = 0;
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: MediaQuery(
